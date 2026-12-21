@@ -195,3 +195,7 @@
 5. 실제 기기(모바일, 다른 GPU)에서 체감을 확인한다.
 
 ## 커밋 기록
+- `713315e` chore: /proto metadata 통일, Geist 참조 제거
+- `f0827c1` feat: Production metadata (metadataBase, canonical, og:url)
+- `334739e` docs: 배포 기록 (README URL·성능, SPEC P18, latest-result), qty QA 스크립트
+- 이 해시를 기록한 마지막 docs 커밋은 `git log -1`로 확인한다. Production은 Push 시 자동 배포된다.
