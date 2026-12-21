@@ -8,16 +8,17 @@ import { cover, routeStops } from "../_app/data";
 import { PDP_COPY } from "../preview/preview-data";
 import { VariantPAY } from "../preview/pay/VariantPAY";
 import { Assembly, FinalStop, Flatpack, LightsOut, Receipt } from "./R3";
+import { PHASE_MS, R4A, R4B, R4C } from "./R4";
 
 /* Section 09 · Closing — design exploration (2026-12-21, not yet approved; not part of "/" or /proto/portfolio).
    Six variants on one 100svh stage. Each plays one reveal when the stage is ≥ 60% in view and then holds still
    (no loop). Reduced Motion / ≤ 900px: the final frame, no motion. Copy uses only the portfolio's own wording
    (Preview part titles and quotes, Cover title and timeline) plus one new closing line per variant: no figures. */
 
-type V = "a" | "b" | "c" | "d" | "e" | "h" | "t1" | "t2" | "t3" | "r3f" | "r3l" | "r3s" | "r3k" | "r3r";
+type V = "a" | "b" | "c" | "d" | "e" | "h" | "t1" | "t2" | "t3" | "r3f" | "r3l" | "r3s" | "r3k" | "r3r" | "r4a" | "r4b" | "r4c";
 type BodyProps = { narrow?: boolean; on?: boolean; still?: boolean };
 // r: exploration round (R1 first pass, R2 thanks-led route endings, R3 graphic concepts on white), kept for comparison
-const VARIANTS: { id: V; label: string; r: 1 | 2 | 3 }[] = [
+const VARIANTS: { id: V; label: string; r: 1 | 2 | 3 | 4 }[] = [
   { id: "a", label: "A Narrative", r: 1 },
   { id: "b", label: "B Editorial", r: 1 },
   { id: "c", label: "C Full Circle", r: 1 },
@@ -33,7 +34,11 @@ const VARIANTS: { id: V; label: string; r: 1 | 2 | 3 }[] = [
   { id: "r3l", label: "Lights Out", r: 3 },
   { id: "r3s", label: "Final Stop", r: 3 },
   { id: "r3k", label: "Assembly", r: 3 },
-  { id: "r3r", label: "Receipt", r: 3 },
+  { id: "r3r", label: "Receipt 기준", r: 3 },
+  // R4 (2026-12-21): user chose Receipt; detail refinement inside that concept only
+  { id: "r4a", label: "Photoreal", r: 4 },
+  { id: "r4b", label: "Editorial", r: 4 },
+  { id: "r4c", label: "Sculptural", r: 4 },
 ];
 
 // the five Preview parts in app order, with the quote each part opens with in the confirmed section (PDP = copy A)
@@ -77,8 +82,17 @@ function useArrive(still: boolean) {
   return { ref, on: still || inView };
 }
 
-function Stage({ v, still, narrow, Body }: { v: V; still: boolean; narrow: boolean; Body: (p: BodyProps) => ReactNode }) {
+function Stage({ v, still, narrow, Body, at }: { v: V; still: boolean; narrow: boolean; Body: (p: BodyProps) => ReactNode; at?: At }) {
   const { ref, on } = useArrive(still);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !on || !at || still || !PHASE_MS[v]) return;
+    const t = atMs(v, at);
+    el.getAnimations({ subtree: true }).forEach((a) => {
+      a.pause();
+      a.currentTime = t;
+    });
+  }, [on, at, still, v, ref]);
   return (
     <section ref={ref} className={`cl cl--${v}`} data-in={on} data-still={still} aria-label="Closing">
       <Body narrow={narrow} on={on} still={still} />
@@ -393,7 +407,17 @@ function T3({ narrow, on, still }: BodyProps) {
   );
 }
 
-const BODY: Record<V, (p: BodyProps) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H, t1: T1, t2: T2, t3: T3, r3f: Flatpack, r3l: LightsOut, r3s: FinalStop, r3k: Assembly, r3r: Receipt };
+const BODY: Record<V, (p: BodyProps) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H, t1: T1, t2: T2, t3: T3, r3f: Flatpack, r3l: LightsOut, r3s: FinalStop, r3k: Assembly, r3r: Receipt, r4a: R4A, r4b: R4B, r4c: R4C };
+
+/* review states of the Receipt variants: every animation in the stage is paused at that time after arrival */
+type At = "before" | "value" | "thanks" | "end";
+const AT: { id: At; label: string }[] = [
+  { id: "before", label: "출력 전" },
+  { id: "value", label: "가치" },
+  { id: "thanks", label: "감사" },
+  { id: "end", label: "정지" },
+];
+const atMs = (v: string, at: At) => (at === "before" ? 0 : at === "end" ? 1e6 : PHASE_MS[v][at]);
 
 export default function ClosingClient() {
   const q = useSearchParams();
@@ -401,15 +425,18 @@ export default function ClosingClient() {
   const reduced = useReducedMotion();
   const narrow = useMedia("(max-width: 900px)");
   const still = reduced || narrow;
-  const raw = q.get("v") ?? "r3f";
+  const raw = q.get("v") ?? "r4a";
   const all = raw === "all";
-  const v = (VARIANTS.some((x) => x.id === raw) ? raw : "r3f") as V;
+  const v = (VARIANTS.some((x) => x.id === raw) ? raw : "r4a") as V;
   const flow = q.get("flow") === "1";
+  const atRaw = q.get("at");
+  const at = AT.some((x) => x.id === atRaw) && PHASE_MS[v] && !all ? (atRaw as At) : undefined;
   const [replay, setReplay] = useState(0);
 
-  const go = (next: string, nextFlow = flow) => {
+  const go = (next: string, nextFlow = flow, nextAt?: At) => {
     const p = new URLSearchParams({ v: next });
     if (nextFlow) p.set("flow", "1");
+    if (nextAt) p.set("at", nextAt);
     router.replace(`?${p}`, { scroll: false });
     setReplay((n) => n + 1);
   };
@@ -443,7 +470,7 @@ export default function ClosingClient() {
       {list.map((id) => {
         const Body = BODY[id];
         return (
-          <Stage key={`${id}-${replay}-${still}`} v={id} still={still} narrow={narrow} Body={Body} />
+          <Stage key={`${id}-${replay}-${still}`} v={id} still={still} narrow={narrow} Body={Body} at={at} />
         );
       })}
       <nav ref={bar} className="cl-bar" aria-label="Closing 시안 비교">
@@ -462,7 +489,17 @@ export default function ClosingClient() {
         <button type="button" aria-pressed={flow} disabled={all} onClick={() => go(v, !flow)}>
           Payment에서 이어 보기
         </button>
-        <button type="button" onClick={() => setReplay((n) => n + 1)}>
+        {PHASE_MS[v] && !all && (
+          <>
+            <span className="cl-bar__sep" />
+            {AT.map((x) => (
+              <button key={x.id} type="button" aria-pressed={at === x.id} disabled={still} onClick={() => go(v, flow, x.id)}>
+                {x.label}
+              </button>
+            ))}
+          </>
+        )}
+        <button type="button" onClick={() => (at ? go(v, flow) : setReplay((n) => n + 1))}>
           다시 재생
         </button>
       </nav>

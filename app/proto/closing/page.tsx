@@ -3,6 +3,7 @@ import "../user-survey/refinement/user-survey.css";
 import "../preview/refinement/preview.css";
 import "./closing.css";
 import "./r3.css";
+import "./r4.css";
 import { Suspense } from "react";
 import ClosingClient from "./ClosingClient";
 

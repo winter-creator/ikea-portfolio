@@ -1,0 +1,155 @@
+/* Closing R4 (2026-12-21): Receipt detail refinement. Same contract as closing.css / r3.css: base = final frame,
+   [data-in="false"] = paper still inside the printer, [data-in="true"] feeds once, [data-still="true"] = final frame.
+   The feed is ONE transform on the paper with stop-go keyframes (a thermal printer advances a line, prints, advances):
+   the keyframe stops are set from the content's measured position on the sheet, so each pause = one line just out. */
+.cl[class*="cl--r4"] { place-items: stretch; background: var(--paper); }
+.r4 { position: absolute; inset: 0; }
+.r4 ul { margin: 0; padding: 0; list-style: none; }
+.r4 hr { margin: 0; }
+.r4__thanks { margin: 0; font-weight: 900; color: var(--ink); }
+.r4__thanks span { display: block; }
+.r4__check { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* thermal grain: fractal noise, alpha from one channel, ~5% at most */
+.r4 { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .035 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ─────────────── R4-A · Photorealistic ─────────────── */
+.r4a { --slot: 66%; --w: 340px; }
+/* the slot: a recess cut into the page — dark throat, a lit lower lip, a faint shade on the face below */
+.r4a__slot { position: absolute; left: 50%; top: var(--slot); width: calc(var(--w) + 44px); height: 11px; translate: -50% -50%; border-radius: 6px;
+  background: linear-gradient(#0d0d0d, #2a2a2a 60%, #4d4d4d);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.65), 0 1px 0 #fff, 0 2px 0 rgb(0 0 0 / 0.04), 0 -1px 0 rgb(0 0 0 / 0.06), 0 -6px 10px -6px rgb(0 0 0 / 0.08); }
+.r4a__slot::after { content: ""; position: absolute; left: 6%; right: 6%; top: 100%; height: 26px; background: radial-gradient(50% 100% at 50% 0, rgb(0 0 0 / 0.06), transparent); }
+/* the feed window ends at the slot's centre line: the paper is clipped there (only the bottom edge) */
+.r4a__feed { position: absolute; left: 50%; top: 0; width: var(--w); height: calc(var(--slot) + 1px); translate: -50% 0; display: flex; align-items: flex-end;
+  clip-path: inset(-400px -400px 0 -400px); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.07)) drop-shadow(0 14px 22px rgb(0 0 0 / 0.07)); }
+.r4a__paper {
+  position: relative; flex: none; width: 100%; box-sizing: border-box; display: grid; justify-items: center; gap: 22px; padding: 40px 30px 22px;
+  color: #1b1b1b;
+  /* cross-curl: the long edges turn away a little (darker), grain, thermal white (neutral, not cream) */
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.035), rgb(0 0 0 / 0) 8%, rgb(0 0 0 / 0) 92%, rgb(0 0 0 / 0.045)), var(--grain), #fdfdfd;
+  /* tear-off notches at both edges, on the perforation line */
+  --perf: 34px;
+  -webkit-mask: radial-gradient(circle 5px at 0 calc(100% - var(--perf)), #0000 96%, #000) , radial-gradient(circle 5px at 100% calc(100% - var(--perf)), #0000 96%, #000);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle 5px at 0 calc(100% - var(--perf)), #0000 96%, #000), radial-gradient(circle 5px at 100% calc(100% - var(--perf)), #0000 96%, #000);
+  mask-composite: intersect;
+}
+/* leading edge lifts toward the viewer: a lit lip and its soft shade */
+.r4a__paper::before { content: ""; position: absolute; inset: 0 0 auto; height: 16px; background: linear-gradient(rgb(255 255 255 / 0.9), rgb(0 0 0 / 0.04) 45%, rgb(0 0 0 / 0)); }
+/* where the sheet enters the slot it falls into the slot's shadow */
+.r4a__paper::after { content: ""; position: absolute; inset: auto 0 0; height: 26px; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.08)); }
+.r4a__logo { width: 76px; height: auto; filter: grayscale(1) contrast(1.5) brightness(1.05); opacity: 0.88; mix-blend-mode: multiply; }
+.r4a__paper hr { width: 100%; border: 0; border-top: 1.5px dashed rgb(27 27 27 / 0.42); }
+.r4a__items { display: grid; gap: 10px; width: 100%; font-size: 17px; line-height: 1.5; font-weight: 500; letter-spacing: -0.02em; }
+.r4a__items li { display: flex; align-items: baseline; }
+.r4a__items i { flex: 1; margin: 0 10px; border-bottom: 2px dotted rgb(27 27 27 / 0.28); translate: 0 -4px; }
+.r4a__items .r4__check { font-size: 17px; translate: 0 3px; }
+.r4__thanks.r4a__thanks { font-size: 40px; line-height: 1.04; letter-spacing: -0.045em; text-align: center; color: #141414; }
+.r4a__perf { width: 100%; height: 10px; margin-top: 2px; background: radial-gradient(circle, rgb(27 27 27 / 0.34) 1.2px, transparent 1.7px) 0 50% / 9px 10px repeat-x; }
+
+@keyframes r4a-feed {
+  0% { transform: translateY(100%); }
+  12%, 18% { transform: translateY(78%); }   /* logo out */
+  27%, 31% { transform: translateY(59%); }   /* value 1 */
+  38%, 50% { transform: translateY(46%); }   /* value 2 + rule: the value reads alone for a beat */
+  72%, 78% { transform: translateY(13%); }   /* the thanks out */
+  91% { transform: translateY(-0.6%); }      /* perforation out, a hair of overshoot … */
+  100% { transform: translateY(0); }         /* … and the paper settles: done */
+}
+.cl[data-in="false"] .r4a__paper { transform: translateY(100%); }
+.cl[data-in="true"] .r4a__paper { animation: r4a-feed 4000ms cubic-bezier(0.35, 0, 0.35, 1) 200ms both; }
+
+/* ─────────────── R4-B · Editorial ─────────────── */
+.r4b { --slot: 21%; --w: 500px; }
+.r4b__slot { position: absolute; left: 50%; top: var(--slot); width: calc(var(--w) + 44px); height: 8px; translate: -50% -50%; border-radius: 4px; background: var(--ink); }
+.r4b__feed { position: absolute; left: 50%; top: var(--slot); bottom: 0; width: var(--w); translate: -50% 0; clip-path: inset(0 -400px -400px -400px);
+  filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.28)) drop-shadow(0 24px 30px rgb(0 0 0 / 0.06)); }
+.r4b__paper {
+  --tooth: 12px;
+  position: relative; display: grid; gap: 30px; padding: 50px 48px 50px; background: #fff; text-align: left;
+  /* bottom edge: the previous cut, a fine zigzag */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / var(--tooth) 7px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / var(--tooth) 7px repeat-x;
+}
+/* the sheet leaves the slot out of its shadow */
+.r4b__paper::before { content: ""; position: absolute; inset: 0 0 auto; height: 22px; background: linear-gradient(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0)); }
+.r4b__perf { position: absolute; left: 0; right: 0; top: 18px; height: 1px; background: linear-gradient(90deg, rgb(17 17 17 / 0.3) 50%, transparent 0) 0 0 / 8px 1px repeat-x; }
+.r4__thanks.r4b__thanks { font-size: 56px; line-height: 1.02; letter-spacing: -0.05em; white-space: nowrap; }
+.r4b__items { display: grid; gap: 14px; padding: 26px 0; border-block: 1px solid #e3e3e3; font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); }
+.r4b__items li { display: flex; align-items: center; gap: 12px; }
+.r4b__items .r4__check { width: 22px; height: 22px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: var(--blue); stroke: #fff; stroke-width: 2.6; }
+.r4b__logo { width: 64px; height: auto; }
+
+@keyframes r4b-feed {
+  0% { transform: translateY(-100%); }
+  12%, 18% { transform: translateY(-77%); }  /* edge + logo */
+  27%, 31% { transform: translateY(-62%); }  /* value 2 */
+  38%, 50% { transform: translateY(-44%); }  /* value 1 + rule */
+  72%, 78% { transform: translateY(-12%); }  /* the thanks */
+  91% { transform: translateY(0.5%); }       /* perforation at the slot, overshoot … */
+  100% { transform: translateY(0); }         /* … settle */
+}
+.cl[data-in="false"] .r4b__paper { transform: translateY(-100%); }
+.cl[data-in="true"] .r4b__paper { animation: r4b-feed 4000ms cubic-bezier(0.35, 0, 0.35, 1) 200ms both; }
+
+/* ─────────────── R4-C · Sculptural ─────────────── */
+.r4c { --slot: 68%; --w: 330px; --bw: 470px; }
+.r4c__block { position: absolute; left: 50%; top: calc(var(--slot) - 21px); width: var(--bw); translate: -50% 0; }
+/* floor contact shadow */
+.r4c__block::after { content: ""; position: absolute; left: 2%; right: 2%; top: calc(100% - 22px); height: 44px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.13), rgb(0 0 0 / 0)); filter: blur(5px); }
+.r4c__top { position: relative; display: block; height: 42px; border-radius: 18px 18px 3px 3px; background: linear-gradient(#ffffff, #fafafa); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.04); }
+.r4c__slot { position: absolute; left: 50%; top: 50%; width: calc(var(--w) + 36px); height: 9px; translate: -50% -50%; border-radius: 5px; background: linear-gradient(#0e0e0e, #353535); box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.6), 0 1px 0 #fff; }
+.r4c__front { display: block; height: 96px; border-radius: 2px 2px 20px 20px; background: linear-gradient(#f4f4f4, #efefef 60%, #e8e8e8); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgb(0 0 0 / 0.03); }
+.r4c__feed { position: absolute; left: 50%; top: 0; width: var(--w); height: calc(var(--slot) + 1px); translate: -50% 0; display: flex; align-items: flex-end;
+  clip-path: inset(-400px -400px 0 -400px); filter: drop-shadow(0 12px 20px rgb(0 0 0 / 0.07)) drop-shadow(0 0 0.5px rgb(0 0 0 / 0.2)); }
+.r4c__scene { flex: none; width: 100%; perspective: 900px; perspective-origin: 50% -40%; }
+.r4c__paper {
+  position: relative; display: grid; justify-items: center; gap: 24px; padding: 34px 30px 20px; box-sizing: border-box; transform-style: preserve-3d;
+  /* light from the upper left; the sheet bows a little across its width */
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.035), rgb(0 0 0 / 0) 12%, rgb(0 0 0 / 0) 82%, rgb(0 0 0 / 0.05)), linear-gradient(170deg, #fff 30%, #f6f6f6);
+}
+.r4c__paper::after { content: ""; position: absolute; inset: auto 0 0; height: 24px; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.09)); }
+/* the curl: two segments hinged on the leading edge, each rolling further back */
+.r4c__curl, .r4c__curl2 { position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; transform-origin: 50% 100%; transform-style: preserve-3d; }
+/* continuous shading: the hinge matches the sheet, the lip catches light at its rim */
+.r4c__curl { height: 20px; transform: rotateX(-30deg); background: linear-gradient(to top, #fefefe, #f6f6f6); }
+.r4c__curl2 { height: 14px; transform: rotateX(-62deg); background: linear-gradient(to top, #f6f6f6, #ffffff 70%, #f2f2f2); }
+/* the lip shades the sheet just under its hinge */
+.r4c__paper::before { content: ""; position: absolute; inset: 0 0 auto; height: 14px; background: linear-gradient(rgb(0 0 0 / 0.035), rgb(0 0 0 / 0)); }
+.r4c__logo { width: 70px; height: auto; }
+.r4c__items { display: grid; gap: 8px; justify-items: center; font-size: 17px; line-height: 1.5; font-weight: 600; letter-spacing: -0.03em; color: #2a2a2a; }
+.r4c__items li { display: flex; align-items: center; gap: 8px; }
+.r4c__items .r4__check { color: var(--blue); font-size: 16px; }
+.r4c__rule { width: 40px; height: 2px; border-radius: 1px; background: var(--ink); }
+.r4__thanks.r4c__thanks { font-size: 40px; line-height: 1.04; letter-spacing: -0.045em; text-align: center; }
+.r4c__perf { width: 100%; height: 1px; margin-top: 6px; background: linear-gradient(90deg, rgb(17 17 17 / 0.28) 50%, transparent 0) 0 0 / 7px 1px repeat-x; }
+
+@keyframes r4c-feed {
+  0% { transform: translateY(100%); }
+  12%, 18% { transform: translateY(79%); }
+  27%, 31% { transform: translateY(63%); }
+  38%, 50% { transform: translateY(52%); }
+  72%, 78% { transform: translateY(13%); }
+  91% { transform: translateY(-0.6%); }
+  100% { transform: translateY(0); }
+}
+/* the leading edge only starts to roll once enough paper is out to bend */
+@keyframes r4c-curl { 0%, 30% { transform: rotateX(0); } 100% { transform: rotateX(-30deg); } }
+@keyframes r4c-curl2 { 0%, 45% { transform: rotateX(0); } 100% { transform: rotateX(-58deg); } }
+.cl[data-in="false"] .r4c__paper { transform: translateY(100%); }
+.cl[data-in="false"] .r4c__curl, .cl[data-in="false"] .r4c__curl2 { transform: rotateX(0); }
+.cl[data-in="true"] .r4c__paper { animation: r4c-feed 4000ms cubic-bezier(0.35, 0, 0.35, 1) 200ms both; }
+.cl[data-in="true"] .r4c__curl { animation: r4c-curl 4000ms var(--sine, ease-in-out) 200ms both; }
+.cl[data-in="true"] .r4c__curl2 { animation: r4c-curl2 4000ms var(--sine, ease-in-out) 200ms both; }
+
+@media (max-width: 900px) {
+  .r4a { --w: 300px; }
+  .r4a__paper { padding: 34px 24px 20px; gap: 18px; }
+  .r4__thanks.r4a__thanks, .r4__thanks.r4c__thanks { font-size: 34px; }
+  .r4b { --w: min(350px, calc(100vw - 40px)); --slot: 17%; }
+  .r4b__slot { width: calc(var(--w) + 20px); }
+  .r4b__paper { padding: 38px 30px 40px; gap: 24px; }
+  .r4__thanks.r4b__thanks { font-size: 38px; }
+  .r4b__items { font-size: 18px; }
+  .r4c { --w: 290px; --bw: 340px; }
+}
