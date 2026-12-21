@@ -142,7 +142,7 @@ Overview 진입 drive 중 새로 컴파일된 pipeline (trace, 최초 진입):
   - API Key, Token, Authorization 헤더, Private Key, 개인 이메일 패턴 → 검출 0.
   - Figma 관련 파일에는 fileKey와 node id만 있고 인증 정보는 없다.
   - 프로젝트 안에 `.mcp.json`과 `.claude/`는 없다.
-- 커밋: 아래 "커밋 기록" 참고 (main, 첫 커밋, Push 안 함).
+- 커밋: `086d1f0` — 아래 "커밋 기록" 참고 (main, 첫 커밋, Push 안 함).
 
 ## 7. 전체 Production QA 결과 (`/`, prod :3100)
 
@@ -194,4 +194,5 @@ Overview 진입 drive 중 새로 컴파일된 pipeline (trace, 최초 진입):
 - Production으로 보려면: `npm run build && npx next start -p 3100` → `http://localhost:3100/`
 
 ## 커밋 기록
-- 작업 커밋: (아래 별도 docs 커밋에서 hash 기록)
+- 작업 커밋: `086d1f081ed07c8b9ecff8297d6ca41d7eb98adc` (main, 첫 커밋, 578 files, Push 안 함)
+- 이 hash 기록은 후속 docs 커밋 1건으로 추가됨
