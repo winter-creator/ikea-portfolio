@@ -1,0 +1,128 @@
+/* Closing R5 (2026-12-21): polish of the R4-B top → bottom receipt. One structure (R5.tsx), four art directions.
+   Base = final frame; [data-in="false"] = paper still inside the printer; [data-in="true"] feeds once (stop-go);
+   [data-still="true"] = final frame. Everything is sized in --u (1px at 1080 tall, smaller on lower / narrow
+   screens) so the composition keeps its proportions instead of reflowing. */
+.cl[class*="cl--r5"] { place-items: stretch; background: var(--paper); }
+.r5 {
+  --u: min(1px, calc(100svh / 1080), calc(100vw / 680));
+  --slot: calc(196 * var(--u));        /* device bottom = slot line */
+  --pw: calc(600 * var(--u));          /* paper width */
+  --px: calc(56 * var(--u));           /* paper side margin */
+  --ink: #111;
+  position: absolute; inset: 0; transform-origin: 0 0;
+}
+.r5 ul { margin: 0; padding: 0; list-style: none; }
+.r5__device { position: absolute; left: 50%; top: 0; z-index: 2; width: min(calc(var(--pw) + 140 * var(--u)), calc(100vw - 16px)); height: var(--slot); translate: -50% 0; }
+.r5__throat { position: absolute; left: calc(58 * var(--u)); right: calc(58 * var(--u)); bottom: 0; height: calc(9 * var(--u)); }
+.r5__feed { position: absolute; left: 50%; top: var(--slot); bottom: 0; width: var(--pw); translate: -50% 0; clip-path: inset(0 -60vw -60vw -60vw); }
+.r5__scene { perspective: calc(1500 * var(--u)); perspective-origin: 50% 0; }
+.r5__paper { position: relative; transform-style: preserve-3d; }
+.r5__sheet { position: relative; display: grid; text-align: left; padding: calc(96 * var(--u)) var(--px) calc(40 * var(--u)); }
+/* the device lip shades the paper just under the slot */
+.r5__sheet::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(26 * var(--u)); background: linear-gradient(rgb(0 0 0 / 0.075), rgb(0 0 0 / 0)); pointer-events: none; }
+.r5__perf { position: absolute; left: 0; right: 0; top: calc(38 * var(--u)); height: 1px; background: linear-gradient(90deg, rgb(17 17 17 / 0.28) 50%, transparent 0) 0 0 / calc(8 * var(--u)) 1px repeat-x; }
+.r5__thanks { margin: 0; font-size: calc(66 * var(--u)); line-height: 1; white-space: nowrap; font-weight: 900; letter-spacing: -0.052em; color: var(--ink); }
+.r5__thanks span { display: block; }
+.r5__values { margin-top: calc(44 * var(--u)) !important; border-top: 1px solid #e4e4e4; font-size: calc(23 * var(--u)); line-height: 1.35; font-weight: 600; letter-spacing: -0.035em; color: #2a2a2a; }
+.r5__values li { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(15 * var(--u)) 0; border-bottom: 1px solid #e4e4e4; }
+.r5__values i { display: none; }
+.r5__check { flex: none; width: calc(22 * var(--u)); height: calc(22 * var(--u)); fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r5__foot { margin-top: calc(40 * var(--u)); }
+.r5__logo { display: block; width: calc(80 * var(--u)); height: auto; }
+.r5__tail { position: relative; display: block; transform-origin: 50% 0; transform-style: preserve-3d; }
+.r5__tear { display: none; }
+
+/* paper feed: one transform, stop-go; the stops (--k1…--k4) are set per variant from the measured line positions */
+@keyframes r5-feed {
+  0% { transform: translateY(-101%); }
+  12%, 18% { transform: translateY(var(--k1)); }  /* edge + logo */
+  27%, 31% { transform: translateY(var(--k2)); }  /* value 2 */
+  38%, 50% { transform: translateY(var(--k3)); }  /* value 1: the value reads alone for a beat */
+  72%, 78% { transform: translateY(var(--k4)); }  /* the thanks */
+  91% { transform: translateY(0.4%); }            /* blank feed + perforation at the slot, a hair of overshoot … */
+  100% { transform: translateY(0); }              /* … settle: printed */
+}
+.cl[data-in="false"] .r5__paper { transform: translateY(-101%); }
+.cl[data-in="true"] .r5__paper { animation: r5-feed 4000ms cubic-bezier(0.35, 0, 0.35, 1) 200ms both; }
+
+/* ───── A · Refined Editorial: a flat ink print head, a pure white sheet, an exact grid, a stamp-perforated edge ───── */
+.r5--a { }
+.r5--a .r5__device { top: auto; height: calc(30 * var(--u)); top: calc(var(--slot) - 30 * var(--u)); width: calc(var(--pw) + 72 * var(--u)); border-radius: calc(4 * var(--u)) calc(4 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)); background: var(--ink); }
+.r5--a .r5__feed { filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.3)) drop-shadow(0 calc(26 * var(--u)) calc(34 * var(--u)) rgb(0 0 0 / 0.07)); }
+.r5--a .r5__sheet { background: #fff; }
+.r5--a .r5__tail { height: calc(9 * var(--u)); background: #fff;
+  -webkit-mask: radial-gradient(circle calc(4.5 * var(--u)) at 50% 100%, #0000 97%, #000) 0 0 / calc(13 * var(--u)) 100% repeat-x;
+  mask: radial-gradient(circle calc(4.5 * var(--u)) at 50% 100%, #0000 97%, #000) 0 0 / calc(13 * var(--u)) 100% repeat-x; }
+
+/* ───── B · Photorealistic Paper: white plastic printer, thermal stock (fibre relief, cross-bow), ink spread,
+         a hanging curl toward the viewer and a real torn serration; centred receipt grammar ───── */
+.r5--b, .r5--d {
+  /* paper fibre: fractal noise lit by a distant light, remapped so the flat surface stays white (only relief shades) */
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.2'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.2'/%3E%3CfeFuncG type='linear' slope='1.2'/%3E%3CfeFuncB type='linear' slope='1.2'/%3E%3C/feComponentTransfer%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.3' intercept='.7'/%3E%3CfeFuncG type='linear' slope='.3' intercept='.7'/%3E%3CfeFuncB type='linear' slope='.3' intercept='.7'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --stock: #fbfbfa;
+}
+.r5--b .r5__device, .r5--d .r5__device {
+  border-radius: 0 0 calc(28 * var(--u)) calc(28 * var(--u));
+  background: linear-gradient(#ffffff 0%, #f7f7f7 62%, #ededed 100%);
+  box-shadow: inset 0 calc(-2 * var(--u)) 0 rgb(255 255 255 / 0.95), inset 0 calc(-10 * var(--u)) calc(12 * var(--u)) calc(-8 * var(--u)) rgb(0 0 0 / 0.06),
+    0 1px 0 rgb(0 0 0 / 0.06), 0 calc(20 * var(--u)) calc(36 * var(--u)) calc(-16 * var(--u)) rgb(0 0 0 / 0.16);
+}
+/* the slot seen on the lower front edge: a dark throat with a lit lower lip */
+.r5--b .r5__throat, .r5--d .r5__throat { bottom: calc(11 * var(--u)); height: calc(7 * var(--u)); border-radius: calc(4 * var(--u)); background: linear-gradient(#0a0a0a, #3a3a3a); box-shadow: inset 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.7), 0 1px 0 #fff; }
+.r5--b .r5__feed, .r5--d .r5__feed { filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.22)) drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.05)) drop-shadow(0 calc(30 * var(--u)) calc(32 * var(--u)) rgb(0 0 0 / 0.09)); }
+.r5--b .r5__sheet, .r5--d .r5__sheet {
+  /* cross-bow: the long edges turn away and darken; a soft sheen down the middle */
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.045), rgb(0 0 0 / 0) 9%, rgb(255 255 255 / 0.5) 50%, rgb(0 0 0 / 0) 91%, rgb(0 0 0 / 0.055)), var(--fibre) 0 0 / calc(220 * var(--u)), var(--stock);
+  background-blend-mode: normal, multiply, normal;
+}
+/* thermal print: near-black with a slight spread */
+.r5--b :is(.r5__thanks, .r5__values), .r5--d :is(.r5__thanks, .r5__values) { text-shadow: 0 0 0.6px rgb(0 0 0 / 0.35); }
+/* the curl: the last 70px of paper bends toward the viewer in two steps, darkening as it turns from the light */
+.r5--b .r5__tail, .r5--d .r5__tail { height: calc(48 * var(--u)); transform: rotateX(16deg);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.045), rgb(0 0 0 / 0) 9%, rgb(0 0 0 / 0) 91%, rgb(0 0 0 / 0.055)), linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.04)), var(--fibre) 0 0 / calc(220 * var(--u)), var(--stock);
+  background-blend-mode: normal, normal, multiply, normal; }
+.r5--b .r5__tear, .r5--d .r5__tear { display: block; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(30 * var(--u)); transform-origin: 50% 0; transform: rotateX(28deg);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.045), rgb(0 0 0 / 0) 9%, rgb(0 0 0 / 0) 91%, rgb(0 0 0 / 0.055)), linear-gradient(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.09)), var(--fibre) 0 0 / calc(220 * var(--u)), var(--stock);
+  background-blend-mode: normal, normal, multiply, normal;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14 * var(--u)) no-repeat, var(--tear) bottom / 100% calc(14 * var(--u)) no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14 * var(--u)) no-repeat, var(--tear) bottom / 100% calc(14 * var(--u)) no-repeat; }
+
+.r5--b { --ink: #232323; }
+.r5--b .r5__sheet { justify-items: center; text-align: center; }
+.r5--b .r5__thanks { font-size: calc(62 * var(--u)); line-height: 1.02; letter-spacing: -0.046em; }
+.r5--b .r5__values { justify-self: stretch; margin-top: calc(44 * var(--u)) !important; border-top: 1.5px dashed rgb(35 35 35 / 0.4); font-size: calc(21 * var(--u)); font-weight: 500; color: var(--ink); }
+.r5--b .r5__values li { border-bottom: 0; padding: calc(12 * var(--u)) 0; }
+.r5--b .r5__values li:last-child { border-bottom: 1.5px dashed rgb(35 35 35 / 0.4); padding-bottom: calc(22 * var(--u)); }
+.r5--b .r5__values li:first-child { padding-top: calc(22 * var(--u)); }
+.r5--b .r5__values i { display: block; flex: 1; order: 2; height: 0; border-bottom: 2px dotted rgb(35 35 35 / 0.3); translate: 0 calc(5 * var(--u)); }
+.r5--b .r5__values .r5__check { order: 3; stroke: var(--ink); }
+.r5--b .r5__logo { filter: grayscale(1) contrast(1.6) brightness(1.05); mix-blend-mode: multiply; opacity: 0.9; }
+.r5--b .r5__foot { justify-self: center; }
+
+/* ───── C · Brand Editorial: IKEA blue as the one ink (printer, headline, rules, sign-off band), yellow only as the
+         tick discs — a friendly, bold catalogue page that happens to be a receipt ───── */
+.r5--c { --ink: var(--blue); }
+.r5--c .r5__device { border-radius: 0 0 calc(28 * var(--u)) calc(28 * var(--u)); background: linear-gradient(#0a62ae, var(--blue) 70%, #004e91);
+  box-shadow: inset 0 calc(-2 * var(--u)) 0 rgb(255 255 255 / 0.12), 0 calc(20 * var(--u)) calc(36 * var(--u)) calc(-16 * var(--u)) rgb(0 40 80 / 0.28); }
+.r5--c .r5__throat { bottom: calc(10 * var(--u)); border-radius: calc(5 * var(--u)); background: linear-gradient(#001d38, #003566); box-shadow: inset 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.18); }
+.r5--c .r5__feed { filter: drop-shadow(0 0 0.5px rgb(0 40 80 / 0.25)) drop-shadow(0 calc(26 * var(--u)) calc(34 * var(--u)) rgb(0 40 80 / 0.08)); }
+.r5--c .r5__sheet { background: #fff; padding-bottom: 0; }
+.r5--c .r5__perf { background-image: linear-gradient(90deg, rgb(0 88 163 / 0.45) 50%, transparent 0); }
+.r5--c .r5__values { border-top-color: #d5e2ef; color: var(--blue); font-weight: 700; }
+.r5--c .r5__values li { border-bottom-color: #d5e2ef; gap: calc(14 * var(--u)); }
+.r5--c .r5__check { width: calc(28 * var(--u)); height: calc(28 * var(--u)); padding: calc(5 * var(--u)); box-sizing: border-box; border-radius: 50%; background: var(--yellow); stroke: var(--blue); stroke-width: 2.6; }
+/* sign-off band: full-bleed IKEA blue, the logo sits in it as on a store sign */
+.r5--c .r5__foot { margin: calc(46 * var(--u)) calc(-1 * var(--px)) 0; padding: calc(26 * var(--u)) var(--px) calc(22 * var(--u)); background: var(--blue); }
+.r5--c .r5__logo { width: calc(92 * var(--u)); }
+.r5--c .r5__tail { height: calc(9 * var(--u)); background: var(--blue);
+  -webkit-mask: conic-gradient(from 135deg at top, #000 90deg, #0000 0) 0 0 / calc(14 * var(--u)) 100% repeat-x;
+  mask: conic-gradient(from 135deg at top, #000 90deg, #0000 0) 0 0 / calc(14 * var(--u)) 100% repeat-x; }
+
+/* ───── D · Premium Hybrid: A's editorial grid on B's physical paper and printer ───── */
+.r5--d { --ink: #1b1b1b; }
+.r5--d .r5__values { border-top-color: rgb(27 27 27 / 0.14); color: #262626; }
+.r5--d .r5__values li { border-bottom-color: rgb(27 27 27 / 0.14); }
+.r5--d .r5__logo { mix-blend-mode: multiply; }
+
+/* review zoom (?zoom=type|edge|slot): ClosingClient scales .r5 around the data-focus target */
+.r5[data-zoomed] { transition: none; }

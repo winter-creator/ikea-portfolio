@@ -1,4 +1,4 @@
-# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21, 4차: Receipt 상세 디자인)
+# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21, 5차: 위→아래 Receipt 완성도)
 
 - 이전 보고서(Production 배포, Cart 버튼 Figma 동기화) 백업: `.qa/preview/pay/shots/latest-result-r11.md`
 - 상태: 시안 탐색만 했다. 최종 디자인은 아직 정하지 않았다. Figma 시안, Production 반영, Git Push, 재배포는 하지 않았다.
@@ -8,7 +8,15 @@
 
 | 보기 | URL |
 |---|---|
-| 기본 (R4-A Photoreal) | http://localhost:3000/proto/closing |
+| 기본 (R5-A) | http://localhost:3000/proto/closing |
+| R5-A Refined Editorial | http://localhost:3000/proto/closing?v=r5a |
+| R5-B Photorealistic Paper | http://localhost:3000/proto/closing?v=r5b |
+| R5-C Brand Editorial | http://localhost:3000/proto/closing?v=r5c |
+| R5-D Premium Hybrid (5차 추천) | http://localhost:3000/proto/closing?v=r5d |
+| R5 확대 보기 (최종 프레임) | `&zoom=type` (타이포) · `&zoom=edge` (가장자리·말림) · `&zoom=slot` (출력 슬롯). 예: http://localhost:3000/proto/closing?v=r5d&zoom=edge |
+| R5 상태 고정 | `&at=before|value|thanks|end` (R4와 같다). 예: http://localhost:3000/proto/closing?v=r5d&at=value |
+| Payment Page → R5 흐름 | http://localhost:3000/proto/closing?v=r5d&flow=1 |
+| R4-A Photoreal | http://localhost:3000/proto/closing?v=r4a |
 | R4-A Photorealistic | http://localhost:3000/proto/closing?v=r4a |
 | R4-B Editorial (4차 추천) | http://localhost:3000/proto/closing?v=r4b |
 | R4-C Sculptural | http://localhost:3000/proto/closing?v=r4c |
@@ -31,15 +39,121 @@
 | H2 계층형 (2차) | http://localhost:3000/proto/closing?v=t2 |
 | H3 순차형 (2차, 추천) | http://localhost:3000/proto/closing?v=t3 |
 | Payment Page → H3 흐름 | http://localhost:3000/proto/closing?v=t3&flow=1 |
-| 17개 시안 연속 보기 (R1–R4) | http://localhost:3000/proto/closing?v=all |
+| 21개 시안 연속 보기 (R1–R5) | http://localhost:3000/proto/closing?v=all |
 | Payment Page → Closing 흐름 | http://localhost:3000/proto/closing?v=h&flow=1 (`v`만 바꿔 다른 시안도 확인 가능) |
 
 - Receipt 시안(R3-5, R4)을 고르면 비교 바에 "출력 전 / 가치 / 감사 / 정지" 버튼이 생긴다. 그 시점에서 모든 애니메이션을 멈춰 보여 준다. "다시 재생"을 누르면 고정을 풀고 처음부터 재생한다(900px 이하는 정지 화면만 있어 비활성).
-- 하단 비교 바는 R1 / R2 / R3 / R4 그룹 표시로 나뉜다. 숫자 키 1–9는 R1·R2 시안이다(R3는 바에서 선택).
+- 하단 비교 바는 기본으로 R4·R5만 보여 준다. 왼쪽 "R1–R3" 버튼으로 이전 라운드를 펼친다. R5를 고르면 "타이포 / 가장자리 / 슬롯 확대" 버튼이 추가된다(최종 프레임을 2.4배로 확대). 숫자 키 1–9는 R1·R2 시안이다(R3는 바에서 선택).
 - 900px 이하에서는 비교 바가 가로로 스크롤되고, 선택한 시안 버튼이 자동으로 가운데에 온다.
 - "다시 재생"은 등장 연출을 다시 보여 준다.
 - "Payment에서 이어 보기"는 확정된 Payment Part(20–24) 바로 뒤에 Closing을 붙여 보여 준다.
 - 모든 시안은 같은 100svh 무대에 있다. 같은 viewport에서 바로 비교할 수 있다.
+
+## 5차: 위→아래 Receipt 완성도 (R5-A / B / C / D)
+
+사용자가 R4-B의 방향(위에서 아래로 출력)을 골랐다. 이번 라운드는 컨셉과 방향을 바꾸지 않고 완성도만 올렸다. R4는 그대로 있다.
+
+### 1. R4-B에서 완성도를 떨어뜨린 요소 (직접 분석)
+
+- **슬롯**: 공중에 뜬 검은 막대 한 줄이었다. 프린터라는 물체가 없어서 종이가 "어디서" 나오는지 읽히지 않았다.
+- **실루엣**: 그림자가 있는 평평한 흰 사각형이라 UI 카드처럼 보였다. 굴곡과 말림이 없고, 아래 지그재그는 너무 작았다.
+- **점유와 균형**:
+  - 종이가 화면 위쪽 약 40%에만 있고 아래 절반이 비었다.
+  - 감사 문구가 종이 폭(452px)에 비해 커서 줄바꿈을 고정해야 했다.
+- **타이포**:
+  - 파란 원 체크가 UI 체크리스트처럼 보였다.
+  - 위아래 헤어라인과 로고가 각자 따로 놓인 느낌이었다.
+  - 감사·가치·로고 사이의 간격 체계가 없었다.
+- **브랜드**: 색이 체크 원에만 있어 장식처럼 보였다.
+- **해상도 대응**: px 고정값이라 1440×900에서 비율이 무너졌다.
+
+### 2. 시안별 Art Direction
+
+- 네 시안은 같은 구조(프린터 → 슬롯 → 종이 → 앞 끝)를 공유한다. 비교 결과가 배치 차이가 아니라 표현 차이에서 나오게 하기 위해서다.
+- 화면 구성은 넷 다 같다:
+  - 프린터는 화면 위 가장자리에 붙어 있다. Payment Page 바로 다음의 이음새라는 뜻이다.
+  - 종이 폭 600u(1920 기준 600px). 1080 높이 기준 `--u` = 1px이고, 낮거나 좁은 화면에서는 같은 비율로 줄어든다.
+- **R5-A Refined Editorial**:
+  - 납작한 잉크 프린트 헤드와 순백 종이.
+  - 정확한 그리드(좌우 56u): 감사 66u, 가치 23u / 600, 헤어라인 목록, 로고.
+  - 우표처럼 반원으로 뚫린 절단면. 그래픽적이고 가장 조용하다.
+- **R5-B Photorealistic Paper**:
+  - 흰 플라스틱 프린터: 아래 둥근 모서리, 앞면 음영, 아래 립의 하이라이트, 어두운 슬롯.
+  - 감열지: 섬유 결, 가로로 휜 종이.
+  - 끝 70u가 두 마디로 보는 사람 쪽으로 말리고, 불규칙한 찢김선으로 끝난다.
+  - 영수증 문법을 썼다: 가운데 정렬, 점선 리더, 흑백 로고.
+- **R5-C Brand Editorial**:
+  - IKEA 블루 하나를 잉크로 썼다: 프린터, 헤드라인, 구분선, 서명 밴드.
+  - 노랑은 체크 원에만 썼다.
+  - 로고는 파란 밴드 안에서 매장 사인처럼 놓인다. 밴드 아래 끝은 파란 지그재그다.
+  - 배경과 종이는 흰색으로 유지했다(브랜드 컬러 전면 배경 없음).
+- **R5-D Premium Hybrid**:
+  - A의 편집 그리드와 타이포에 B의 물리 종이와 프린터를 합쳤다: 결, 휨, 말림, 찢김, 벽 그림자.
+  - 잉크는 #1B1B1B, 로고는 컬러, 체크는 파란 선.
+
+### 3. 그래픽·에셋 제작 방식
+
+- 외부 이미지와 AI 생성 에셋은 쓰지 않았다(크레딧과 라이선스 이슈 없음). 정적 그래픽과 인터랙티브 콘텐츠를 나눴다:
+  - **정적**: 프린터와 슬롯(CSS 면 + 그라디언트), 종이 결, 찢김선, 절단면.
+    - 종이 결은 SVG 필터: fractal noise를 distantLight로 비추고, 평면은 흰색이 되도록 다시 매핑했다. 요철만 0.7–1.0 사이로 남는다.
+    - 찢김선은 시드를 고정한 SVG path다. 서버와 클라이언트가 같은 모양을 그린다.
+    - 절단면은 CSS mask.
+  - **인터랙티브**: 종이 안의 글자는 모두 실제 텍스트다(접근성, 확대 시 선명도). 이송은 종이 한 장에 transform 하나로 한다.
+  - **말림**: 실제 CSS 3D(perspective, rotateX 16° / 28°)다. 원근 때문에 말린 끝이 조금 넓어 보이고, 그림자도 그 모양을 따라간다.
+- 이송 정지점은 런타임에 실제 레이아웃에서 잰다(`useFeedStops`, offsetTop). 레이아웃이나 해상도가 바뀌어도 "가치 → 감사" 단계가 정확하다. R4는 손으로 맞춘 값이었고, 이 오차가 4차에서 실제로 났다.
+
+### 4. 재질과 Typography 개선
+
+- **재질**:
+  - 종이와 흰 배경은 경계 0.5px, 짧은 접지 그림자, 긴 부드러운 그림자, 3단 그림자로 나눈다(B·D).
+  - 슬롯 립이 종이 윗부분에 그늘을 드리운다(공통).
+- **Typography**:
+  - Noto Sans KR 900(감사)과 600(가치)을 썼다. 감사는 두 줄 고정이고(1920에서 66px, 폭 488px), 화면에서 가장 크고 진하다.
+  - 가치는 23u로 감사의 약 1/3 크기다. 낮은 계층이지만 실제 영수증처럼 작지는 않다.
+  - 간격은 위 여백 96, 감사 → 가치 44, 행 15+15, 가치 → 로고 40(u 단위)으로 한 체계를 쓴다.
+  - 체크는 UI 원(R4-B) 대신 가는 선 체크로 바꿨다. C만 브랜드 원.
+- 금액·주문번호·날짜·프로젝트명·기간은 없다. QA로 화면 텍스트에 `2025|리디자인|₩`가 없음을 확인했다.
+
+### 5. 최종 정지 화면 비교 (1920×1080)
+
+| | A | B | C | D |
+|---|---|---|---|---|
+| 프린터 | 잉크 바 (30u) | 흰 플라스틱 (위 가장자리 ~ y196) | IKEA 블루 | 흰 플라스틱 |
+| 종이 | 600×519, 순백, 평면 | 600×554, 결 + 휨 + 말림 + 찢김 | 600×538, 순백 + 파란 밴드 | 600×558, 결 + 휨 + 말림 + 찢김 |
+| 감사 | 왼쪽, 잉크 66px | 가운데, 감열 잉크 62px | 왼쪽, 블루 66px | 왼쪽, 잉크 66px |
+| 감사 위치 | y 292–424 (27–39%) | 같음 | 같음 | 같음 |
+| 인상 | 정돈, 그래픽 | 사실적, 영수증 그대로 | 친근, 브랜드 | 정돈 + 물성 |
+
+- 프린터와 종이를 합친 덩어리가 화면 위 가장자리부터 약 70%까지다. 감사가 위쪽 1/3 광학 중심에 놓인다.
+
+### 6. 추천: R5-D Premium Hybrid
+
+- 감사 문구가 정돈된 편집 그리드 위에서 가장 명확하다. 종이가 진짜 종이로 읽힌다(결, 휨, 말림, 찢김, 그림자). 요청한 "브랜드 Editorial + 제품 그래픽" 수준에 가장 가깝다.
+- 효과는 모두 아주 약하게 넣었다. 결 대비 최대 30%, 그림자 알파 9% 이하. 그래서 인위적인 3D UI로 보이지 않는다.
+- 브랜드 색은 로고와 체크에만 있어 포트폴리오 전체의 흰 배경·잉크 체계와 맞는다.
+- 차선:
+  - 더 그래픽적이고 가벼운 결말을 원하면 R5-A.
+  - 브랜드 존재감을 원하면 R5-C. 다만 파란 프린터와 밴드가 다른 Section보다 색 면적이 크다.
+
+### 5차 QA (저부하 정책: `bash .qa/run.sh`, 브라우저 1개, 순차, 실행 전후 test chrome 0)
+
+- `.qa/closing/r5.sh`: 1920×1080, 4개 시안 × 4개 상태 + 확대 3종 + 실제 재생.
+  - 출력 전: 가치 0 / 0, 감사 0.
+  - 가치 단계: 가치 1 / 1, 감사 0.
+  - 감사 단계: 감사 1.
+  - 4개 시안 모두 같고, 재생 후 최종 프레임 = `at=end`.
+- 1440×900: 같은 비율로 줄어든다(감사 55px, 종이 500px). 넘침 0.
+- 390×844(`r5m.sh`): 정지 화면. 프린터와 종이가 화면 안에 있다(넘침 0).
+- Reduced Motion(D): 바로 최종 프레임.
+- Payment → R5-D 흐름: 30%만 보일 때 재생하지 않고, 도착하면 재생한다. scrollY = maxY = 4968.
+- 콘솔 에러 0. tsc, eslint 통과.
+- 시각 검토 중 고친 것:
+  - 감사 3줄 꺾임: 종이 600u로 넓히고 두 줄로 고정했다.
+  - 섬유 결이 사포처럼 보였다: SVG 안에서 약하게 매핑했다.
+  - B·D 규칙이 절취선을 흐름에 끌어들여 감사 옆에 그었다: 규칙을 지웠다.
+  - 프린터가 너무 무거웠다: 높이를 236에서 196u로 줄이고 슬롯을 얇게 했다.
+  - 말림과 찢김선 사이 이음선: 1px 겹쳤다.
+  - 390에서 프린터가 화면보다 넓었다: 화면 폭으로 제한했다.
 
 ## 4차: Receipt 상세 디자인 (R4-A / R4-B / R4-C)
 
@@ -445,6 +559,7 @@
   - `app/proto/closing/ClosingClient.tsx`
   - `app/proto/closing/closing.css`
   - `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`, `thanks.sh`, `t3frames.sh`
+  - 5차: `app/proto/closing/R5.tsx`, `app/proto/closing/r5.css`, `.qa/closing/r5.sh`, `r5m.sh` (`page.tsx`에 r5.css import, `R4.tsx`의 PHASE_MS에 R5 4개, `ClosingClient.tsx`에 R5 4개 + 확대 보기 `?zoom=` + R1–R3 접기)
   - 4차: `app/proto/closing/R4.tsx`, `app/proto/closing/r4.css`, `.qa/closing/r4.sh`, `r4pos.sh`, `r4c.sh` (`page.tsx`에 r4.css import, `ClosingClient.tsx`에 R4 3개 + 상태 고정 버튼 / `?at=`)
   - 3차: `app/proto/closing/R3.tsx`, `app/proto/closing/r3.css`, `.qa/closing/r3.sh`, `.qa/closing/r3bar.sh` (`page.tsx`에 r3.css import, `ClosingClient.tsx`에 R3 5개 + 라운드 그룹 + 바 자동 스크롤)
 - 기존 Section, 확정 컴포넌트, `/` 경로는 수정하지 않았다(확정 Payment Part는 import해서 재사용만 했다).
