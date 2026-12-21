@@ -3,6 +3,7 @@ import { Noto_Sans_KR } from "next/font/google";
 import "./_app/app.css";
 import "./proto.css";
 import { pretendard } from "./_app/fonts";
+import { SITE_DESCRIPTION, SITE_TITLE } from "../site";
 
 // Noto IKEA (ikea.com's face) is proprietary; its declared fallback family is Noto Sans.
 const noto = Noto_Sans_KR({
@@ -13,8 +14,9 @@ const noto = Noto_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: "IKEA App Re-design — Design prototypes",
-  description: "Two design directions for the IKEA mobile commerce app re-design portfolio.",
+  // same confirmed title / description as "/" (2026-12-21); each dev page prefixes its own label
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   // development / regression routes: the public portfolio is served at "/" (2026-12-21)
   robots: { index: false, follow: false },
 };

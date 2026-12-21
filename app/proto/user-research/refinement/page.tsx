@@ -4,7 +4,7 @@ import "../user-research.css"; // shared C+ rules first: original rule order kep
 import "./user-refinement.css";
 import UserRefinementClient from "./UserRefinementClient";
 
-export const metadata = { title: "Section 03 · User Research — 디자인 비교 (임시) — IKEA App Re-design" };
+export const metadata = { title: "Section 03 · User Research — 디자인 비교 (임시) | IKEA — UX/UI Redesign Portfolio" };
 
 export default function Page() {
   return <UserRefinementClient />;

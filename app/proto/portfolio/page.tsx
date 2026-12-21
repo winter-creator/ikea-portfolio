@@ -5,8 +5,9 @@ import "./portfolio.css";
 import ShowcaseClient from "../showcase/ShowcaseClient";
 import PreviewClient from "../preview/PreviewClient";
 import OffscreenPause from "./OffscreenPause";
+import { SITE_TITLE } from "../../site";
 
-export const metadata = { title: "IKEA App Re-design — Portfolio" };
+export const metadata = { title: SITE_TITLE };
 
 /* The 8-section portfolio (user-approved integration 2026-12-19): Cover → App UI Showcase → Overview → Desk Research →
    User Research → User Survey → Insight (ShowcaseClient, the confirmed chain with its own section drives) → Preview
