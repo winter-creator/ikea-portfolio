@@ -21,6 +21,7 @@ export const PHASE_MS: Record<string, { value: number; thanks: number }> = {
   r5b: { value: 2050, thanks: 3200 },
   r5c: { value: 2050, thanks: 3200 },
   r5d: { value: 2050, thanks: 3200 },
+  r5dp: { value: 2050, thanks: 3200 },
 };
 
 function Thanks({ className }: { className: string }) {

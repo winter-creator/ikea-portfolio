@@ -9,14 +9,14 @@ import { PDP_COPY } from "../preview/preview-data";
 import { VariantPAY } from "../preview/pay/VariantPAY";
 import { Assembly, FinalStop, Flatpack, LightsOut, Receipt } from "./R3";
 import { PHASE_MS, R4A, R4B, R4C } from "./R4";
-import { R5A, R5B, R5C, R5D } from "./R5";
+import { R5A, R5B, R5C, R5D, R5DP } from "./R5";
 
 /* Section 09 · Closing — design exploration (2026-12-21, not yet approved; not part of "/" or /proto/portfolio).
    Six variants on one 100svh stage. Each plays one reveal when the stage is ≥ 60% in view and then holds still
    (no loop). Reduced Motion / ≤ 900px: the final frame, no motion. Copy uses only the portfolio's own wording
    (Preview part titles and quotes, Cover title and timeline) plus one new closing line per variant: no figures. */
 
-type V = "a" | "b" | "c" | "d" | "e" | "h" | "t1" | "t2" | "t3" | "r3f" | "r3l" | "r3s" | "r3k" | "r3r" | "r4a" | "r4b" | "r4c" | "r5a" | "r5b" | "r5c" | "r5d";
+type V = "a" | "b" | "c" | "d" | "e" | "h" | "t1" | "t2" | "t3" | "r3f" | "r3l" | "r3s" | "r3k" | "r3r" | "r4a" | "r4b" | "r4c" | "r5a" | "r5b" | "r5c" | "r5d" | "r5dp";
 type BodyProps = { narrow?: boolean; on?: boolean; still?: boolean };
 // r: exploration round (R1 first pass, R2 thanks-led route endings, R3 graphic concepts on white), kept for comparison
 const VARIANTS: { id: V; label: string; r: 1 | 2 | 3 | 4 | 5 }[] = [
@@ -45,6 +45,7 @@ const VARIANTS: { id: V; label: string; r: 1 | 2 | 3 | 4 | 5 }[] = [
   { id: "r5b", label: "B Photoreal Paper", r: 5 },
   { id: "r5c", label: "C Brand Editorial", r: 5 },
   { id: "r5d", label: "D Premium Hybrid", r: 5 },
+  { id: "r5dp", label: "D+ 단순 슬롯", r: 5 },
 ];
 
 // the five Preview parts in app order, with the quote each part opens with in the confirmed section (PDP = copy A)
@@ -425,7 +426,7 @@ function T3({ narrow, on, still }: BodyProps) {
   );
 }
 
-const BODY: Record<V, (p: BodyProps) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H, t1: T1, t2: T2, t3: T3, r3f: Flatpack, r3l: LightsOut, r3s: FinalStop, r3k: Assembly, r3r: Receipt, r4a: R4A, r4b: R4B, r4c: R4C, r5a: R5A, r5b: R5B, r5c: R5C, r5d: R5D };
+const BODY: Record<V, (p: BodyProps) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H, t1: T1, t2: T2, t3: T3, r3f: Flatpack, r3l: LightsOut, r3s: FinalStop, r3k: Assembly, r3r: Receipt, r4a: R4A, r4b: R4B, r4c: R4C, r5a: R5A, r5b: R5B, r5c: R5C, r5d: R5D, r5dp: R5DP };
 
 /* R5 detail zoom: the stage is scaled around a data-focus target (final frame only) */
 type Zoom = "type" | "edge" | "slot";
@@ -452,9 +453,9 @@ export default function ClosingClient() {
   const reduced = useReducedMotion();
   const narrow = useMedia("(max-width: 900px)");
   const still = reduced || narrow;
-  const raw = q.get("v") ?? "r5a";
+  const raw = q.get("v") ?? "r5dp";
   const all = raw === "all";
-  const v = (VARIANTS.some((x) => x.id === raw) ? raw : "r5a") as V;
+  const v = (VARIANTS.some((x) => x.id === raw) ? raw : "r5dp") as V;
   const flow = q.get("flow") === "1";
   const atRaw = q.get("at");
   const zRaw = q.get("zoom");
@@ -483,7 +484,7 @@ export default function ClosingClient() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // ≤ 900px the bar scrolls sideways: keep the pressed variant in view (scrollLeft only, never the page)
+  // the bar scrolls sideways (one line at every width): keep the pressed variant in view (scrollLeft only, never the page)
   const bar = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = bar.current;
@@ -509,9 +510,10 @@ export default function ClosingClient() {
         <button type="button" aria-pressed={old} onClick={() => setOld((o) => !o)} title="R1–R3 시안 보기">
           R1–R3
         </button>
-        {VARIANTS.map((x, i) => (old || x.r >= 4 || x.id === v ? (
+        {/* R3-5 Receipt stays in the bar as the slot reference for R5-D+ */}
+        {VARIANTS.map((x, i) => (old || x.r >= 4 || x.id === v || x.id === "r3r" ? (
           <Fragment key={x.id}>
-            {(i === 0 || VARIANTS[i - 1].r !== x.r) && <span className="cl-bar__round">R{x.r}</span>}
+            {(i === 0 || VARIANTS[i - 1].r !== x.r || (!old && x.id === "r3r")) && <span className="cl-bar__round">R{x.r}</span>}
             <button type="button" aria-pressed={!all && v === x.id} onClick={() => go(x.id)} title={i < 9 ? `키 ${i + 1}` : undefined}>
               {x.label}
             </button>

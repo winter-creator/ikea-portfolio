@@ -160,6 +160,9 @@
 .cl-bar button:disabled { opacity: 0.35; cursor: default; }
 .cl-bar button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .cl-bar__sep { width: 1px; margin: 6px 4px; background: #ddd; }
+/* one line at every width (R5-D+ made the desktop bar wrap over the stage): scrolls instead, clear of the dev badge */
+.cl-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; max-width: calc(100vw - 132px); scrollbar-width: none; }
+.cl-bar > * { flex: none; }
 
 /* ── still: Reduced Motion / ≤ 900px ───────────── */
 .cl[data-still="true"] *, .cl[data-still="true"] *::after { animation: none !important; }

@@ -1,4 +1,4 @@
-# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21, 5차: 위→아래 Receipt 완성도)
+# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-22, 5차+: R5-D+ 출력 입구 단순화)
 
 - 이전 보고서(Production 배포, Cart 버튼 Figma 동기화) 백업: `.qa/preview/pay/shots/latest-result-r11.md`
 - 상태: 시안 탐색만 했다. 최종 디자인은 아직 정하지 않았다. Figma 시안, Production 반영, Git Push, 재배포는 하지 않았다.
@@ -8,7 +8,11 @@
 
 | 보기 | URL |
 |---|---|
-| 기본 (R5-A) | http://localhost:3000/proto/closing |
+| 기본 (R5-D+) | http://localhost:3000/proto/closing |
+| R5-D+ 단순 슬롯 | http://localhost:3000/proto/closing?v=r5dp |
+| R5-D+ 상태 / 확대 | `&at=before|value|thanks|end`, `&zoom=type|edge|slot`. 예: http://localhost:3000/proto/closing?v=r5dp&zoom=slot |
+| R5-D+ Payment 흐름 | http://localhost:3000/proto/closing?v=r5dp&flow=1 |
+| R3-5 Receipt (슬롯 기준) | http://localhost:3000/proto/closing?v=r3r |
 | R5-A Refined Editorial | http://localhost:3000/proto/closing?v=r5a |
 | R5-B Photorealistic Paper | http://localhost:3000/proto/closing?v=r5b |
 | R5-C Brand Editorial | http://localhost:3000/proto/closing?v=r5c |
@@ -48,6 +52,63 @@
 - "다시 재생"은 등장 연출을 다시 보여 준다.
 - "Payment에서 이어 보기"는 확정된 Payment Part(20–24) 바로 뒤에 Closing을 붙여 보여 준다.
 - 모든 시안은 같은 100svh 무대에 있다. 같은 viewport에서 바로 비교할 수 있다.
+
+## 5차+: R5-D+ (R5-D + R3-5 출력 슬롯)
+
+사용자가 R5-D Premium Hybrid를 기본 디자인으로 골랐다. 출력 입구는 R3-5 Receipt의 단순한 슬롯이 더 맞다는 피드백을 반영했다. R5-D와 R3-5는 비교용으로 그대로 있다.
+
+### 변경 범위
+
+- **바뀐 것: 출력 입구만.**
+  - 흰 플라스틱 프린터(740×196, 화면 위 가장자리부터)를 없앴다.
+  - 대신 R3-5처럼 흰 화면에 뜬 둥근 잉크 막대를 두었다.
+- **슬롯 크기**:
+  - 너비는 종이 + 64u(1920에서 664px, 종이의 1.11배)다. R3-5의 비율 1.19보다 조금 좁다. 종이가 넓어져서 막대가 너무 길어 보이지 않게 했다.
+  - 높이 14u, 완전히 둥근 끝.
+- **깊이감**: 다음 세 가지로 만들었다. 장식 요소는 넣지 않았다.
+  - 위에서 아래로 짙어지는 그라디언트와 위 1px 하이라이트.
+  - 막대 아래 3u 높이의 검은 틈(종이가 들어가는 구멍).
+  - 막대가 종이에 드리우는 짧은 그림자와, 종이 윗부분 22u의 립 그늘.
+- **연결**: 종이는 막대의 가운데 선에서 시작한다. 그래서 종이 위쪽 7u가 막대 아래에 숨고, 종이가 막대 안에서 나오는 것처럼 보인다. 출력 중 가림도 이 선에서 잘린다(clip-path는 위쪽만).
+- **배치**:
+  - 프린터가 사라져 위가 비므로, 슬롯 + 종이 + 말림 덩어리를 화면 가운데에 맞췄다(`--slot: 50svh - 318u`).
+  - 1920에서 슬롯 y 215–229, 종이 222–780, 말린 끝 약 813. 덩어리 중심이 화면 중심과 거의 같다.
+  - 감사 문구는 y 318–450(위 1/3 근처)이다.
+- **그대로인 것**: R5-D의 종이 형태, 결, 휨, 말림, 찢김선, 절취선, 편집 그리드, Typography, 로고와 체크, 가치 → 감사 계층, 흰 배경, 위 → 아래 방향.
+  - 구현에서 D+ 요소는 `r5--d`와 `r5--dp`를 함께 가진다. 슬롯 규칙만 덮어쓴다.
+
+### 수정 전후 비교 (1920×1080, 최종 프레임)
+
+| | R3-5 Receipt | R5-D | R5-D+ |
+|---|---|---|---|
+| 출력 입구 | 잉크 막대 380×10 | 흰 플라스틱 프린터 740×196 | 잉크 막대 664×14 (틈 + 그림자) |
+| 입구 위치 | 화면 가운데 근처 | 화면 위 가장자리 | 화면 가운데(덩어리 중심) |
+| 종이 | 320 폭, 평면, 지그재그 | 600×558, 결 + 말림 + 찢김 | R5-D와 같음 |
+| 감사 위치 | 종이 아래쪽 | y 292 | y 318 |
+| 시선 | 작은 종이 전체 | 프린터 덩어리가 위쪽 시선을 나눠 가짐 | 프린터가 사라져 시선이 종이와 감사 문구로 모임 |
+
+- **판단**(스크린샷 검토 기준, 주관 포함):
+  - 슬롯과 종이 연결은 R3-5만큼 단순하다. 틈과 그림자 덕에 종이가 막대 안에서 나오는 것으로 읽힌다(슬롯 확대 화면).
+  - 위아래 여백은 R5-D보다 균형이 좋다. R5-D는 프린터 196px 아래 아래쪽이 비었다. D+는 위 215, 아래 약 200(검토 바 제외)이다.
+  - 출력 중(가치 단계)에는 종이 윗부분이 막대에 가려진다. 이때 가치 두 줄과 로고만 보인다. 그림자는 슬롯 아래에서만 생긴다.
+  - 최종 정지 화면은 R5-D보다 조용하고 집중된다. 다만 물리적인 "기계" 느낌은 줄었다.
+
+### 5차+ QA (저부하 정책: `bash .qa/run.sh .qa/closing/r5p.sh`, 브라우저 1개, 순차, 실행 전후 test chrome 0)
+
+- 1920, R5-D와 R5-D+를 같은 조건에서 측정했다. R3-5는 같은 크기로 촬영했다.
+  - 출력 전: 가치 0 / 0, 감사 0.
+  - 가치 단계: 1 / 1, 감사 0.
+  - 감사 단계: 1.
+  - 재생 후 최종 프레임 = `at=end`.
+- 1440×900: 슬롯 553×12, 종이 500. 넘침 0.
+- 390×844: 슬롯 374×8(화면 폭 제한), 종이 344. 넘침 0. 정지 화면.
+- Reduced Motion: 바로 최종 프레임.
+- Payment → D+ 흐름: 30%만 보일 때 재생하지 않고, 도착하면 재생한다. scrollY = maxY = 4968.
+- 콘솔 에러 0. 금액·기간 문구 없음. tsc, eslint 통과.
+- 검토 UI: 버튼이 늘어 1920에서 비교 바가 두 줄로 넘쳐 무대를 가렸다. 바를 모든 폭에서 한 줄 가로 스크롤로 바꿨다. 선택한 버튼은 자동으로 화면 안에 온다(측정: 높이 48, 선택 버튼 보임).
+- 스크린샷:
+  - `.qa/closing/r5p-1920-{r3r,r5d-*,r5dp-*}.png`, `r5p-zoom-{r5d,r5dp}-{type,edge,slot}.png`, `r5p-1440-*`, `r5p-390-*`.
+  - 비교 시트: `r5p-sheet-end.png`(R3-5 / D / D+ / D+ 출력 중), `r5p-sheet-states.png`(D+ 가치 / 감사 / 정지 / 1440).
 
 ## 5차: 위→아래 Receipt 완성도 (R5-A / B / C / D)
 
@@ -559,6 +620,7 @@
   - `app/proto/closing/ClosingClient.tsx`
   - `app/proto/closing/closing.css`
   - `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`, `thanks.sh`, `t3frames.sh`
+  - 5차+: `R5.tsx`(R5DP), `r5.css`(D+ 슬롯), `R4.tsx`(PHASE_MS r5dp), `ClosingClient.tsx`(D+ 추가, 기본값 r5dp, R3-5를 바에 항상 표시), `closing.css`(비교 바 한 줄), `.qa/closing/r5p.sh`
   - 5차: `app/proto/closing/R5.tsx`, `app/proto/closing/r5.css`, `.qa/closing/r5.sh`, `r5m.sh` (`page.tsx`에 r5.css import, `R4.tsx`의 PHASE_MS에 R5 4개, `ClosingClient.tsx`에 R5 4개 + 확대 보기 `?zoom=` + R1–R3 접기)
   - 4차: `app/proto/closing/R4.tsx`, `app/proto/closing/r4.css`, `.qa/closing/r4.sh`, `r4pos.sh`, `r4c.sh` (`page.tsx`에 r4.css import, `ClosingClient.tsx`에 R4 3개 + 상태 고정 버튼 / `?at=`)
   - 3차: `app/proto/closing/R3.tsx`, `app/proto/closing/r3.css`, `.qa/closing/r3.sh`, `.qa/closing/r3bar.sh` (`page.tsx`에 r3.css import, `ClosingClient.tsx`에 R3 5개 + 라운드 그룹 + 바 자동 스크롤)

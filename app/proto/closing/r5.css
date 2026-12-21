@@ -124,5 +124,20 @@
 .r5--d .r5__values li { border-bottom-color: rgb(27 27 27 / 0.14); }
 .r5--d .r5__logo { mix-blend-mode: multiply; }
 
+/* ───── D+ · R5-D with R3-5's outlet (2026-12-22): no printer body — a plain ink slot the width of the roll plus
+         a margin, floating in the white. The paper starts at the slot's centre line, so it is born inside the bar;
+         the bar's soft cast shadow and the lip shade on the paper are the only depth cues. Paper, curl, tear, grid,
+         type and brand are R5-D's (the element also carries r5--d). The composition is centred on the stage. ───── */
+.r5--dp { --slot: calc(50svh - 318 * var(--u)); --sw: calc(var(--pw) + 64 * var(--u)); --sh: calc(14 * var(--u)); }
+.r5--dp .r5__device {
+  top: calc(var(--slot) - var(--sh) / 2); width: min(var(--sw), calc(100vw - 16px)); height: var(--sh);
+  border-radius: calc(var(--sh) / 2);
+  background: linear-gradient(#3a3a3a, #141414 45%, #050505);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 calc(6 * var(--u)) calc(10 * var(--u)) calc(-3 * var(--u)) rgb(0 0 0 / 0.28), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.12);
+}
+/* the opening itself: a darker slit along the lower half, where the paper goes in */
+.r5--dp .r5__throat { left: calc(32 * var(--u)); right: calc(32 * var(--u)); bottom: calc(3 * var(--u)); height: calc(3 * var(--u)); border-radius: calc(2 * var(--u)); background: #000; box-shadow: none; }
+.r5--dp .r5__sheet::before { height: calc(22 * var(--u)); background: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.03) 40%, rgb(0 0 0 / 0)); }
+
 /* review zoom (?zoom=type|edge|slot): ClosingClient scales .r5 around the data-focus target */
 .r5[data-zoomed] { transition: none; }

@@ -16,7 +16,7 @@ import { cover } from "../_app/data";
    lowest and the thanks, printed last, stops nearest the slot as the sheet's headline. data-focus marks the zoom
    targets of the review bar (type / edge / slot). No amount, date, order number, project name or period. */
 
-export type R5Kind = "a" | "b" | "c" | "d";
+export type R5Kind = "a" | "b" | "c" | "d" | "dp";
 const VALUES = ["찾는 길은 짧게", "고르는 시간은 온전히"];
 
 /* torn thermal edge (B, D): an irregular serration, fixed seed so server and client render the same path */
@@ -63,7 +63,7 @@ export function R5({ kind }: { kind: R5Kind }) {
   return (
     <div
       ref={ref}
-      className={`r5 r5--${kind}`}
+      className={kind === "dp" ? "r5 r5--d r5--dp" : `r5 r5--${kind}`}
       style={{ "--tear": TEAR } as CSSProperties}
     >
       <div className="r5__device" data-focus="slot" aria-hidden="true">
@@ -112,3 +112,5 @@ export const R5A = () => <R5 kind="a" />;
 export const R5B = () => <R5 kind="b" />;
 export const R5C = () => <R5 kind="c" />;
 export const R5D = () => <R5 kind="d" />;
+/* D+ (2026-12-22): R5-D unchanged except the outlet — R3-5's plain print slot replaces the printer body */
+export const R5DP = () => <R5 kind="dp" />;
