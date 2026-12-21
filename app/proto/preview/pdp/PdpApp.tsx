@@ -346,7 +346,7 @@ export default function PdpApp({
             </div>
             <div className="ikd-buy" data-sec="buy" data-float="">
               <button type="button" className="ikd-buy__like" aria-label="장바구니 · 위시리스트" onClick={out}>
-                <Image src={`${F}/ic-cartlike.png`} alt="" width={24} height={24} unoptimized />
+                <Image src={`${F}/ic-cartlike.svg`} alt="" width={28} height={28} unoptimized />
               </button>
               <button type="button" className="ikd-buy__cta" onClick={out}>
                 구매하기 <span>{SIZES[size].p}</span>
