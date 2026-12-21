@@ -345,6 +345,8 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
   and nothing uses them.
 - Production QA (final-qa2 on the deployed root) matches the local production run, except for JS chunk paths.
 - Overview first entry on production: 274 / 277 ms (fresh profile). It stays a Known Limitation. Re-entry: 0 frames over 50 ms.
+- Post-deploy fix (user 2026-12-21): the PDP buy-bar cart button now uses the Figma 54:890 values (#f7f7f7, radius 296,
+  0 8 40 #0000001f) and the Figma vector icon. The old PNG had an opaque #f0f0f0 square. Commit 8c6acbd.
 
 ## Open
 - Mixed effects.

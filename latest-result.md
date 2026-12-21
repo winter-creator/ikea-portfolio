@@ -199,3 +199,44 @@
 - `f0827c1` feat: Production metadata (metadataBase, canonical, og:url)
 - `334739e` docs: 배포 기록 (README URL·성능, SPEC P18, latest-result), qty QA 스크립트
 - 이 해시를 기록한 마지막 docs 커밋은 `git log -1`로 확인한다. Production은 Push 시 자동 배포된다.
+
+## 13. 배포 후 수정: PDP 장바구니 버튼 배경 (커밋 `8c6acbd`)
+
+**대상**: Preview → PDP Live Device. Annotation 15의 순서 칩 1(제품 주요정보) 영역에 있는 구매하기 버튼 왼쪽 Cart 아이콘 버튼.
+
+**원인**: 원본 Figma(PDP To-Be 28:717, `Tab Bar Buttons` 54:890)와 비교해 두 가지를 찾았다.
+1. 아이콘 PNG(`ic-cartlike.png`, 72×72)에 투명 영역이 없었다. 글리프 뒤에 불투명 #F0F0F0 사각형이 있어서, 원형 버튼 안에 회색 사각형이 보였다.
+2. 버튼 값이 원본과 달랐다.
+
+| 항목 | 이전 웹 | 원본 Figma |
+|---|---|---|
+| 배경 | 흰색 85% | #fff 65% + #ddd color-burn + #f7f7f7 darken. 흰 화면 위에서는 #f7f7f7 |
+| 효과 | backdrop blur 16 / saturate 1.6 | Glass 효과 |
+| 그림자 | 0 8 24 .14 | 0 8 40 rgba(0,0,0,.12) |
+| radius | 22 | 296 |
+
+- Guide 스타일은 원인이 아니다. Annotation 15가 활성(`data-g=o4`)이든 비활성(16, `gaps`)이든 버튼의 계산된 스타일이 같고, Guide 규칙은 이 버튼을 다루지 않는다.
+
+**수정**: `pdp.css .ikd-buy__like`, `PdpApp.tsx`
+- 배경 #f7f7f7, radius 296, shadow 0 8 40 rgba(0,0,0,.12). blur는 제거했다.
+  - GNB와 PLP capsule이 같은 Figma glass 값을 변환한 방식(`.ika-gnb__actions`, `.ikp-caps`)을 그대로 따랐다.
+- 아이콘은 Figma 원본 vector로 바꿨다(`ic-cartlike.svg`, 28 frame, 검정 2px 선, 투명 배경). 기존 PNG는 삭제했다(배포에서 404 확인).
+- 아이콘 형태와 위치는 바뀌지 않았다. 글리프 범위가 이전 12.3–31.7 × 12.7–32.3, 이후 13–31 × 12–32로, 차이가 1 px 이내다.
+- 구매하기 버튼, 순서 칩 1–4, 연결선, Guide, Stage 전환과 timing은 변경하지 않았다. 공통 스타일과 다른 Part도 건드리지 않았다.
+- Figma의 Glass 굴절 효과는 CSS로 재현하지 않았다. 기존 GNB와 PLP 버튼도 같은 방식이다.
+
+**검증**
+- tsc, ESLint, Production Build 통과.
+- 같은 화면을 3개 환경에서 비교했다: 수정 전(배포 버전), 수정 후(로컬 prod), 재배포 후(Production).
+  - 상태: 1920×1080, Annotation 15 Guide 활성(o4)과 16(Guide 비활성).
+  - 스크린샷: `.qa/portfolio/crop-{before,after,deploy}-a15/a16.png` (커밋 제외)
+- 회색 사각형이 사라졌다. Figma 원본 bar 스크린샷과 비교해 형태가 일치한다.
+- Production 재배포 확인:
+  - Push 후 약 40초에 새 SVG가 200으로 응답했다.
+  - 계산된 스타일: bg rgb(247,247,247), shadow 0 8 40 .12, radius 296px, img 28 at (8,8).
+  - 콘솔 오류 0.
+- 이번 변경 범위가 버튼 하나여서 전체 QA는 다시 실행하지 않았다.
+- QA 리소스:
+  - run.sh로 순차 3회 실행했고, 종료 후 테스트 브라우저 0이었다.
+  - 직접 띄운 로컬 서버(:3100)는 종료했다. 실수로 `&`로 띄운 1개는 PID로 종료했다.
+- 범위 밖: Design Refinement 파일의 Preview 동기화 페이지(95:646)에는 이전 웹 값과 회색 이미지가 남아 있다. Figma는 수정하지 않았다.
