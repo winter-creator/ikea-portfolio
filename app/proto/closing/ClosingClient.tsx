@@ -1,31 +1,39 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMedia, useReducedMotion } from "../_app/hooks";
 import { cover, routeStops } from "../_app/data";
 import { PDP_COPY } from "../preview/preview-data";
 import { VariantPAY } from "../preview/pay/VariantPAY";
+import { Assembly, FinalStop, Flatpack, LightsOut, Receipt } from "./R3";
 
 /* Section 09 · Closing — design exploration (2026-12-21, not yet approved; not part of "/" or /proto/portfolio).
    Six variants on one 100svh stage. Each plays one reveal when the stage is ≥ 60% in view and then holds still
    (no loop). Reduced Motion / ≤ 900px: the final frame, no motion. Copy uses only the portfolio's own wording
    (Preview part titles and quotes, Cover title and timeline) plus one new closing line per variant: no figures. */
 
-type V = "a" | "b" | "c" | "d" | "e" | "h" | "t1" | "t2" | "t3";
+type V = "a" | "b" | "c" | "d" | "e" | "h" | "t1" | "t2" | "t3" | "r3f" | "r3l" | "r3s" | "r3k" | "r3r";
 type BodyProps = { narrow?: boolean; on?: boolean; still?: boolean };
-const VARIANTS: { id: V; label: string }[] = [
-  { id: "a", label: "A Narrative" },
-  { id: "b", label: "B Editorial" },
-  { id: "c", label: "C Full Circle" },
-  { id: "d", label: "D Product-led" },
-  { id: "e", label: "E Conceptual" },
-  { id: "h", label: "C+A Hybrid" },
+// r: exploration round (R1 first pass, R2 thanks-led route endings, R3 graphic concepts on white), kept for comparison
+const VARIANTS: { id: V; label: string; r: 1 | 2 | 3 }[] = [
+  { id: "a", label: "A Narrative", r: 1 },
+  { id: "b", label: "B Editorial", r: 1 },
+  { id: "c", label: "C Full Circle", r: 1 },
+  { id: "d", label: "D Product-led", r: 1 },
+  { id: "e", label: "E Conceptual", r: 1 },
+  { id: "h", label: "C+A Hybrid", r: 1 },
   // feedback round 2 (2026-12-21): the end must read as the end. Thanks = primary, core value = secondary or earlier.
-  { id: "t1", label: "H1 감사" },
-  { id: "t2", label: "H2 계층" },
-  { id: "t3", label: "H3 순차" },
+  { id: "t1", label: "H1 감사", r: 2 },
+  { id: "t2", label: "H2 계층", r: 2 },
+  { id: "t3", label: "H3 순차", r: 2 },
+  // R3 (2026-12-21): user-confirmed "Thank you for your time.", white ground, no project name / period
+  { id: "r3f", label: "Flatpack", r: 3 },
+  { id: "r3l", label: "Lights Out", r: 3 },
+  { id: "r3s", label: "Final Stop", r: 3 },
+  { id: "r3k", label: "Assembly", r: 3 },
+  { id: "r3r", label: "Receipt", r: 3 },
 ];
 
 // the five Preview parts in app order, with the quote each part opens with in the confirmed section (PDP = copy A)
@@ -385,7 +393,7 @@ function T3({ narrow, on, still }: BodyProps) {
   );
 }
 
-const BODY: Record<V, (p: BodyProps) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H, t1: T1, t2: T2, t3: T3 };
+const BODY: Record<V, (p: BodyProps) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H, t1: T1, t2: T2, t3: T3, r3f: Flatpack, r3l: LightsOut, r3s: FinalStop, r3k: Assembly, r3r: Receipt };
 
 export default function ClosingClient() {
   const q = useSearchParams();
@@ -393,9 +401,9 @@ export default function ClosingClient() {
   const reduced = useReducedMotion();
   const narrow = useMedia("(max-width: 900px)");
   const still = reduced || narrow;
-  const raw = q.get("v") ?? "h";
+  const raw = q.get("v") ?? "r3f";
   const all = raw === "all";
-  const v = (VARIANTS.some((x) => x.id === raw) ? raw : "h") as V;
+  const v = (VARIANTS.some((x) => x.id === raw) ? raw : "r3f") as V;
   const flow = q.get("flow") === "1";
   const [replay, setReplay] = useState(0);
 
@@ -416,6 +424,14 @@ export default function ClosingClient() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // ≤ 900px the bar scrolls sideways: keep the pressed variant in view (scrollLeft only, never the page)
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bar.current;
+    const on = nav?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }, [v, all]);
+
   const list = all ? VARIANTS.map((x) => x.id) : [v];
   return (
     <div className="hy cl-root">
@@ -430,11 +446,14 @@ export default function ClosingClient() {
           <Stage key={`${id}-${replay}-${still}`} v={id} still={still} narrow={narrow} Body={Body} />
         );
       })}
-      <nav className="cl-bar" aria-label="Closing 시안 비교">
+      <nav ref={bar} className="cl-bar" aria-label="Closing 시안 비교">
         {VARIANTS.map((x, i) => (
-          <button key={x.id} type="button" aria-pressed={!all && v === x.id} onClick={() => go(x.id)} title={`키 ${i + 1}`}>
-            {x.label}
-          </button>
+          <Fragment key={x.id}>
+            {(i === 0 || VARIANTS[i - 1].r !== x.r) && <span className="cl-bar__round">R{x.r}</span>}
+            <button type="button" aria-pressed={!all && v === x.id} onClick={() => go(x.id)} title={i < 9 ? `키 ${i + 1}` : undefined}>
+              {x.label}
+            </button>
+          </Fragment>
         ))}
         <button type="button" aria-pressed={all} onClick={() => go("all", false)}>
           전체

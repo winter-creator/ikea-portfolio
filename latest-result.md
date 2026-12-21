@@ -1,4 +1,4 @@
-# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21, 2차 피드백 반영)
+# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21, 3차 피드백 반영)
 
 - 이전 보고서(Production 배포, Cart 버튼 Figma 동기화) 백업: `.qa/preview/pay/shots/latest-result-r11.md`
 - 상태: 시안 탐색만 했다. 최종 디자인은 아직 정하지 않았다. Figma 시안, Production 반영, Git Push, 재배포는 하지 않았다.
@@ -8,7 +8,13 @@
 
 | 보기 | URL |
 |---|---|
-| 기본 (C+A Hybrid) | http://localhost:3000/proto/closing |
+| 기본 (R3 Flatpack) | http://localhost:3000/proto/closing |
+| R3-1 Flatpack (3차) | http://localhost:3000/proto/closing?v=r3f |
+| R3-2 Lights Out (3차, 추천) | http://localhost:3000/proto/closing?v=r3l |
+| R3-3 Final Stop (3차) | http://localhost:3000/proto/closing?v=r3s |
+| R3-4 Assembly (3차) | http://localhost:3000/proto/closing?v=r3k |
+| R3-5 Receipt (3차, 신규 컨셉) | http://localhost:3000/proto/closing?v=r3r |
+| Payment Page → R3 흐름 | http://localhost:3000/proto/closing?v=r3l&flow=1 (`v`만 바꿔 다른 R3 시안도 확인 가능) |
 | A Narrative | http://localhost:3000/proto/closing?v=a |
 | B Editorial | http://localhost:3000/proto/closing?v=b |
 | C Full Circle | http://localhost:3000/proto/closing?v=c |
@@ -19,13 +25,94 @@
 | H2 계층형 (2차) | http://localhost:3000/proto/closing?v=t2 |
 | H3 순차형 (2차, 추천) | http://localhost:3000/proto/closing?v=t3 |
 | Payment Page → H3 흐름 | http://localhost:3000/proto/closing?v=t3&flow=1 |
-| 9개 시안 연속 보기 | http://localhost:3000/proto/closing?v=all |
+| 14개 시안 연속 보기 (R1·R2·R3) | http://localhost:3000/proto/closing?v=all |
 | Payment Page → Closing 흐름 | http://localhost:3000/proto/closing?v=h&flow=1 (`v`만 바꿔 다른 시안도 확인 가능) |
 
-- 하단 비교 바에서 시안을 바꿀 수 있다. 숫자 키 1–9도 된다.
+- 하단 비교 바는 R1 / R2 / R3 그룹 표시로 나뉜다. 숫자 키 1–9는 R1·R2 시안이다(R3는 바에서 선택).
+- 900px 이하에서는 비교 바가 가로로 스크롤되고, 선택한 시안 버튼이 자동으로 가운데에 온다.
 - "다시 재생"은 등장 연출을 다시 보여 준다.
 - "Payment에서 이어 보기"는 확정된 Payment Part(20–24) 바로 뒤에 Closing을 붙여 보여 준다.
 - 모든 시안은 같은 100svh 무대에 있다. 같은 viewport에서 바로 비교할 수 있다.
+
+## 3차 피드백 반영: 흰 배경 그래픽 컨셉 R3 (5개)
+
+공통으로 적용한 것:
+
+- 최종 메시지는 모두 "Thank you for your time." 한 줄이다. 마지막 화면에서 가장 크고 진한 요소다(1920: 84px / 1440: 69px / 390: 38px, 900 weight, ink). Receipt만 영수증 안의 가장 큰 줄(40px)이다.
+- 배경은 모두 흰색(#fff)이다. Blue·Yellow는 테이프, 정류장, 링 같은 포인트에만 쓴다. 브랜드 컬러 전면 배경은 없다.
+- **프로젝트명·기간 삭제 확인**: R3 다섯 시안의 화면 텍스트에는 "이케아 모바일 커머스 앱 리디자인"과 "2025.04 – 2025.05"가 없다. 다른 프로젝트명·기간·크레딧으로 대체하지도 않았다. QA에서 모든 R3 화면의 innerText를 읽어 `/2025|리디자인/`이 없음을 확인했다(credit:false). R1(A 하단)·R2(H1–H3 크레딧)에는 비교용으로 남아 있다. 확정 시 해당 시안에서도 지운다.
+- Preview 화면, 핵심 데이터, 기존 설명 문구는 다시 쓰지 않았다. 핵심 가치("찾는 길은 짧게, 고르는 시간은 온전히")는 필요한 두 시안(Lights Out, Receipt)에만 썼다.
+- 상세 타이밍은 1차 값이다. 디자인 확정 후 조정한다.
+
+### R1·R2와 다른 점
+
+- R1·R2는 모두 Route Line(경로선과 다섯 정류장)의 배치·형태 변형이었다. R3는 경로선이 아니라 서로 다른 사물·장면을 하나씩 그래픽 중심으로 둔다(상자, 조명, 종착점, 육각렌치, 영수증).
+- R2의 노란 배경·크레딧을 버리고 흰 배경 + 감사 문구 하나로 정리했다.
+- Final Stop만 경로 모티프를 쓰지만, 다섯 정류장과 Part 이름을 빼고 "마지막 정류장 하나"로 줄였다.
+
+### R3-1 Flatpack Closing · 감사형
+
+- 컨셉: Cover의 플랫팩 상자. 열려 있던 상자를 닫고 테이프로 봉한다. "포장 끝, 이제 보낸다."
+- 감사와 그래픽의 관계: 상자가 닫히고 봉해진 뒤에 감사가 나온다. 그래픽이 끝맺음을 하고, 감사가 마지막 말을 한다.
+- 종료 인터랙션: 뒤 덮개가 닫힘 → 앞 덮개가 닫힘 → 파란 테이프가 이음새를 따라 붙음 → 감사 등장.
+- 최종 정지: 봉해진 상자(잉크 선, 파란 테이프) 아래 감사 한 줄. 상자는 CSS 3D라 선이 또렷하다.
+- 장점: Cover와 수미상관. 장면이 짧고 명확하다. 단점: 상자 그림이 다소 일러스트 느낌이라 다른 Section의 사진·UI 톤과 결이 다를 수 있다.
+
+### R3-2 Lights Out · 순차형 (추천)
+
+- 컨셉: Overview의 펜던트 조명(같은 사진, 같은 줄, 같은 빛)을 마지막에 끈다. 매장 영업 종료, 하루의 끝처럼 읽힌다.
+- 감사와 그래픽의 관계: 불이 켜진 동안 빛 아래에 핵심 가치가 있다. 스위치를 한 번 깜빡이며 끄면 가치는 빛과 함께 사라지고, 흰 화면에 감사만 남는다.
+- 종료 인터랙션: 조명 켜짐 + 따뜻한 빛 → 빛 속에 핵심 가치 → 한 번 깜빡이며 꺼짐 → 감사 등장.
+- 최종 정지: 꺼진 조명(흰 배경 그대로)과 그 아래 감사 한 줄. 빛이 없는 상태 자체가 "끝"을 말한다.
+- 장점: 기존 Section 자산을 그대로 써서 포트폴리오 안의 연결이 가장 자연스럽다. 2차에서 추천한 "가치 → 감사" 순서를 그래픽 사건(소등)으로 바꿔 준다. 단점: 가치 문구가 짧게만 보인다. 끝 화면만 보면 가치가 없다.
+- 참고: 사진의 바탕이 254라 흰 페이지(255)와 곱하면 옅은 사각형이 보였다. 사진에 brightness(1.01)을 줘 255로 맞췄다(모서리 픽셀 255 확인).
+
+### R3-3 Final Stop · 감사형
+
+- 컨셉: 경로의 마지막 목적지. 위에서 내려온 파란 선 하나가 노란 테두리 정류장에서 끝난다.
+- 감사와 그래픽의 관계: 선이 멈춘 자리 바로 아래가 감사다. 감사가 "도착지 이름"처럼 읽힌다.
+- 종료 인터랙션: 화면 위 가장자리에서 파란 선이 내려옴 → 정류장 점이 찍힘 → 감사 등장.
+- 최종 정지: 화면 위 → 정류장 → 감사가 한 세로축에 놓인다. 시선이 가운데로 모인다.
+- 장점: 가장 단순하고 강하다. 기존 경로 언어와 이어진다. 단점: R1·R2의 경로 모티프와 가장 가깝다.
+
+### R3-4 Assembly Complete · 감사형
+
+- 컨셉: 조립 설명서의 마지막 컷. 육각렌치가 나사를 두 번 1/4바퀴 돌리고, 파란 원이 닫히며 "완료"를 표시한다.
+- 감사와 그래픽의 관계: 조립이 끝난 표시(파란 원)가 닫힌 뒤에 감사가 나온다.
+- 종료 인터랙션: 렌치 회전(90° → 멈춤 → 180°) → 파란 완료 원이 그려짐 → 감사 등장.
+- 최종 정지: 렌치가 꽂힌 나사, 닫힌 파란 원, 그 아래 감사.
+- 장점: IKEA 조립 경험을 정보 없이 바로 떠올린다. 단점: 렌치·나사가 작은 아이콘처럼 보여 다른 시안보다 그래픽의 무게가 약하다.
+
+### R3-5 Receipt · 계층형 (신규 컨셉)
+
+- 컨셉: 결제(Payment) 다음에 오는 것은 영수증이다. 슬롯에서 영수증이 한 줄씩 인쇄된다. 구매 항목 대신 핵심 가치 두 줄이 체크되어 있고, 맨 아래 가장 큰 줄이 감사다.
+- 감사와 그래픽의 관계: 감사가 영수증의 마지막 줄 = 거래의 마지막 말이다. 핵심 가치는 작은 회색 항목(보조)이다.
+- 종료 인터랙션: 슬롯에서 위부터 인쇄 → 로고 → 가치 항목 → 감사 → 바코드 → 찢긴 끝.
+- 최종 정지: 슬롯 아래 매달린 흰 영수증. 로고, 체크된 가치 두 줄, 감사, 바코드.
+- 장점: Payment 다음이라는 흐름과 가장 직접 이어진다. 단점: 감사 크기가 영수증 폭에 묶여 다른 시안보다 작다(40px). 영수증 안 요소가 많아 "장식 텍스트 최소화"와 약간 부딪힌다.
+
+### 3차 추천: R3-2 Lights Out
+
+- 끝맺음을 "그래픽의 사건"으로 보여 준다. 조명이 꺼지는 순간 자체가 종료 신호다. 말로 "끝"이라고 하지 않아도 된다.
+- 최종 정지 화면이 가장 조용하다. 꺼진 조명 + 흰 여백 + 감사 한 줄. 감사가 확실히 1순위다.
+- Overview의 펜던트를 재사용해 포트폴리오 안에서 앞뒤가 이어진다. 새 그래픽 언어를 만들지 않는다.
+- 차선: R3-3 Final Stop(가장 단순, 경로 언어 유지). Cover와 수미상관을 원하면 R3-1 Flatpack.
+
+### R3 QA (저부하 정책: `bash .qa/run.sh`, 브라우저 1개, 순차, 실행 전후 test chrome 0)
+
+- `.qa/closing/r3.sh`: 5개 시안 × 1920×1080 / 1440×900 / 390×844.
+  - 모두 data-in true, 배경 rgb(255,255,255), 가로 넘침 0, 콘솔 에러 0, credit 문구 없음.
+  - 390에서는 data-still true(최종 정지 바로 표시).
+- 진입 중간 프레임: 모든 애니메이션을 멈추고 currentTime 400/1000/1600/2200ms로 고정해 캡처. 상자 덮개, 조명 켜짐 + 가치, 렌치 회전, 영수증 위→아래 인쇄를 확인했다.
+- Reduced Motion(r3l, r3r): data-still true, 최종 정지 바로 표시.
+- Payment → R3(Final Stop) 흐름: 30%만 보일 때 data-in false, 도착하면 재생. scrollY = maxY = 4968(진입 후 추가 스크롤 없음).
+- 비교 바(390): 선택한 R3 버튼이 화면 가운데(157–232px)에 오고 페이지 스크롤은 0 그대로다(`.qa/closing/r3bar.sh`).
+- QA 중 고친 것:
+  - Assembly: 렌치 회전축이 나사 중심이 아니었다. 회전축을 나사 중심으로 맞췄다.
+  - Receipt: 영수증이 아래쪽(감사)부터 보였다. 위(로고)부터 인쇄되게 바꿨다.
+  - Lights Out: 조명 사진 둘레에 옅은 사각형이 보였다. 원본 PNG 사용 + 밝기 보정으로 없앴다.
+  - 모바일 비교 바: 선택한 R3 버튼이 화면 밖에 있었다. 자동 스크롤을 추가했다.
+- 미확인: Payment 마지막 단계에서 한 번의 스크롤로 1200ms Sine Auto Complete 전환은 R1·R2와 같이 아직 비교 경로에서 구현하지 않았다. 지금은 IntersectionObserver 도착 재생이다. 확정 후 `useAutoPreview` 패턴으로 붙인다.
 
 ## 2차 피드백 반영: 종료 인지 강화 (H1–H3)
 
@@ -251,5 +338,6 @@
   - `app/proto/closing/ClosingClient.tsx`
   - `app/proto/closing/closing.css`
   - `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`, `thanks.sh`, `t3frames.sh`
+  - 3차: `app/proto/closing/R3.tsx`, `app/proto/closing/r3.css`, `.qa/closing/r3.sh`, `.qa/closing/r3bar.sh` (`page.tsx`에 r3.css import, `ClosingClient.tsx`에 R3 5개 + 라운드 그룹 + 바 자동 스크롤)
 - 기존 Section, 확정 컴포넌트, `/` 경로는 수정하지 않았다(확정 Payment Part는 import해서 재사용만 했다).
 - 커밋: 로컬 브랜치 `explore/closing`에만 있다. main에 합치지 않았고 Push하지 않았다.

@@ -1,0 +1,113 @@
+/* Closing R3 (2026-12-21): five graphic concepts on white, final message "Thank you for your time."
+   Same motion contract as closing.css: base = final frame, [data-in="false"] = before arrival, [data-in="true"] plays
+   once; [data-still="true"] (Reduced Motion / ≤ 900px) shows the final frame. Timings are first-pass values. */
+.cl[class*="cl--r3"] { background: var(--paper); }
+.r3 { --sine: cubic-bezier(0.37, 0, 0.63, 1); position: relative; display: grid; justify-items: center; gap: clamp(36px, 6svh, 64px); }
+/* the one primary line: Cover-title weight, Latin tracking (the Cover's −0.0715em is tuned for Hangul) */
+.r3__thanks { margin: 0; font-size: clamp(38px, 4.8vw, 84px); font-weight: 900; line-height: 1.05; letter-spacing: -0.045em; color: var(--ink); text-wrap: balance; }
+
+/* ── R3-1 Flatpack: a CSS 3D box (ink outline on white) closes its flaps, then the blue tape seals the seam ── */
+.r3f { --w: 200px; --h: 132px; --dd: 132px; --line: 2.5px; }
+.r3f__scene { position: relative; width: 360px; height: 280px; perspective: 1400px; }
+.r3f__box { position: absolute; left: 50%; top: 60%; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-36deg); }
+.r3f__box > span { position: absolute; box-sizing: border-box; background: var(--paper); border: var(--line) solid var(--ink); }
+.r3f__face--front, .r3f__face--back { width: var(--w); height: var(--h); left: calc(var(--w) / -2); top: calc(var(--h) / -2); }
+.r3f__face--front { transform: translateZ(calc(var(--dd) / 2)); }
+.r3f__face--back { transform: rotateY(180deg) translateZ(calc(var(--dd) / 2)); }
+.r3f__face--side, .r3f__face--left { width: var(--dd); height: var(--h); left: calc(var(--dd) / -2); top: calc(var(--h) / -2); }
+.r3f__face--side { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+.r3f__face--left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+/* flaps hinge on the top edges (transform-origin = bottom edge); closed = flat, meeting on the centre seam */
+.r3f__flap { width: var(--w); height: calc(var(--dd) / 2); left: calc(var(--w) / -2); top: calc(var(--h) / -2 - var(--dd) / 2); transform-origin: 50% 100%; }
+.r3f__flap--front { transform: translateZ(calc(var(--dd) / 2)) rotateX(90deg); }
+.r3f__flap--back { transform: translateZ(calc(var(--dd) / -2)) rotateX(-90deg); }
+.r3f__box > .r3f__tape { width: calc(var(--w) + 4px); height: 30px; left: calc(var(--w) / -2 - 2px); top: calc(var(--h) / -2 - 15px); border: 0; background: var(--blue); transform: translateY(-2px) rotateX(90deg); }
+@keyframes r3f-front { from { transform: translateZ(calc(var(--dd) / 2)) rotateX(-38deg); } }
+@keyframes r3f-back { from { transform: translateZ(calc(var(--dd) / -2)) rotateX(38deg); } }
+@keyframes r3f-tape { from { transform: translateY(-2px) rotateX(90deg) scaleX(0); } }
+.cl[data-in="false"] .r3f__flap--front { transform: translateZ(calc(var(--dd) / 2)) rotateX(-38deg); }
+.cl[data-in="false"] .r3f__flap--back { transform: translateZ(calc(var(--dd) / -2)) rotateX(38deg); }
+.cl[data-in="false"] .r3f__tape { transform: translateY(-2px) rotateX(90deg) scaleX(0); }
+.cl[data-in="true"] .r3f__flap--back { animation: r3f-back 700ms var(--sine) 300ms both; }
+.cl[data-in="true"] .r3f__flap--front { animation: r3f-front 700ms var(--sine) 850ms both; }
+.cl[data-in="true"] .r3f__tape { animation: r3f-tape 500ms var(--ease-out) 1500ms both; }
+
+/* ── R3-2 Lights Out: the Overview pendant (same photos, cord, warm light); lit → value, off → thanks ── */
+.cl--r3l { place-items: stretch; }
+.r3l { position: absolute; inset: 0; align-content: start; gap: 0; }
+.r3l__lamp { position: relative; width: clamp(200px, 17vw, 320px); margin-top: clamp(96px, 16svh, 176px); mix-blend-mode: multiply; }
+.r3l__cord { position: absolute; bottom: 100%; left: 50%; width: calc(100% * 10 / 408); height: 60svh; translate: -50% 0; background: #080808; }
+/* photo ground is 254, page is 255: a 1% lift clips it to pure white so no box shows around the shade */
+.r3l__img { display: block; width: 100%; height: auto; filter: brightness(1.01); }
+.r3l__on { position: absolute; inset: 0; }
+.r3l__glow { position: absolute; left: 50%; top: 7%; z-index: -1; width: 336%; height: 300%; translate: -50% 0; background: radial-gradient(closest-side, rgb(255 228 176 / 0.62), rgb(255 238 208 / 0.3) 45%, rgb(255 246 230 / 0) 100%); }
+.r3l__stage { display: grid; place-items: center; margin-top: clamp(48px, 8svh, 96px); padding: 0 20px; text-align: center; }
+.r3l__stage > * { grid-area: 1 / 1; }
+.r3l__value { margin: 0; font-size: clamp(26px, 2.6vw, 46px); font-weight: 900; line-height: 1.2; letter-spacing: -0.06em; color: var(--ink); word-break: keep-all; }
+/* final frame: lamp off, no light, value gone with it */
+.r3l__on, .r3l__glow, .r3l__value { opacity: 0; }
+/* lit → one flicker of the switch → off */
+@keyframes r3l-lit { 0% { opacity: 0; } 14% { opacity: 1; } 70% { opacity: 1; } 73% { opacity: 0.2; } 76% { opacity: 0.85; } 80%, 100% { opacity: 0; } }
+@keyframes r3l-value { 0%, 10% { opacity: 0; transform: translateY(10px); } 24% { opacity: 1; transform: none; } 70% { opacity: 1; } 80%, 100% { opacity: 0; } }
+.cl[data-in="true"] :is(.r3l__on, .r3l__glow) { animation: r3l-lit 2400ms linear both; }
+.cl[data-in="true"] .r3l__value { animation: r3l-value 2400ms var(--sine) both; }
+
+/* ── R3-3 Final Stop: one line from the top of the page down to its terminus, the thanks under it ── */
+.cl--r3s { place-items: stretch; }
+.r3s { --stop: clamp(84px, 11svh, 120px); position: absolute; inset: 0; align-content: center; }
+.r3s__line { position: absolute; left: 50%; top: 0; width: 14px; height: calc(50% - var(--stop)); translate: -50% 0; background: var(--blue); transform-origin: 50% 0; }
+.r3s__stop { position: absolute; left: 50%; top: calc(50% - var(--stop)); width: 40px; height: 40px; translate: -50% -50%; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 9px var(--yellow); }
+@keyframes r3s-line { from { transform: scaleY(0); } }
+@keyframes r3s-stop { from { transform: scale(0); } }
+.cl[data-in="false"] .r3s__line { transform: scaleY(0); }
+.cl[data-in="false"] .r3s__stop { transform: scale(0); }
+.cl[data-in="true"] .r3s__line { animation: r3s-line 1200ms var(--sine) both; }
+.cl[data-in="true"] .r3s__stop { animation: r3s-stop 420ms var(--ease-out) 1150ms both; }
+
+/* ── R3-4 Assembly Complete: hex key, two quarter turns, the blue ring closes ── */
+.r3k__art { width: clamp(200px, 24svh, 260px); height: auto; overflow: visible; }
+.r3k__head { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.r3k__socket { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.r3k__key { transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(180deg); }
+.r3k__key path { fill: none; stroke: var(--ink); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.r3k__done { fill: none; stroke: var(--blue); stroke-width: 5; stroke-dasharray: 1 1; transform: rotate(-90deg); }
+@keyframes r3k-turn { 0%, 8% { transform: rotate(0deg); } 40%, 55% { transform: rotate(90deg); } 92%, 100% { transform: rotate(180deg); } }
+@keyframes r3k-ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.cl[data-in="false"] .r3k__key { transform: rotate(0deg); }
+.cl[data-in="false"] .r3k__done { stroke-dashoffset: 1; }
+.cl[data-in="true"] .r3k__key { animation: r3k-turn 1800ms var(--sine) both; }
+.cl[data-in="true"] .r3k__done { animation: r3k-ring 600ms var(--ease-out) 1750ms both; }
+
+/* ── R3-5 Receipt: prints out of a slot, ends in a torn edge; the thanks is the slip's largest line ── */
+.r3r { gap: 0; }
+.r3r__slot { position: relative; z-index: 2; width: 380px; height: 10px; border-radius: 5px; background: var(--ink); }
+.r3r__paper { width: 320px; margin-top: -5px; overflow: hidden; filter: drop-shadow(0 16px 28px rgb(0 0 0 / 0.08)) drop-shadow(0 0 1px rgb(0 0 0 / 0.18)); }
+.r3r__slip {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 40px 28px 46px;
+  background: var(--paper);
+  /* torn edge: a row of 16px teeth along the bottom */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / 16px 9px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / 16px 9px repeat-x;
+}
+.r3r__logo { width: 72px; height: auto; }
+.r3r__slip hr { width: 100%; margin: 0; border: 0; border-top: 2px dashed #c8c8c8; }
+.r3r__items { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; font-size: 15px; font-weight: 500; color: var(--muted); }
+.r3r__items li { display: flex; justify-content: space-between; }
+.r3r__items li::after { content: "✓"; color: var(--blue); font-weight: 700; }
+.r3__thanks.r3r__thanks { font-size: clamp(30px, 2.3vw, 40px); line-height: 1.08; text-align: center; }
+.r3r__code { width: 168px; height: 34px; fill: var(--ink); }
+/* printed line by line from the slot down: the logo first, the thanks last, then the torn edge */
+@keyframes r3r-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.cl[data-in="false"] .r3r__slip { clip-path: inset(0 0 100% 0); }
+.cl[data-in="true"] .r3r__slip { animation: r3r-print 2200ms linear 300ms both; }
+
+@media (max-width: 900px) {
+  .r3f__scene { transform: scale(0.78); margin: -30px 0; }
+  .r3l__lamp { margin-top: 120px; }
+  .r3s { --stop: 96px; }
+  .r3r__slot { width: 300px; }
+  .r3r__paper { width: 268px; }
+}
