@@ -13,7 +13,8 @@ import { VariantPAY } from "../preview/pay/VariantPAY";
    (no loop). Reduced Motion / ≤ 900px: the final frame, no motion. Copy uses only the portfolio's own wording
    (Preview part titles and quotes, Cover title and timeline) plus one new closing line per variant: no figures. */
 
-type V = "a" | "b" | "c" | "d" | "e" | "h";
+type V = "a" | "b" | "c" | "d" | "e" | "h" | "t1" | "t2" | "t3";
+type BodyProps = { narrow?: boolean; on?: boolean; still?: boolean };
 const VARIANTS: { id: V; label: string }[] = [
   { id: "a", label: "A Narrative" },
   { id: "b", label: "B Editorial" },
@@ -21,6 +22,10 @@ const VARIANTS: { id: V; label: string }[] = [
   { id: "d", label: "D Product-led" },
   { id: "e", label: "E Conceptual" },
   { id: "h", label: "C+A Hybrid" },
+  // feedback round 2 (2026-12-21): the end must read as the end. Thanks = primary, core value = secondary or earlier.
+  { id: "t1", label: "H1 감사" },
+  { id: "t2", label: "H2 계층" },
+  { id: "t3", label: "H3 순차" },
 ];
 
 // the five Preview parts in app order, with the quote each part opens with in the confirmed section (PDP = copy A)
@@ -64,11 +69,11 @@ function useArrive(still: boolean) {
   return { ref, on: still || inView };
 }
 
-function Stage({ v, still, children }: { v: V; still: boolean; children: ReactNode }) {
+function Stage({ v, still, narrow, Body }: { v: V; still: boolean; narrow: boolean; Body: (p: BodyProps) => ReactNode }) {
   const { ref, on } = useArrive(still);
   return (
     <section ref={ref} className={`cl cl--${v}`} data-in={on} data-still={still} aria-label="Closing">
-      {children}
+      <Body narrow={narrow} on={on} still={still} />
     </section>
   );
 }
@@ -225,23 +230,34 @@ function E() {
    stops under it. Stops are placed on the 1360 × 1080 route grid (same mapping as the line). */
 const H_STOPS = [136, 272, 408, 544, 680];
 // narrow (≤ 900px, still frame): the route runs across 90% of the width so the five stops keep room for their names
-function H({ narrow }: { narrow?: boolean }) {
+// stops = false: only the terminal ring (no part names) for the thanks-only ending
+function RouteStops({ narrow, stops = true }: { narrow?: boolean; stops?: boolean }) {
   const end = narrow ? 0.9 : 0.5;
   return (
     <>
       <Route className="cl-route--h" path={(w, h) => `M0 ${(820 / 1080) * h} H${w * end}`} />
       <ol className="cl-h__stops">
-        {PARTS.map((p, i) => (
-          <li
-            key={p.id}
-            className={i === 4 ? "cl-h__end" : undefined}
-            style={{ ...d(300 + sineAt(H_STOPS[i] / 680)), left: `${(H_STOPS[i] / 680) * end * 100}%` }}
-          >
-            <span className="cl-h__dot" />
-            <span className="cl-h__name">{SHORT[p.id]}</span>
-          </li>
-        ))}
+        {PARTS.map((p, i) =>
+          !stops && i < 4 ? null : (
+            <li
+              key={p.id}
+              className={i === 4 ? "cl-h__end" : undefined}
+              style={{ ...d(300 + sineAt(H_STOPS[i] / 680)), left: `${(H_STOPS[i] / 680) * end * 100}%` }}
+            >
+              <span className="cl-h__dot" />
+              {stops && <span className="cl-h__name">{SHORT[p.id]}</span>}
+            </li>
+          ),
+        )}
       </ol>
+    </>
+  );
+}
+
+function H({ narrow }: BodyProps) {
+  return (
+    <>
+      <RouteStops narrow={narrow} />
       <div className="cl-h__copy">
         <h2 className="cl__kr cl-rise" style={d(0)}>
           찾는 길은 짧게,
@@ -256,7 +272,120 @@ function H({ narrow }: { narrow?: boolean }) {
   );
 }
 
-const BODY: Record<V, (p: { narrow?: boolean }) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H };
+/* ── Feedback round 2: thanks as the end message ──
+   Shared: the route ENDS at a filled terminal ring (nothing continues past it), the stage is the page's last screen,
+   and an end credit (project + period) closes the frame like the back page of a catalogue. */
+const THANKS = (
+  <>
+    끝까지 봐 주셔서
+    <br />
+    감사합니다.
+  </>
+);
+const VALUE = (
+  <>
+    찾는 길은 짧게,
+    <br />
+    고르는 시간은 온전히.
+  </>
+);
+function Credit({ at }: { at: number }) {
+  return (
+    <p className="cl-t__credit cl-rise" style={d(at)}>
+      이케아 모바일 커머스 앱 리디자인<span>2025.04 – 2025.05</span>
+    </p>
+  );
+}
+
+/* H1 · thanks only: the line arrives first, then the thanks. No part names, no value line. */
+function T1({ narrow }: BodyProps) {
+  return (
+    <>
+      <RouteStops narrow={narrow} stops={false} />
+      <div className="cl-h__copy">
+        <h2 className="cl__kr cl-rise" style={d(DUR + 300)}>
+          {THANKS}
+        </h2>
+        <p className="cl__en cl-rise" style={d(DUR + 480)}>
+          Thank you for coming all the way.
+        </p>
+      </div>
+      <Credit at={DUR + 800} />
+    </>
+  );
+}
+
+/* H2 · hierarchy: thanks = primary (centre, ink, 80px Black); the core value = secondary, set as the sign of the
+   route's last stop (blue, 22px, beside the terminal ring): what the route was, read after the thanks. */
+function T2({ narrow }: BodyProps) {
+  return (
+    <>
+      <RouteStops narrow={narrow} />
+      <div className="cl-h__copy">
+        <h2 className="cl__kr cl-rise" style={d(0)}>
+          {THANKS}
+        </h2>
+        <p className="cl__en cl-rise" style={d(220)}>
+          Thank you for coming all the way.
+        </p>
+      </div>
+      <div className="cl-t2__sign">
+        <p className="cl-rise" style={d(300 + DUR + 150)}>
+          {VALUE}
+        </p>
+      </div>
+      <Credit at={300 + DUR + 400} />
+    </>
+  );
+}
+
+/* H3 · sequence, one entry, no extra scroll (≈ 3.7s): the core value enters at the primary size and place while the
+   route draws through the five stops (0–1.5s); when the line reaches the terminal ring the value shrinks into the
+   secondary line above (1.8–3.0s, 1200ms Sine, ink → blue) and the thanks rises into the primary place once the value has cleared it (from 2.7s; ends ≈ 3.7s).
+   FLIP: the final layout is the static one (Reduced Motion / ≤ 900px); the motion only inverts the value's box. */
+function T3({ narrow, on, still }: BodyProps) {
+  const val = useRef<HTMLParagraphElement>(null);
+  const thx = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const v = val.current;
+    const t = thx.current;
+    if (!on || still || !v || !t) return;
+    const a = v.getBoundingClientRect();
+    const b = t.getBoundingClientRect();
+    const s = Math.min(3.2, (b.width * 0.96) / a.width);
+    const dy = b.top - 18 + b.height / 2 - (a.top + a.height / 2); // − 18: the thanks is still at its rise offset
+    const big = `translateY(${dy}px) scale(${s})`;
+    const anim = v.animate(
+      [
+        { offset: 0, opacity: 0, transform: `translateY(${dy + 18}px) scale(${s})`, color: "#111111", easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+        { offset: 0.2, opacity: 1, transform: big, color: "#111111", easing: "linear" },
+        { offset: 0.6, opacity: 1, transform: big, color: "#111111", easing: "cubic-bezier(0.37, 0, 0.63, 1)" },
+        { offset: 1, opacity: 1, transform: "none", color: "#0058a3" },
+      ],
+      { duration: 3000, fill: "both" },
+    );
+    return () => anim.cancel();
+  }, [on, still]);
+  return (
+    <>
+      <RouteStops narrow={narrow} />
+      <div className="cl-h__copy cl-t3">
+        <p ref={val} className="cl-t3__value">
+          {VALUE}
+        </p>
+        <h2 ref={thx} className="cl__kr cl-rise" style={d(2700)}>
+          {THANKS}
+        </h2>
+        <p className="cl__en cl-rise" style={d(2900)}>
+          Thank you for coming all the way.
+        </p>
+      </div>
+      <Credit at={3200} />
+    </>
+  );
+}
+
+const BODY: Record<V, (p: BodyProps) => ReactNode> = { a: A, b: B, c: C, d: D, e: E, h: H, t1: T1, t2: T2, t3: T3 };
 
 export default function ClosingClient() {
   const q = useSearchParams();
@@ -298,9 +427,7 @@ export default function ClosingClient() {
       {list.map((id) => {
         const Body = BODY[id];
         return (
-          <Stage key={`${id}-${replay}-${still}`} v={id} still={still}>
-            <Body narrow={narrow} />
-          </Stage>
+          <Stage key={`${id}-${replay}-${still}`} v={id} still={still} narrow={narrow} Body={Body} />
         );
       })}
       <nav className="cl-bar" aria-label="Closing 시안 비교">

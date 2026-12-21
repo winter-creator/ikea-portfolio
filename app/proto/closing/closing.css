@@ -146,6 +146,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
+  width: max-content;
   max-width: calc(100vw - 24px);
   padding: 6px;
   border-radius: 999px;
@@ -185,4 +186,26 @@
   .cl-d__dev { width: calc((100vw - 40px - 32px) / 5); height: auto; }
   .cl-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; border-radius: 16px; scrollbar-width: none; }
   .cl-bar button { flex: none; }
+}
+
+/* ── Feedback round 2 · H1–H3: thanks as the end message (2026-12-21) ── */
+.cl--t1, .cl--t2, .cl--t3 { background: var(--yellow); }
+.cl:is(.cl--t1, .cl--t2, .cl--t3) .cl-route--h path { --draw-d: 300ms; }
+/* the terminal ring: filled centre = the route's end (no line continues past it) */
+.cl--t1 .cl-h__end .cl-h__dot { width: 52px; height: 52px; border-width: 8px; background: radial-gradient(circle, var(--ink) 0 10px, var(--yellow) 11px); }
+/* end credit: the back page of the catalogue, quiet ink, above the review bar */
+.cl-t__credit { position: absolute; left: 0; right: 0; bottom: clamp(92px, 11svh, 120px); font-size: 14px; font-weight: 500; color: rgb(17 17 17 / 0.72); }
+.cl-t__credit span { margin-left: 14px; }
+/* H2: the core value is the sign of the last stop, beside the terminal ring (secondary: 22px, blue, left-aligned) */
+.cl-t2__sign { position: absolute; left: calc(50% + 48px); top: calc(820 / 1080 * 100%); transform: translateY(-50%); text-align: left; }
+.cl-t2__sign p { font-size: clamp(17px, 1.15vw, 22px); font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; color: var(--blue); word-break: keep-all; }
+/* H3: the value ends as the secondary line above the thanks (its motion is a WAAPI FLIP from the primary place) */
+.cl-t3 { gap: clamp(14px, 2.2svh, 24px); }
+.cl-t3__value { margin-bottom: clamp(4px, 1svh, 12px); font-size: clamp(17px, 1.3vw, 24px); font-weight: 900; line-height: 1.25; letter-spacing: -0.04em; color: var(--blue); word-break: keep-all; transform-origin: 50% 50%; }
+.cl--t3[data-in="false"] .cl-t3__value { opacity: 0; }
+@media (max-width: 900px) {
+  /* above the route on narrow screens (the end credit holds the space below it) */
+  .cl-t2__sign { left: 20px; right: 20px; top: calc(820 / 1080 * 100% - 112px); transform: none; text-align: center; }
+  .cl-t__credit { bottom: 96px; padding: 0 20px; }
+  .cl-t__credit span { display: block; margin: 2px 0 0; }
 }

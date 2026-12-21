@@ -1,4 +1,4 @@
-# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21)
+# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21, 2차 피드백 반영)
 
 - 이전 보고서(Production 배포, Cart 버튼 Figma 동기화) 백업: `.qa/preview/pay/shots/latest-result-r11.md`
 - 상태: 시안 탐색만 했다. 최종 디자인은 아직 정하지 않았다. Figma 시안, Production 반영, Git Push, 재배포는 하지 않았다.
@@ -15,13 +15,86 @@
 | D Product-led | http://localhost:3000/proto/closing?v=d |
 | E Conceptual | http://localhost:3000/proto/closing?v=e |
 | C+A Hybrid | http://localhost:3000/proto/closing?v=h |
-| 6개 시안 연속 보기 | http://localhost:3000/proto/closing?v=all |
+| H1 감사형 (2차) | http://localhost:3000/proto/closing?v=t1 |
+| H2 계층형 (2차) | http://localhost:3000/proto/closing?v=t2 |
+| H3 순차형 (2차, 추천) | http://localhost:3000/proto/closing?v=t3 |
+| Payment Page → H3 흐름 | http://localhost:3000/proto/closing?v=t3&flow=1 |
+| 9개 시안 연속 보기 | http://localhost:3000/proto/closing?v=all |
 | Payment Page → Closing 흐름 | http://localhost:3000/proto/closing?v=h&flow=1 (`v`만 바꿔 다른 시안도 확인 가능) |
 
-- 하단 비교 바에서 시안을 바꿀 수 있다. 숫자 키 1–6도 된다.
+- 하단 비교 바에서 시안을 바꿀 수 있다. 숫자 키 1–9도 된다.
 - "다시 재생"은 등장 연출을 다시 보여 준다.
 - "Payment에서 이어 보기"는 확정된 Payment Part(20–24) 바로 뒤에 Closing을 붙여 보여 준다.
 - 모든 시안은 같은 100svh 무대에 있다. 같은 viewport에서 바로 비교할 수 있다.
+
+## 2차 피드백 반영: 종료 인지 강화 (H1–H3)
+
+**피드백 요지**: 핵심 가치만 강조하면 마지막 페이지라는 인식이 약하다. 감사·종료 문구를 Primary, 핵심 가치를 Secondary로 둔 계층 구조와, 시간에 따른 메시지 전환을 탐색한다.
+
+**반영 방식**
+- 1차 시안 6개(A–E, C+A Hybrid)는 그대로 유지했다.
+- 신규 시안 3개는 추천안인 C+A Hybrid 구조(노란 면, 파란 Route Line, 5개 정류장) 위에 만들었다. 세 시안을 같은 무대에서 비교할 수 있다.
+- **세 시안 공통 종료 장치**(문구 외 화면 구성으로 끝을 알림):
+  - 선이 화면 중앙의 종점 링(안이 검정으로 채워진 원)에서 끝난다. 그 뒤로 이어지는 선이 없다.
+  - 하단에 엔딩 크레딧(프로젝트명, 기간)이 있다.
+  - Closing 무대가 페이지의 마지막 화면이라 더 내려갈 곳이 없다(QA: 무대 도착 시 `scrollY = maxY`).
+  - 연출은 한 번만 재생되고 정지한다.
+- **Primary 문구**: "끝까지 봐 주셔서 감사합니다." / "Thank you for coming all the way."
+  - "끝까지"는 종료를, "coming all the way"는 Route 은유를 함께 전한다.
+  - 크기는 Cover 제목 스케일(최대 80px Black), 색은 ink다.
+- **Secondary 문구**: 핵심 가치 "찾는 길은 짧게, 고르는 시간은 온전히."
+  - 크기는 17–24px, 색은 blue다.
+
+### H1 · 감사형 (감사 문구만, 간결)
+- **구성**: 정류장 없이 선 하나가 종점 링에 도착한 뒤, 감사 문구가 올라온다. 마지막으로 크레딧이 나타난다.
+- **장점**:
+  - 종료 인지가 가장 확실하다.
+  - 요소가 가장 적다.
+- **단점**:
+  - 프로젝트의 핵심 가치가 남지 않는다.
+  - 마지막 인상이 일반적인 감사 화면에 가까워진다.
+
+### H2 · 계층형 (감사 + 핵심 가치, 동시)
+- **구성**:
+  - 감사 문구가 중앙 Primary다.
+  - 핵심 가치는 종점 링 오른쪽에 붙어, 그 Route의 "목적지 표지판"이 된다. 크기 22px, blue, 왼쪽 정렬이다.
+- **계층을 만드는 요소**:
+  - 크기: 80px 대 22px
+  - 색: ink 대 blue
+  - 위치: 중앙 대 선의 끝
+  - 그래픽: 표지판처럼 선에 붙는 배치
+- **900px 이하**: 핵심 가치를 선 위 중앙으로 옮겼다.
+- **장점**:
+  - 정지 화면 하나로 "끝"과 "무엇을 했는지"를 함께 읽게 한다.
+  - Reduced Motion에서도 의미가 같다.
+- **단점**:
+  - 두 문구가 처음부터 함께 있어 시선이 두 곳으로 나뉜다.
+  - 핵심 가치를 늦게 읽게 된다.
+
+### H3 · 순차형 (핵심 가치 → 감사, 한 번의 진입)
+- **타임라인**(진입 1회, 추가 스크롤 없음, 약 3.7초 후 정지):
+
+  | 시간 | 화면 |
+  |---|---|
+  | 0–0.6s | 핵심 가치가 Primary 크기와 위치(화면 중앙, ink)로 등장 |
+  | 0.3–1.5s | 선이 1200ms Sine으로 그려지며 5개 정류장을 지나 종점 링에 도착 |
+  | 1.8–3.0s | 핵심 가치가 위쪽 Secondary 줄로 작아지며 이동, 색은 ink에서 blue로 (1200ms Sine) |
+  | 2.7–3.5s | 비워진 중앙 자리로 감사 문구가 올라옴 |
+  | 3.2s | 크레딧 등장 후 전체 정지 |
+
+- **최종 정지 화면**: 위에서부터 핵심 가치(작게, blue) → 감사 문구(크게, ink) → 영문 → 종점 링 → 크레딧. 종료 의미가 가장 강하다.
+- **구현**: 최종 레이아웃을 기준으로 핵심 가치 상자만 반전해 애니메이션한다(WAAPI FLIP). 그래서 Reduced Motion과 900px 이하는 같은 최종 화면을 정적으로 보여 준다.
+- **장점**:
+  - 피드백 2항(진입 시 가치 전달, 감사로 전환, 최종 화면은 종료)을 그대로 구현한다.
+  - 1차 추천안(C+A Hybrid)의 첫 인상을 유지한 채 끝맺음만 강화한다.
+- **단점**:
+  - 연출 시간이 약 3.7초로 세 시안 중 가장 길다.
+  - 전환 중 문구 두 개가 잠시 함께 움직인다. 겹침은 없앴다(아래 QA 참고).
+
+### 2차 추천: H3 순차형
+- Closing 진입의 첫 인상은 프로젝트 가치, 마지막 정지 화면은 감사와 종료다. 피드백의 계층 구조와 시간 전환을 모두 만족한다.
+- 최종 정지 화면 자체가 계층형(감사 Primary, 가치 Secondary)이다. 그래서 Reduced Motion이나 모바일 정적 화면에서도 H2와 같은 수준으로 종료를 인지시킨다.
+- 대안: 연출 시간을 줄이고 싶으면 H2, 가장 단순한 엔딩을 원하면 H1.
 
 ## 공통 기준
 
@@ -137,7 +210,24 @@
   - 900px 이하는 정류장 선을 화면 폭 전체로 펼친다.
 - **현재 프로토타입의 범위**: 화면에 60% 이상 보이면 등장 연출을 한 번 재생하는 것까지만 구현했다. Auto Complete 연결은 디자인 확정 후 구현한다.
 
-## QA 결과 (저부하 정책 준수: `bash .qa/run.sh`, 브라우저 1개, 순차 실행, 실행 후 test chrome 0)
+## 2차 QA 결과 (H1–H3, 저부하 정책 동일)
+
+- 스크립트: `.qa/closing/thanks.sh`, `t3frames.sh`.
+- **1920×1080, 1440×900**: 세 시안 모두 재생 후 정지했다. 가로 넘침 0, `scrollY = maxY = 0`(무대 하나로 끝), 콘솔 오류 0.
+- **390×844**: 세 시안 모두 정적 최종 화면이고 가로 넘침 0이다.
+  - H2는 처음에 핵심 가치와 크레딧이 겹쳤다(y 705 대 704). 핵심 가치를 선 위(y 529)로 옮겨 해결했다.
+- **H3 타임라인**: 모든 애니메이션의 currentTime을 고정해 프레임을 측정했다.
+  - 0.9–1.8s: 핵심 가치가 크게 ink로 보이고, 감사 문구는 opacity 0이다.
+  - 2.4s: 핵심 가치가 이동 중이다.
+  - 3.0s: 핵심 가치가 Secondary 위치 y 309, blue에 도착했다. 감사 문구는 opacity 0.91이다.
+  - 4.0s: 최종 화면.
+  - 처음에는 감사 문구가 2.3s에 시작해 이동 중인 핵심 가치와 겹쳤다. 2.7s로 늦춰 겹침을 없앴다(2.7s 시점 핵심 가치 하단 396, 감사 상단 393).
+  - 이 측정은 문구 전환만 검증한다. 선과 정류장은 측정 시점에 이미 재생이 끝나 있어 프레임에 최종 상태로 보인다.
+- **Reduced Motion**: H3이 최종 화면으로 정적 표시된다.
+- **Flow**(`?v=t3&flow=1`): Payment Part 뒤 Closing에 도착하면 재생된다. `scrollY = maxY = 4968`.
+- **비교 바**: 시안이 9개로 늘어 1920px에서 두 줄로 접혔다. 원인은 `left: 50%` 절대배치 때문에 너비가 절반으로 제한된 것이다. `width: max-content`로 해결했다.
+
+## 1차 QA 결과 (저부하 정책 준수: `bash .qa/run.sh`, 브라우저 1개, 순차 실행, 실행 후 test chrome 0)
 
 - 스크립트: `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`. 스크린샷 PNG는 `.qa/closing/`에 있다(gitignore).
 - **1920×1080, 1440×900**: 6개 시안 모두 등장 후 `data-in=true`, 가로 넘침 0, 콘솔 오류 0.
@@ -160,6 +250,6 @@
   - `app/proto/closing/page.tsx`
   - `app/proto/closing/ClosingClient.tsx`
   - `app/proto/closing/closing.css`
-  - `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`
+  - `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`, `thanks.sh`, `t3frames.sh`
 - 기존 Section, 확정 컴포넌트, `/` 경로는 수정하지 않았다(확정 Payment Part는 import해서 재사용만 했다).
 - 커밋: 로컬 브랜치 `explore/closing`에만 있다. main에 합치지 않았고 Push하지 않았다.
