@@ -312,6 +312,21 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
   - Warm-up experiments cut it only partly (to ~170–210 ms) and need a visible paint, so they were not applied.
   - Design and timing unchanged. Details: latest-result.md (2026-12-21).
 
+## P17 · Deploy-ready final round (user 2026-12-21)
+- Overview first-entry delay: FINAL as a Known Limitation.
+  - No more optimisation experiments.
+  - Pendant Lighting, Light Reveal, 88px width, 85% travel end and 1200ms Sine stay.
+  - Re-measure on the real deploy (fresh browser profile, first entry vs re-entry).
+- Favicon: icon.svg design is FINAL.
+  - app/favicon.ico is generated from the same SVG: ICO with 16/32/48 PNG frames, 1,474 B.
+  - Generated with the sharp copy already in node_modules (Next dependency). No new package.
+  - Head: 1 × favicon.ico (48x48), 1 × icon.svg (any), 1 × apple-touch-icon (180). No `icons` field in metadata, so
+    file-based icons are the only source (no duplicates).
+- OG image: FINAL = the Cover capture, 1600×840. No new design.
+- Title, description and the "not an IKEA service" wording are kept.
+- metadataBase and canonical are still unset (domain undecided).
+- README.md: the project README replaces the Next starter. It is Korean, with section names in English.
+
 ## Open
 - Mixed effects.
 - Stage 01 intro paragraphs, typography and hierarchy: the user adjusts them in Figma later (not redesigned here).
