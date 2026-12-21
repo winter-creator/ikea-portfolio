@@ -347,6 +347,13 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
 - Overview first entry on production: 274 / 277 ms (fresh profile). It stays a Known Limitation. Re-entry: 0 frames over 50 ms.
 - Post-deploy fix (user 2026-12-21): the PDP buy-bar cart button now uses the Figma 54:890 values (#f7f7f7, radius 296,
   0 8 40 #0000001f) and the Figma vector icon. The old PNG had an opaque #f0f0f0 square. Commit 8c6acbd.
+- Figma sync of that fix (user-approved 2026-12-21). Design Refinement 1cyTMbTVQECCp5zbINgGSu, page 95:646:
+  - Changed: the cart buttons 102:2800 / 102:3330 / 102:3863 (PDP states 15 · 순서 칩 1 / 3 / 4).
+  - Button: 44×44, radius 296, fill #F7F7F7, drop shadow 0 8 40 #0000001F. The old background blur was removed.
+  - Icon: the PNG frames 102:2801 / 102:3331 / 102:3864 were replaced by the original vector icon 130:774 / 130:776 /
+    130:778 ("Icon / Cart Like": 28 frame at 8,8, centred in the button grid, black 2px stroke, no fill).
+  - Unchanged: CTA, bars, page structure. The original To-Be file was not touched.
+  - Not changed: the hidden opacity-0 PDP layer under the Payment push (102:4169) has no icon and is not visible.
 
 ## Open
 - Mixed effects.
