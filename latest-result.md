@@ -1,4 +1,4 @@
-# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-22, 5차+: R5-D+ 출력 입구 단순화)
+# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-22, 6차: R5-D+ 출력 타이밍 · Payment → Closing 전환)
 
 - 이전 보고서(Production 배포, Cart 버튼 Figma 동기화) 백업: `.qa/preview/pay/shots/latest-result-r11.md`
 - 상태: 시안 탐색만 했다. 최종 디자인은 아직 정하지 않았다. Figma 시안, Production 반영, Git Push, 재배포는 하지 않았다.
@@ -8,7 +8,10 @@
 
 | 보기 | URL |
 |---|---|
-| 기본 (R5-D+) | http://localhost:3000/proto/closing |
+| 기본 (R5-D+, 타이밍 B) | http://localhost:3000/proto/closing |
+| 타이밍 A / B / C / 4000 기준 (Closing 단독) | http://localhost:3000/proto/closing?v=r5dp&t=a · …&t=b (기본, 생략 가능) · …&t=c · …&t=base |
+| Payment 24 → Closing 전환 (타이밍별) | http://localhost:3000/proto/closing?v=r5dp&flow=1&t=a · …&t=b · …&t=c · …&t=base |
+| 타이밍별 상태 고정 | `&at=value` / `&at=thanks` 는 선택한 타이밍의 가치 유지 중간 · 감사 유지 중간 시점. 예: http://localhost:3000/proto/closing?v=r5dp&t=a&at=value |
 | R5-D+ 단순 슬롯 | http://localhost:3000/proto/closing?v=r5dp |
 | R5-D+ 상태 / 확대 | `&at=before|value|thanks|end`, `&zoom=type|edge|slot`. 예: http://localhost:3000/proto/closing?v=r5dp&zoom=slot |
 | R5-D+ Payment 흐름 | http://localhost:3000/proto/closing?v=r5dp&flow=1 |
@@ -52,6 +55,114 @@
 - "다시 재생"은 등장 연출을 다시 보여 준다.
 - "Payment에서 이어 보기"는 확정된 Payment Part(20–24) 바로 뒤에 Closing을 붙여 보여 준다.
 - 모든 시안은 같은 100svh 무대에 있다. 같은 viewport에서 바로 비교할 수 있다.
+
+## 6차: R5-D+ 출력 타이밍 비교 · Payment → Closing 전환
+
+R5-D+가 최종 디자인으로 확정됐다. 이번 단계는 인터랙션만 다뤘고 시각 디자인은 바꾸지 않았다(종이, 슬롯, 레이아웃, Typography, 위 → 아래 출력, 가치 → 감사 순서 그대로). 타이밍은 비교 단계이며 사용자 승인을 기다린다.
+
+### 1. A / B / C 타이밍 비교
+
+- 출력 방식은 기존과 같다: 종이 한 장이 transform 하나로 멈췄다 나아가며(stop-go) 나오고, 정지점 4개(로고 / 가치 2 / 가치 1 / 감사)는 실제 레이아웃에서 잰다.
+- 4000ms 기준을 비율로 줄이지 않았다. 실제 감열 프린터는 이송 속도가 거의 일정하고, 빠른 영수증과 느린 영수증의 차이는 대부분 멈춤에서 생긴다. 그래서 다음처럼 설계했다.
+  - 이송 구간: A에서 C로 갈수록 조금만 느려진다(F1 260 / 300 / 340ms).
+  - 가치 읽기 유지(H3, 520 / 740 / 900ms)와 감사 멈춤(H4, 160 / 220 / 320ms)이 차이의 대부분을 맡는다.
+- 측정값(1920, Payment 24에서 실제 휠 1회, 도착 = 0ms, 단위 ms):
+
+| | A Compact 2200 | B Balanced 2800 | C Deliberate 3400 | 4000 기준 |
+|---|---|---|---|---|
+| 출력 시작(종이가 움직임) | 94 | 137 | 177 | 223 |
+| 가치 2 전부 노출 | 521 | 657 | 811 | 1187 |
+| 가치 1 전부 노출 | 727 | 921 | 1134 | 1623 |
+| 감사 첫 노출 | 1391 | 1824 | 2220 | 2423 |
+| 감사 전부 노출 | 1570 | 2037 | 2464 | 2890 |
+| 절취선 노출 | 1914 | 2471 | 3027 | 3543 |
+| 최종 정지 | 2144 | 2734 | 3327 | 4047 |
+| 가치만 보이는 시간(가치 1 → 감사 첫 노출) | 664 | 903 | 1086 | 800 |
+| 감사 전부 노출 → 정지 | 574 | 697 | 863 | 1157 |
+
+- Closing 단독 재생(다시 재생, 기준 = 도착 판정 시점)도 같은 값이 나왔다(±4ms). 예: B는 시작 134, 정지 2730.
+- 기준 4000ms의 약점은 두 가지였다.
+  - 감사가 나오는 데 467ms가 걸려 가장 느리다.
+  - 가치만 보이는 시간(800)이 B보다 짧은데도 전체 시간은 가장 길다.
+
+### 2. 세부 인터랙션 타임라인
+
+단위 ms, 도착부터 잰다. 각 구간의 easing은 cubic-bezier(0.35, 0, 0.35, 1)다(구간마다 출발하고 멈춘다).
+
+| 구간 | 내용 | A | B | C |
+|---|---|---|---|---|
+| delay | 도착 후 대기 | 0–80 | 0–120 | 0–160 |
+| F1 / H1 | 앞 끝 + 로고 / 멈춤 | 80–340 / –400 | 120–420 / –520 | 160–500 / –660 |
+| F2 / H2 | 가치 2 / 멈춤 | –560 / –620 | –700 / –800 | –860 / –1000 |
+| F3 / H3 | 가치 1 / 가치 읽기 유지 | –780 / –1300 | –980 / –1720 | –1200 / –2100 |
+| F4 / H4 | 감사(가장 긴 이송) / 멈춤 | –1640 / –1800 | –2120 / –2340 | –2560 / –2880 |
+| F5 / S | 빈 이송 + 절취선(0.4% 넘침) / 안착 | –2060 / –2200 | –2640 / –2800 | –3220 / –3400 |
+
+- 값의 원본은 `app/proto/closing/feedTiming.ts`의 TIMINGS 하나다. keyframes와 검토 상태(`?at=`) 시점을 여기서 만든다. 기준 4000ms는 r5.css에 그대로 있다.
+
+### 3. Payment → Closing 전환 검증
+
+- `useAutoClosing`은 기존 Section 전환 규칙(useAutoPreview)을 그대로 따랐다.
+  - 범위: Payment 마지막 Stage(Annotation 24)의 정지 위치 → Closing 상단.
+  - 1200ms Sine, 거리에 비례(최소 240ms).
+  - Payment Stage drive를 "이전 drive"로 등록해, 그 관성이 이어지지 않는다.
+- 결과(1920, 4개 타이밍 모두 같다):
+  - 3329 → 4968, 실제 1202–1203ms.
+  - 도착 y = 4968 = 최대 스크롤 = Closing 상단. 아래 빈 공간이 없다.
+  - Closing 도착 판정은 drive 종료 후 1–2ms 안에 났다. 출력 시작 = 도착 + delay.
+- 도착 전 출력 방지:
+  - 영수증은 섹션이 다 들어온 뒤(98% 이상, drive가 돌지 않을 때) 또는 drive 착지 신호(`cl:land`)에서만 시작한다.
+  - Payment 24에 있을 때(Closing이 화면 밖)는 애니메이션 자체가 없다(`anim: none`).
+- 중간 취소: 휠을 위로 돌리면 drive가 즉시 멈춘다(y 4774). 영수증은 시작되지 않았다(`in: false`).
+- 키보드: ArrowDown으로도 같은 drive가 1200ms에 도착한다.
+
+### 4. 단일 스크롤 제스처 검증
+
+- Payment 24에서 실제 휠 1회 다음 1.6초 관성(합성 감쇠 휠)을 넣었다. drive는 1번만 일어났고, 도착 뒤 관성은 흡수됐다(y 4968 유지).
+- 오래된 관성 테스트:
+  - Payment 23에서 휠을 돌려 23 → 24 drive를 일으키고, 2.4초 관성을 넣었다.
+  - 결과: 24(y 3329)에서 멈추고 Closing으로 넘어가지 않았다(`run: null`).
+  - 그 뒤 새 제스처 1번으로 Closing에 도착했다.
+- 한 제스처에 Section 두 개를 건너뛰는 경우는 없었다.
+
+### 5. 역방향 스크롤 · 재진입 검증
+
+- 역방향은 기존 Section 규칙대로 일반 스크롤이다.
+  - 출력이 끝난 Closing에서 위로 스크롤했다(−900, −900). 중간 4068을 지나 Payment 24 정지 위치(3329)에 정확히 멈췄다. 이 멈춤은 Payment Stage hook의 기존 처리다.
+  - Annotation 24(`e5`)가 활성 상태였다.
+- 재진입: 새 휠 1번으로 다시 Closing에 도착했다(1200ms). 영수증은 `finished@2800` 상태 그대로였고, 다시 재생되지 않았다.
+- 화면 밖 일시정지(C, 도착 약 600ms 뒤 위로 이동):
+  - 화면 밖에서는 `paused@1167` 그대로였다(1.5초 동안 진행 없음).
+  - 돌아오면 이어서 재생해 `finished@3400`으로 정지했다. 처음부터 다시 재생되지 않았다.
+
+### 6. Reduced Motion · 정적 화면 검증
+
+- Reduced Motion(1920, 흐름):
+  - 전환 drive가 없다(일반 스크롤).
+  - Closing은 바로 최종 정지 화면이다(`still: true`, 애니메이션 없음).
+- 390×844: 정적 표시(`still: true`), drive와 애니메이션이 없다. 최대 스크롤 = Closing 상단 = 1714로, 아래 빈 공간이 없다.
+- Preview 내부 직접 조작과 스크롤 정책은 바꾸지 않았다. Payment 코드(VariantPAY, usePreviewStage)는 수정하지 않았다.
+- 콘솔 에러 0.
+- 회귀(`r5p.sh`): 기본 타이밍 B로 바뀐 뒤에도 검토 상태가 맞다(가치: 가치 1 / 1, 감사 0 → 감사: 1). 1440, 390, Reduced Motion도 통과.
+
+### 7. 추천: B Balanced 2800ms
+
+- **가치만 보이는 시간 약 0.9초**: 짧은 두 줄을 읽기에 충분하다. A는 0.66초라 종이가 멈추자마자 감사가 밀려 나온다.
+- **감사가 도착 후 약 2.0초에 다 나오고, 2.7초에 정지한다**: 전환 1.2초를 더해도 휠 입력부터 정지까지 약 3.9초다. C는 약 4.5초, 기준은 약 5.2초라 마지막 화면에서 기다리게 된다.
+- **멈춤의 리듬이 영수증답다**: 짧은 멈춤(100ms) 두 번 뒤에 긴 멈춤 한 번이 오고, 감사가 가장 긴 이송으로 나온 다음 짧게 멈춘다.
+- 차선: 메시지를 더 오래 머물게 하려면 C. 빠른 마무리를 원하면 A인데, 가치 문구의 인지가 약해진다.
+- 근거 중 측정값(타임라인, 노출 시간)은 직접 확인했다. "충분하다 / 기다리게 된다"는 판단은 측정값에 근거한 추정이다.
+
+### 6차 QA
+
+- 실행: `bash .qa/run.sh .qa/closing/r5t.sh`, 회귀 `r5p.sh`. 브라우저 1개, 순차 실행, 실행 전후 test chrome 0.
+- 측정: rAF 기록기로 프레임마다 종이 위치와 가치 / 감사 / 절취선의 노출 비율을 기록했다.
+- 로그: `.qa/closing/r5t.log`.
+- 스크린샷: `r5t-flow-b-end.png`, `r5t-flow-c-return.png`, `r5t-390-flow.png`.
+- 고친 것:
+  - 타이밍 rule의 `animation` 축약형이 화면 밖 일시정지를 덮어써, 화면 밖에서도 재생이 끝났다. `play-state: paused !important`로 고쳤다.
+  - QA 측정에 재생 직전 프레임이 섞였다. 기준 시점 이후 프레임만 쓰도록 고쳤다.
+  - 역방향 테스트: 휠 1칸씩 120ms 간격으로 보내면 각 칸이 새 제스처로 처리된다. 그래서 Payment가 24에서 멈춘 뒤 23, 22로 되돌아갔다. 이는 기존 Stage 규칙대로의 동작이다. 연속 스크롤을 큰 델타 두 번으로 재현해 24 정지를 확인했다.
 
 ## 5차+: R5-D+ (R5-D + R3-5 출력 슬롯)
 
@@ -620,6 +731,7 @@
   - `app/proto/closing/ClosingClient.tsx`
   - `app/proto/closing/closing.css`
   - `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`, `thanks.sh`, `t3frames.sh`
+  - 6차: `app/proto/closing/feedTiming.ts`(신규, 타이밍 A/B/C), `useAutoClosing.ts`(신규, Payment 24 → Closing 1200ms Sine), `ClosingClient.tsx`(도착 동기화, 타이밍 전환 `?t=`, 화면 밖 일시정지), `r5.css`(일시정지 규칙), `.qa/closing/r5t.sh`
   - 5차+: `R5.tsx`(R5DP), `r5.css`(D+ 슬롯), `R4.tsx`(PHASE_MS r5dp), `ClosingClient.tsx`(D+ 추가, 기본값 r5dp, R3-5를 바에 항상 표시), `closing.css`(비교 바 한 줄), `.qa/closing/r5p.sh`
   - 5차: `app/proto/closing/R5.tsx`, `app/proto/closing/r5.css`, `.qa/closing/r5.sh`, `r5m.sh` (`page.tsx`에 r5.css import, `R4.tsx`의 PHASE_MS에 R5 4개, `ClosingClient.tsx`에 R5 4개 + 확대 보기 `?zoom=` + R1–R3 접기)
   - 4차: `app/proto/closing/R4.tsx`, `app/proto/closing/r4.css`, `.qa/closing/r4.sh`, `r4pos.sh`, `r4c.sh` (`page.tsx`에 r4.css import, `ClosingClient.tsx`에 R4 3개 + 상태 고정 버튼 / `?at=`)

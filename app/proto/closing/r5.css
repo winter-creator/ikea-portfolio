@@ -44,6 +44,8 @@
 }
 .cl[data-in="false"] .r5__paper { transform: translateY(-101%); }
 .cl[data-in="true"] .r5__paper { animation: r5-feed 4000ms cubic-bezier(0.35, 0, 0.35, 1) 200ms both; }
+/* timing comparison A / B / C (feedTiming.ts writes their keyframes); off screen the feed waits (never plays unseen) */
+.cl[data-vis="false"] .r5__paper { animation-play-state: paused !important; } /* beats the timing rules' animation shorthand */
 
 /* ───── A · Refined Editorial: a flat ink print head, a pure white sheet, an exact grid, a stamp-perforated edge ───── */
 .r5--a { }

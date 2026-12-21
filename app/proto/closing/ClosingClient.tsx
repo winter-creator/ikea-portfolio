@@ -10,6 +10,8 @@ import { VariantPAY } from "../preview/pay/VariantPAY";
 import { Assembly, FinalStop, Flatpack, LightsOut, Receipt } from "./R3";
 import { PHASE_MS, R4A, R4B, R4C } from "./R4";
 import { R5A, R5B, R5C, R5D, R5DP } from "./R5";
+import { DEFAULT_TIMING, FEED_CSS, TIMINGS, phaseOf, type Timing } from "./feedTiming";
+import { useAutoClosing } from "./useAutoClosing";
 
 /* Section 09 · Closing — design exploration (2026-12-21, not yet approved; not part of "/" or /proto/portfolio).
    Six variants on one 100svh stage. Each plays one reveal when the stage is ≥ 60% in view and then holds still
@@ -76,30 +78,54 @@ function Route({ path, className }: { path: (w: number, h: number) => string; cl
   );
 }
 
-function useArrive(still: boolean) {
+/* arrival. R1–R4: 60% of the section in view. R5 (sync, 2026-12-22): the receipt starts printing only once the
+   section has landed — fully in view (≥ 98%) while no Payment → Closing drive is running, or the drive's `cl:land`
+   — so the print never runs (or ends) while the page is still moving. Once in, it stays in: a re-entry never replays.
+   `vis` pauses the feed while the section is off screen (no animation runs out of view). */
+function useArrive(still: boolean, sync: boolean) {
   const ref = useRef<HTMLElement>(null);
   const [inView, setIn] = useState(false);
+  const [vis, setVis] = useState(true);
   useEffect(() => {
     const el = ref.current;
     if (!el || still) return;
-    const io = new IntersectionObserver(([e]) => e.intersectionRatio >= 0.6 && setIn(true), { threshold: [0, 0.6] });
+    const full = () => {
+      const r = el.getBoundingClientRect();
+      return (Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0)) / Math.max(1, r.height) >= 0.98;
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setVis(e.isIntersecting);
+        if (!sync) return e.intersectionRatio >= 0.6 && setIn(true);
+        if (e.intersectionRatio >= 0.98 && el.dataset.autoState !== "running") setIn(true);
+      },
+      { threshold: sync ? [0, 0.98] : [0, 0.6] },
+    );
+    const onLand = () => full() && setIn(true);
     io.observe(el);
-    return () => io.disconnect();
-  }, [still]);
-  return { ref, on: still || inView };
+    el.addEventListener("cl:land", onLand);
+    return () => {
+      io.disconnect();
+      el.removeEventListener("cl:land", onLand);
+    };
+  }, [still, sync]);
+  return { ref, on: still || inView, vis };
 }
 
-function Stage({ v, still, narrow, Body, at, zoom }: { v: V; still: boolean; narrow: boolean; Body: (p: BodyProps) => ReactNode; at?: At; zoom?: Zoom }) {
-  const { ref, on } = useArrive(still);
+type StageProps = { v: V; still: boolean; narrow: boolean; Body: (p: BodyProps) => ReactNode; at?: At; zoom?: Zoom; timing: Timing; flow: boolean };
+function Stage({ v, still, narrow, Body, at, zoom, timing, flow }: StageProps) {
+  const r5 = v.startsWith("r5");
+  const { ref, on, vis } = useArrive(still, r5);
+  useAutoClosing(ref, flow && !still ? 1200 : null);
   useEffect(() => {
     const el = ref.current;
     if (!el || !on || !at || still || !PHASE_MS[v]) return;
-    const t = atMs(v, at);
+    const t = atMs(v, at, r5 ? timing : "base");
     el.getAnimations({ subtree: true }).forEach((a) => {
       a.pause();
       a.currentTime = t;
     });
-  }, [on, at, still, v, ref]);
+  }, [on, at, still, v, ref, timing, r5]);
   useEffect(() => {
     const root = ref.current?.querySelector<HTMLElement>(".r5");
     if (!root || !on) return;
@@ -113,7 +139,15 @@ function Stage({ v, still, narrow, Body, at, zoom }: { v: V; still: boolean; nar
     root.style.transform = `translate(${R.width / 2 - cx * ZOOM_SCALE}px, ${R.height / 2 - cy * ZOOM_SCALE}px) scale(${ZOOM_SCALE})`;
   }, [on, zoom, at, ref]);
   return (
-    <section ref={ref} className={`cl cl--${v}`} data-in={on} data-still={still} aria-label="Closing">
+    <section
+      ref={ref}
+      className={`cl cl--${v}`}
+      data-in={on}
+      data-still={still}
+      data-vis={vis}
+      data-timing={r5 && timing !== "base" ? timing : undefined}
+      aria-label="Closing"
+    >
       <Body narrow={narrow} on={on} still={still} />
     </section>
   );
@@ -445,7 +479,7 @@ const AT: { id: At; label: string }[] = [
   { id: "thanks", label: "감사" },
   { id: "end", label: "정지" },
 ];
-const atMs = (v: string, at: At) => (at === "before" ? 0 : at === "end" ? 1e6 : PHASE_MS[v][at]);
+const atMs = (v: string, at: At, t: Timing) => (at === "before" ? 0 : at === "end" ? 1e6 : (phaseOf(t) ?? PHASE_MS[v])[at]);
 
 export default function ClosingClient() {
   const q = useSearchParams();
@@ -462,11 +496,14 @@ export default function ClosingClient() {
   const zoom = ZOOM.some((x) => x.id === zRaw) && v.startsWith("r5") && !all ? (zRaw as Zoom) : undefined;
   // zoom views are always the final frame
   const at = zoom ? "end" : AT.some((x) => x.id === atRaw) && PHASE_MS[v] && !all ? (atRaw as At) : undefined;
+  const tRaw = q.get("t");
+  const timing = (TIMINGS.some((x) => x.id === tRaw) ? tRaw : DEFAULT_TIMING) as Timing;
   const [old, setOld] = useState(false);
   const [replay, setReplay] = useState(0);
 
-  const go = (next: string, nextFlow = flow, nextAt?: At, nextZoom?: Zoom) => {
+  const go = (next: string, nextFlow = flow, nextAt?: At, nextZoom?: Zoom, nextT: Timing = timing) => {
     const p = new URLSearchParams({ v: next });
+    if (nextT !== DEFAULT_TIMING) p.set("t", nextT);
     if (nextFlow) p.set("flow", "1");
     if (nextAt) p.set("at", nextAt);
     if (nextZoom) p.set("zoom", nextZoom);
@@ -495,6 +532,7 @@ export default function ClosingClient() {
   const list = all ? VARIANTS.map((x) => x.id) : [v];
   return (
     <div className="hy cl-root">
+      <style>{FEED_CSS}</style>
       {flow && !all && (
         <div className="hy pv-final" data-pvr data-pvh>
           <VariantPAY grp="five" dm="guide" />
@@ -503,7 +541,7 @@ export default function ClosingClient() {
       {list.map((id) => {
         const Body = BODY[id];
         return (
-          <Stage key={`${id}-${replay}-${still}`} v={id} still={still} narrow={narrow} Body={Body} at={at} zoom={zoom} />
+          <Stage key={`${id}-${replay}-${still}-${timing}`} v={id} still={still} narrow={narrow} Body={Body} at={at} zoom={zoom} timing={timing} flow={flow && !all} />
         );
       })}
       <nav ref={bar} className="cl-bar" aria-label="Closing 시안 비교">
@@ -531,6 +569,16 @@ export default function ClosingClient() {
             <span className="cl-bar__sep" />
             {AT.map((x) => (
               <button key={x.id} type="button" aria-pressed={at === x.id && !zoom} disabled={still} onClick={() => go(v, flow, x.id)}>
+                {x.label}
+              </button>
+            ))}
+          </>
+        )}
+        {v.startsWith("r5") && !all && (
+          <>
+            <span className="cl-bar__sep" />
+            {TIMINGS.map((x) => (
+              <button key={x.id} type="button" aria-pressed={timing === x.id} onClick={() => go(v, flow, at, zoom, x.id)}>
                 {x.label}
               </button>
             ))}
