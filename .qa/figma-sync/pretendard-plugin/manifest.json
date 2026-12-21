@@ -1,0 +1,13 @@
+{
+  "name": "IKEA Portfolio — Live Device Pretendard restore",
+  "id": "ikea-portfolio-pretendard-restore-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "menu": [
+    { "name": "1. Dry run (no changes)", "command": "dry" },
+    { "name": "2. Apply", "command": "apply" }
+  ]
+}

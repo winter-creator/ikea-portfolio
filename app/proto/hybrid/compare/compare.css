@@ -1,0 +1,54 @@
+/* Temporary comparison page for /proto/hybrid/compare only.
+   Compares the opt-in assembly auto-complete (HybridClient coverAuto); no Cover CSS is overridden here. */
+
+/* ── Comparison overlay (fixed; never affects Cover layout) ── */
+.cmp-panel {
+  position: fixed;
+  z-index: 1000;
+  top: 16px;
+  right: 16px;
+  width: 320px;
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  padding: 16px;
+  border: 2px solid #111111;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 32px -12px rgba(17, 17, 17, 0.35);
+  color: #111111;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cmp-panel__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.cmp-panel__title { margin: 0; font-size: 14px; font-weight: 900; }
+.cmp-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: #f0f0f0; margin-bottom: 12px; }
+.cmp-seg button { padding: 8px 0; border: 0; border-radius: 999px; background: transparent; font: inherit; font-weight: 700; color: #5c5c5c; cursor: pointer; }
+.cmp-seg button[aria-pressed="true"] { background: #111111; color: #ffffff; }
+.cmp-item { display: block; margin-bottom: 4px; padding: 10px; border: 1px solid #dfdfdf; border-radius: 10px; }
+.cmp-item strong { display: block; font-size: 13px; }
+.cmp-item span { display: block; color: #5c5c5c; font-size: 12px; }
+.cmp-item[data-live="true"] { border-color: #0058a3; background: #eef5fb; }
+.cmp-btn { padding: 7px 10px; border: 1px solid #111111; border-radius: 999px; background: #ffffff; font: inherit; font-size: 12px; font-weight: 700; color: #111111; cursor: pointer; }
+.cmp-metrics { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 12px 0 0; font-size: 12px; }
+.cmp-metrics dt { color: #767676; }
+.cmp-metrics dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cmp-note { margin: 10px 0 0; color: #767676; font-size: 11px; }
+.cmp-show {
+  position: fixed;
+  z-index: 1000;
+  top: 16px;
+  right: 16px;
+  padding: 10px 14px;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  color: #111111;
+  cursor: pointer;
+  box-shadow: 0 8px 24px -10px rgba(17, 17, 17, 0.35);
+}
+.cmp-range { display: grid; gap: 6px; margin: 12px 0 0; font-size: 12px; }
+.cmp-range input { width: 100%; accent-color: #0058a3; }
+.cmp-range input:disabled { opacity: 0.4; }

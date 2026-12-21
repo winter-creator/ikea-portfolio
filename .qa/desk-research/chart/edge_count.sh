@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Count-up edge QA on the comparison page (c3, 800ms, arrival, count=animated): number must follow --n in every state
+S="--session drr"; ab(){ agent-browser $S "$@" 2>/dev/null; }
+B=${B:-"http://localhost:3000/proto/desk-research/refinement?opt=c3&chart=800&tm=arrival&count=animated"}
+H='window.__u=()=>document.querySelector("[data-drr] .dsk-units");window.__n=()=>+getComputedStyle(__u()).getPropertyValue("--n");window.__t=()=>document.querySelector("[data-drr] .dsk-num__live").textContent;window.__p=()=>[__n(),__t()];window.__w=(ms,d0,sign=1)=>new Promise(res=>{const s=performance.now();const id=setInterval(()=>{const t=performance.now()-s;if(t>ms){clearInterval(id);res();return}const d=Math.max(1,d0*Math.exp(-t/900))*sign;(document.elementFromPoint(innerWidth/2,innerHeight/2)||document.body).dispatchEvent(new WheelEvent("wheel",{deltaY:d,bubbles:true,cancelable:true}))},30)});window.__sl=ms=>new Promise(r=>setTimeout(r,ms));window.__trace=[];window.__tr=ms=>{const s=performance.now();const f=()=>{__trace.push([Math.round(performance.now()-s),__n(),__t()]);if(performance.now()-s<ms)requestAnimationFrame(f)};requestAnimationFrame(f)};window.__off=()=>__trace.filter(x=>Math.abs(parseFloat(x[2])-x[1])>0.051).length;1'
+go(){ ab set viewport 1920 1080 >/dev/null; ab open "$1" >/dev/null; ab wait 3000 >/dev/null; ab eval "$H" >/dev/null; }
+echo "1 upward input at 750ms (cancel Auto Complete):"; go "$B&at=overview"
+ab eval '(async()=>{__tr(3000);__w(400,120);await __sl(750);await __w(200,-60,-1);await __sl(2500);const T=__trace;const dec=T.filter((x,i)=>i&&parseFloat(x[2])<parseFloat(T[i-1][2])).length;return JSON.stringify({final:__p(),numDecreases:dec,framesOff:__off()})})()'
+echo "2 external scrollTo Stage 02 during play:"; go "$B&at=overview"
+ab eval '(async()=>{__w(400,120);await __sl(900);const b=__p();const s2=document.querySelector("[data-drr] [data-stage=\"2\"]");scrollTo({top:s2.getBoundingClientRect().top+scrollY+400,behavior:"instant"});await __sl(300);return JSON.stringify({before:b,after:__p()})})()'
+echo "3 next gesture to Stage 02 right after arrival:"; go "$B&at=overview"
+ab eval '(async()=>{__tr(4000);await __w(1300,120);const a=__p();await __sl(200);await __w(1300,120);await __sl(400);return JSON.stringify({atArrival:a,afterS2:__p(),y:Math.round(scrollY),framesOff:__off()})})()'
+echo "4 reverse after done, then return:"; ab eval '(async()=>{__trace=[];__tr(5000);scrollBy(0,-1500);await __sl(600);const up=__p();await __w(1300,120);await __sl(1800);return JSON.stringify({up,minNum:Math.min(...__trace.map(x=>parseFloat(x[2]))),final:__p()})})()'
+echo "5 reverse during play (back to Overview), re-enter:"; go "$B&at=overview"
+ab eval '(async()=>{__tr(6000);await __w(1300,120);const a=__p();const ov=document.querySelector(".sc .ov");scrollTo({top:ov.getBoundingClientRect().top+scrollY,behavior:"instant"});await __sl(400);const off=__p();await __w(1300,120);await __sl(1500);const T=__trace;const i0=T.findIndex(x=>x[1]===0&&x[0]>1400);const seg=T.slice(i0);const st=seg.find(x=>x[1]>0),en=seg.find(x=>x[1]>=42),tn=seg.find(x=>x[2]==="42.0%");return JSON.stringify({atArrival:a,offscreen:off,replayCellsMs:st&&en?en[0]-st[0]:null,replayNum42Ms:st&&tn?tn[0]-st[0]:null,final:__p(),framesOff:__off()})})()'
+echo "6 direct access s1/s2 (first 300ms):"
+for at in s1 s2; do go "$B&at=$at"; ab eval '(async()=>{const T=[];const s=performance.now();await new Promise(r=>{const f=()=>{T.push(__t());if(performance.now()-s<300)requestAnimationFrame(f);else r()};f()});return JSON.stringify({y:Math.round(scrollY),distinct:[...new Set(T)],final:__p()})})()'; done
+echo "7 resize during play (1920 to 1440):"; go "$B&at=overview"
+ab eval '(async()=>{__tr(3000);__w(1300,120);await __sl(950);return JSON.stringify(__p())})()'; ab set viewport 1440 900 >/dev/null; ab wait 2000 >/dev/null; ab eval 'JSON.stringify({final:__p(),framesOff:__off(),y:Math.round(scrollY)})'
+echo "8 replay button (Overview부터 다시 보기) after done:"; ab set viewport 1920 1080 >/dev/null; go "$B&at=s1"
+ab eval '(async()=>{const b=__p();[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Overview부터 다시 보기")).click();await __sl(600);eval(window.__H||"");return JSON.stringify({before:b,afterReplay:[+getComputedStyle(document.querySelector("[data-drr] .dsk-units")).getPropertyValue("--n"),document.querySelector("[data-drr] .dsk-num__live").textContent]})})()'
+echo "9 Reduced Motion:"; ab set media light reduced-motion >/dev/null; go "$B&at=overview"
+ab eval 'JSON.stringify({p:__p(),on:[...__u().children].length})'; ab set media light >/dev/null

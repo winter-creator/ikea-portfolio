@@ -1,0 +1,211 @@
+/* Section 03 · User Research — comparison variants (temporary, NOT adopted; 2026-12-12). Scoped to .ur / .ur* / .urr-*.
+   Shared base / roles / C+ rules live in ../user-research.css (imported first by UserResearch.tsx).
+   Tokens (--ink, --blue, --yellow, --grey, --ease-out, font) come from .hy. Roles follow the confirmed Desk Research
+   where they match (index 24/700, heading clamp(30–44)/700/1.3/−0.03em, body 16/500/1.6/−0.4992px, axis = viewport
+   centre with the head ending at axis − 56 and content starting at axis + 28). VOC roles are new candidates. */
+
+.ur-head { display: grid; gap: 20px; }
+.ur-head--center { justify-items: center; text-align: center; }
+.ur-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #cfcfcf;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.ur-btn:active { transform: scale(0.97); }
+.ur-btn:focus-visible,
+.ura-row:focus-visible,
+.urd-list button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .ur-btn:hover { background: #f2f2f2; }
+}
+/* axis head: left column right-aligned ending at axis − 56 | right column from axis + 28 (Desk Stage 01 rule) */
+.ur-axis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.ur-axis__l { justify-self: end; display: grid; justify-items: end; gap: 24px; max-width: 560px; padding-right: 56px; text-align: right; }
+.ur-axis__r { display: grid; gap: 16px; max-width: 700px; padding-left: 28px; }
+
+/* ── Original · 35:186 at 1920×1080 (fixed px like the frame; frame clips the rows) ──
+   Card: #F7F7F7 (Fill + Shadow layer: white 65% → colour-burn #DDD → darken #F7F7F7 = #F7F7F7 on white), radius 24,
+   drop shadow 0 8 40 / 12%; Figma Glass effect (refraction 1, depth 16) has no CSS equivalent on a white page:
+   approximated by a 1px inner white edge. Tag text 16 SemiBold (→ 700) #0058A3 −4% inside a 10px padded box; body
+   14 Medium #222 / 140% / −1%, box h 67 truncated (3 lines), vertically centred. Pretendard → Noto Sans KR. */
+.uro { position: relative; box-sizing: border-box; height: 1080px; padding-top: 120px; overflow: clip; }
+.ur--original .ur-index { justify-content: center; gap: 23px; }
+.uro-text { width: 1166px; max-width: calc(100% - 40px); margin: 149px auto 0; text-align: center; }
+.uro-text h3 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.uro-text p { margin-top: 12px; color: #222; font-size: 20px; font-weight: 500; line-height: 1.6; letter-spacing: -0.025em; }
+.uro-rows { display: grid; gap: 40px; margin-top: 149px; }
+.uro-row { display: flex; gap: 40px; width: max-content; }
+.ur .uro-row--1 { padding-left: 80px; }
+.ur .uro-row--2 { padding-left: 240px; }
+.uro-card {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  width: 320px;
+  height: 180px;
+  padding: 32px 22px;
+  border-radius: 24px;
+  background: #f7f7f7;
+  box-shadow: 0 8px 40px rgb(0 0 0 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+}
+.uro-card__t { padding: 10px; color: var(--blue); font-size: 16px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
+/* Figma: fixed 67px box, truncated at the end, text centred vertically → 3 whole lines (58.8px) centred in 67px */
+.uro-card__bx { display: grid; align-content: center; height: 67px; }
+.uro-card__b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: #222;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* ── A · Voice Stream: grey stage (Showcase), white cards without shadow / glass, full text ── */
+.ur--a { background: var(--grey); }
+.ura { box-sizing: border-box; display: grid; align-content: center; gap: clamp(36px, 5.6svh, 64px); min-height: 100svh; padding-block: clamp(56px, 8svh, 96px); }
+.ura .ur-head { padding-inline: var(--m); }
+.ura-rows { display: grid; gap: 20px; }
+.ura-row { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ura-row::-webkit-scrollbar { display: none; }
+.ura-track,
+.ura-set { display: flex; width: max-content; }
+.ura-card {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  width: 440px;
+  margin-right: 20px;
+  padding: 26px 28px 30px;
+  border-radius: 16px;
+  background: #fff;
+}
+.ura-card__t { margin-top: 12px !important; font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; }
+.ura-card__b { margin-top: 10px !important; color: #333; font-size: 15px; font-weight: 500; line-height: 1.65; letter-spacing: -0.02em; }
+.ura-ctrl { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; padding-inline: var(--m); }
+.ura-ctrl .ur-note { flex-basis: 100%; text-align: center; }
+.ura-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; padding-inline: var(--m); }
+.ura-grid .ura-card { width: auto; margin: 0; }
+
+/* ── B · VOC Clustering: axis head + 4 analytical groups (journey order) ── */
+.urb { box-sizing: border-box; display: grid; gap: clamp(56px, 8svh, 96px); max-width: 1760px; margin: 0 auto; padding: clamp(80px, 11svh, 128px) var(--m); }
+.urb-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 2.5vw, 48px); align-items: start; }
+.urb-group__head { display: grid; gap: 10px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.urb-group__head h4 { font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+.urb-group__note { color: var(--mute); font-size: 14px; font-weight: 500; line-height: 1.5; }
+.urb-list { margin-top: 20px !important; }
+.urb-item { display: grid; gap: 8px; padding: 20px 0 22px; border-top: 1px solid var(--line); }
+.urb-item__t { display: grid; gap: 8px; font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
+.urb-item__b { color: #333; font-size: 15px; font-weight: 500; line-height: 1.65; letter-spacing: -0.02em; }
+.urb-item__also { color: #8a8a8a; font-size: 12px; font-weight: 500; line-height: 1.5; }
+@media (max-width: 1280px) {
+  .urb-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 56px; }
+}
+
+/* ── C · Editorial Voice: axis, sticky head left, reading column right (long-form) ── */
+.urc { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1760px; margin: 0 auto; padding: clamp(96px, 14svh, 160px) var(--m); }
+.urc-head { position: sticky; top: clamp(80px, 14svh, 160px); align-self: start; justify-self: end; display: grid; justify-items: end; gap: 24px; max-width: 560px; padding-right: 56px; text-align: right; }
+
+/* ── D · Featured Voice: one large review + index of all 12 ── */
+.urd { box-sizing: border-box; display: grid; align-content: center; gap: clamp(36px, 6svh, 72px); min-height: 100svh; max-width: 1600px; margin: 0 auto; padding: clamp(56px, 8svh, 96px) var(--m); }
+.urd .ur-head { grid-template-columns: auto minmax(0, 1fr); column-gap: 56px; align-items: end; }
+.urd .ur-index { grid-column: 1 / -1; }
+.urd .ur-body { justify-self: end; }
+.urd-main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(300px, 4fr); gap: clamp(32px, 4vw, 80px); align-items: stretch; }
+.urd-focus { display: grid; grid-template-rows: 1fr auto; gap: 32px; padding-left: 32px; border-left: 6px solid var(--yellow); }
+.urd-quote { display: grid; align-content: start; gap: 14px; animation: urd-in 320ms var(--ease-out) both; }
+.urd-quote__t { font-size: clamp(28px, 2.1vw, 40px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+.urd-quote__b { font-size: clamp(20px, 1.45vw, 27px); font-weight: 500; line-height: 1.6; letter-spacing: -0.03em; text-wrap: pretty; }
+.urd-nav { display: flex; align-items: center; gap: 16px; }
+.urd-count { min-width: 64px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.urd-list { align-self: start; display: grid; padding: 8px !important; border-radius: 16px; background: var(--grey); }
+.urd-list button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #333;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.urd-list button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--blue); }
+@media (hover: hover) and (pointer: fine) {
+  .urd-list button:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.6); }
+}
+@keyframes urd-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* narrow / reduced motion */
+@media (max-width: 900px) {
+  .ur-axis,
+  .urc,
+  .urd-main { grid-template-columns: minmax(0, 1fr); }
+  .ur-axis__l,
+  .urc-head { position: static; justify-self: start; justify-items: start; padding-right: 0; text-align: left; }
+  .ur-axis__r,
+  .urc-list { padding-left: 0 !important; }
+  .urc-head { margin-bottom: 40px; }
+  .urb-groups { grid-template-columns: minmax(0, 1fr); }
+  .urd .ur-head { grid-template-columns: minmax(0, 1fr); }
+  .urd .ur-body { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ur [data-rv],
+  .urd-quote { transition: none; animation: none; }
+}
+
+/* ── comparison panel (fixed overlay, never affects layout) ── */
+.urr-panel,
+.urr-panel__show { position: fixed; top: 16px; right: 16px; z-index: 50; font-family: inherit; }
+.urr-panel { width: 280px; max-height: calc(100svh - 32px); overflow: auto; padding: 14px; border-radius: 14px; background: rgb(255 255 255 / 0.95); box-shadow: 0 8px 28px rgb(0 0 0 / 0.16); color: #111; font-size: 12px; line-height: 1.5; }
+.urr-panel p { margin: 0; }
+.urr-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.urr-panel__title { font-size: 13px; font-weight: 700; }
+.urr-panel__btn,
+.urr-panel__show { border: 1px solid #ccc; border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.urr-panel__show { box-shadow: 0 4px 16px rgb(0 0 0 / 0.14); }
+.urr-panel__btn--wide { width: 100%; margin-top: 8px; padding: 6px 10px; }
+.urr-panel__list { display: grid; gap: 4px; margin: 10px 0; padding: 3px; border-radius: 10px; background: #eee; }
+.urr-panel__list button { border: 0; border-radius: 8px; background: transparent; padding: 6px 8px; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
+.urr-panel__list button[aria-pressed="true"] { background: #fff; color: var(--blue, #0058a3); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.urr-panel__desc { color: #444; }
+.urr-panel__sub { margin-top: 12px !important; padding-top: 10px; border-top: 1px solid #e5e5e5; font-weight: 600; }
+.urr-panel__row { display: flex; gap: 6px; margin-top: 10px; }
+.urr-panel__row .urr-panel__btn { flex: 1; padding: 5px 4px; }
+.urr-panel__note { margin-top: 8px !important; color: #777; }
+.urr-panel button:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .urr-panel__btn:hover,
+  .urr-panel__show:hover { background: #f2f2f2; }
+  .urr-panel__list button:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.6); }
+}
+.urr-panel__dim { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border-radius: 10px; background: #f4f4f4; }
+.urr-panel__dim label { display: grid; gap: 4px; font-weight: 600; }
+.urr-panel__dim input { width: 100%; accent-color: var(--blue, #0058a3); }
+.urr-panel__contrast { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.urr-panel__contrast [data-fail] { color: #b3261e; }

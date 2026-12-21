@@ -1,0 +1,3 @@
+(()=>{const c=document.querySelector('.pvc');const w=c.querySelector('.ikc-wheel');const LINE=287;const on=()=>{let best=null,bd=1e9;w.querySelectorAll('.ikc-pill').forEach(el=>{const d=Math.abs(el.offsetTop+el.offsetHeight/2-w.scrollTop-LINE);if(d<bd){bd=d;best=el}});return best.dataset.key};
+const log=[];window.__log=log;let last=w.scrollTop;const t0=performance.now();const f=()=>{const v=w.scrollTop;log.push({t:Math.round(performance.now()-t0),d:+(v-last).toFixed(1),open:!!c.querySelector('.ikc-pill[data-open]')});last=v;if(performance.now()-t0<1800)requestAnimationFrame(f)};requestAnimationFrame(f);
+return JSON.stringify({before:on(),open:!!c.querySelector('.ikc-pill[data-open]')})})()

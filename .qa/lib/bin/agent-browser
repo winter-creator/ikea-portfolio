@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# QA shim (low-load policy, CLAUDE.md "QA 실행 정책"): every agent-browser call made inside .qa/run.sh goes to ONE
+# browser — the project namespace + session ikea-qa — whatever --session the script asks for, and each call has a
+# timeout. Legacy scripts keep working unchanged (their own --session names are ignored).
+[ -n "$QA_AB_REAL" ] || { echo "agent-browser shim: run QA through .qa/run.sh" >&2; exit 2; }
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --session) shift 2 ;;
+    --session=*) shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+exec timeout --kill-after=5 "${QA_CMD_TIMEOUT:-90}" "$QA_AB_REAL" --session "${QA_SESSION:-ikea-qa}" "${args[@]}"

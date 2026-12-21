@@ -1,0 +1,724 @@
+/* /proto/overview/refinement — Overview design-direction comparison (temporary, not adopted).
+   Scoped to .ovr-page / .ovr-host / .ovr-*. The confirmed /proto/showcase code and CSS are untouched. */
+
+/* The confirmed Overview stays mounted (its scroll handler drives the Showcase's --r / Spotlight fade) but collapses to a
+   zero-height, invisible box at the exact top of the variant below, so r is read from the same position. */
+.ovr-page .ov,
+.ovr-page .ov.ov--pendant { min-height: 0; height: 0; padding: 0; overflow: hidden; visibility: hidden; }
+
+/* ── shared ── */
+.ovr {
+  --m: clamp(20px, 4.17vw, 80px); /* = confirmed Overview margins (80 at 1920) */
+  --pad: clamp(40px, 7.4svh, 80px);
+  --fs: clamp(16px, 1.04vw, 20px); /* body size */
+  --fs-goal: clamp(18px, 1.35vw, 26px); /* purpose sentence (04-A / 04-B) */
+  --bgmix: color-mix(in srgb, #fff calc(var(--r, 0) * 100%), var(--grey)); /* same sRGB mix as .sc-b / .ov */
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  padding: var(--pad) var(--m);
+  background: var(--bgmix);
+}
+.ovr-index { display: flex; gap: 23px; margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.ovr-index__title { color: var(--blue); }
+.ovr p {
+  margin: 0;
+  color: #222;
+  font-size: clamp(16px, 1.04vw, 20px);
+  font-weight: 500;
+  line-height: 1.75;
+  letter-spacing: -0.025em;
+  word-break: keep-all; /* Korean: break between words, never inside one */
+  text-wrap: pretty;
+}
+.ovr h3 { margin: 0; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.ovr [class$="__fig"] { position: relative; overflow: hidden; background: #e9e9e9; }
+.ovr [class$="__fig"] img { object-fit: cover; }
+
+/* ── 01 Editorial ──────────────────────────────────────
+   5 : 6 asymmetric spread on the 1760 content width. Left: index, display title, photo (3:2, uncropped, ≤ 0.73× of
+   its 1024px source). Right: the three sentences as paragraphs; the purpose sentence is set as the conclusion. */
+.ovr--editorial { display: grid; align-content: center; }
+.ovr-ed {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  column-gap: clamp(40px, 6.25vw, 120px);
+  max-width: 1760px;
+  margin: 0 auto;
+}
+.ovr-ed__title {
+  margin-top: clamp(32px, 8.1svh, 88px);
+  font-size: clamp(48px, 5vw, 96px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.ovr-ed__fig { aspect-ratio: 3 / 2; margin-top: clamp(32px, 5.9svh, 64px); }
+.ovr-ed__body {
+  display: grid;
+  align-content: start;
+  gap: clamp(20px, 2.6svh, 28px);
+  max-width: 34em;
+  /* first paragraph starts on the title's top: index line box + title offset */
+  padding-top: calc(28.8px + clamp(32px, 8.1svh, 88px) + clamp(6px, 0.6vw, 12px));
+}
+.ovr-ed__body p { font-size: clamp(16px, 1.04vw, 20px); }
+.ovr-ed .ovr-ed__goal {
+  margin-top: clamp(4px, 1.5svh, 16px);
+  color: var(--ink);
+  font-size: clamp(18px, 1.25vw, 24px);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: -0.03em;
+}
+
+/* ── 02 Brand-led ──────────────────────────────────────
+   One IKEA-blue panel, the store-signage language of the Cover (blue sign + a single yellow stripe). The photo is
+   cropped inside the panel on the IKEA logo screen (height-fit ≈ 1.0× of the source, never upscaled). */
+.ovr--brand { display: grid; align-content: center; justify-items: center; gap: clamp(28px, 5.9svh, 64px); }
+.ovr-br {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  width: 100%;
+  max-width: 1760px;
+  min-height: min(680px, 72svh);
+  background: var(--blue);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ovr-br__fig { min-height: 320px; }
+.ovr-br__fig img { object-position: 8% 50%; }
+.ovr-br__sign {
+  display: grid;
+  align-content: center;
+  gap: clamp(14px, 2.2svh, 22px);
+  padding: clamp(32px, 4.2vw, 80px);
+  color: #fff;
+}
+.ovr-br__sign::before { content: ""; width: 64px; height: 8px; margin-bottom: clamp(4px, 1svh, 12px); background: var(--yellow); }
+.ovr-br__title { margin-bottom: clamp(4px, 1svh, 12px); color: #fff; font-size: clamp(36px, 2.9vw, 56px); line-height: 1.1; }
+.ovr-br .ovr-br__sign p { max-width: 36em; color: rgb(255 255 255 / 0.88); }
+.ovr-br .ovr-br__sign .ovr-br__goal { margin-top: clamp(4px, 1svh, 10px); color: #fff; font-size: clamp(17px, 1.15vw, 22px); font-weight: 700; line-height: 1.6; }
+
+/* ── 03 Image-led ──────────────────────────────────────
+   The photograph leads: 3:2 uncropped at min(56.25vw, 1080px) — 1080×720 at 1920 = 1.05× of the 1024px source —
+   bleeding off the left viewport edge; the text column is bottom-aligned to it so the eye goes photo → text. */
+.ovr--image { display: grid; align-content: center; padding-left: 0; }
+.ovr-im {
+  display: grid;
+  grid-template-columns: min(56.25vw, 1080px) minmax(0, 1fr);
+  column-gap: clamp(32px, 4.2vw, 80px);
+  align-items: end;
+}
+.ovr-im__fig { aspect-ratio: 3 / 2; }
+.ovr-im__fig img { transform: scale(1.04); will-change: transform; } /* ±14px parallax headroom (1.04 × 720 = +29px) */
+.ovr-im__text { display: grid; gap: clamp(14px, 2.2svh, 22px); max-width: 640px; }
+.ovr-im__title { margin: clamp(16px, 3.7svh, 40px) 0 clamp(4px, 1svh, 10px); font-size: clamp(36px, 2.9vw, 56px); line-height: 1.1; }
+.ovr-im .ovr-im__goal { color: var(--ink); font-size: clamp(17px, 1.15vw, 22px); font-weight: 700; line-height: 1.6; }
+/* Image Reveal (once, on entry): wipe from the page edge inward, like the image sliding out from under the margin */
+.ovr-im__fig[data-reveal] { transition: clip-path 1100ms var(--ease-out); }
+.ovr-im__fig[data-reveal="armed"] { clip-path: inset(0 100% 0 0); }
+.ovr-im__fig[data-reveal="in"] { clip-path: inset(0 0 0 0); }
+
+/* ── 04 Narrative ──────────────────────────────────────
+   Context → evaluation → purpose as three stops on one blue line (the Cover's Route Line language). The sequence is
+   real (the authored text is a "그러나 … 따라서 …" argument), so it is shown as one; no step numbers are added. */
+.ovr--narrative { display: grid; align-content: center; gap: clamp(36px, 7.4svh, 80px); }
+/* head row: index + title (left, bottom-aligned) | store photo (3:2, 0.62× of its source) */
+.ovr-na__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(36vw, 640px);
+  align-items: end;
+  gap: clamp(32px, 4.2vw, 80px);
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+.ovr-na__label { display: grid; gap: clamp(16px, 3svh, 32px); }
+.ovr-na__title { font-size: clamp(36px, 2.9vw, 56px); line-height: 1.1; }
+.ovr-na { --g: clamp(32px, 4.2vw, 80px); position: relative; width: 100%; max-width: 1760px; margin: 0 auto; }
+.ovr-na__line {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  width: calc((100% - 2 * var(--g)) * 2 / 3 + 2 * var(--g) - 8px);
+  height: 3px;
+  background: var(--blue);
+  transform-origin: 0 50%;
+}
+.ovr-na__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); margin: 0; padding: 0; list-style: none; }
+.ovr-na__step { display: grid; align-content: start; gap: clamp(20px, 3svh, 32px); }
+.ovr-na__stop { position: relative; width: 17px; height: 17px; border: 3px solid var(--blue); border-radius: 50%; background: var(--bgmix); }
+.ovr-na__step--goal .ovr-na__stop { background: var(--blue); }
+.ovr-na .ovr-na__step--goal p { color: var(--ink); font-size: clamp(17px, 1.15vw, 22px); font-weight: 700; line-height: 1.6; }
+.ovr-na p { max-width: 30em; }
+.ovr-na__fig { aspect-ratio: 3 / 2; }
+/* the line is drawn once on entry (transform only); stops and text are always visible */
+.ovr-na[data-reveal] .ovr-na__line { transition: transform 1200ms var(--ease-out); }
+.ovr-na[data-reveal="armed"] .ovr-na__line { transform: scaleX(0); }
+.ovr-na[data-reveal="in"] .ovr-na__line { transform: scaleX(1); }
+
+/* ── 04-A Editorial Narrative ─────────────────────────
+   04's structure (head → route → three stops) snapped to ONE 3-column grid: the photo is the plate above the first stop
+   (the IKEA context the first sentence introduces), the title sits on the photo's bottom line across columns 2–3, and
+   the route spans the full grid. Thinner 2px line, 13px stops, the goal stop is the filled terminus. */
+.ovr--na-a,
+.ovr--na-b,
+.ovr--na-c { display: grid; align-content: center; }
+.ovr-a {
+  --g: clamp(32px, 4.2vw, 80px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--g);
+  row-gap: clamp(40px, 7.4svh, 80px);
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+.ovr-a__fig { grid-column: 1; aspect-ratio: 3 / 2; }
+/* index on the photo's top line, title on its bottom line: the label spans the photo's height */
+.ovr-a__label { grid-column: 2 / 4; display: flex; flex-direction: column; justify-content: space-between; gap: clamp(16px, 2.6svh, 28px); }
+.ovr-a__title { font-size: clamp(44px, 3.75vw, 72px); line-height: 1; letter-spacing: -0.04em; }
+.ovr-a__route { grid-column: 1 / -1; position: relative; }
+.ovr-a__line {
+  position: absolute;
+  top: 5.5px;
+  left: 6.5px;
+  width: calc((100% - 2 * var(--g)) * 2 / 3 + 2 * var(--g));
+  height: 2px;
+  background: var(--blue);
+  transform-origin: 0 50%;
+}
+.ovr-a__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); margin: 0; padding: 0; list-style: none; }
+.ovr-a__steps li { display: grid; align-content: start; gap: clamp(20px, 3svh, 32px); }
+.ovr-a__stop { position: relative; box-sizing: border-box; width: 13px; height: 13px; border: 2px solid var(--blue); border-radius: 50%; background: var(--bgmix); }
+.ovr-a__goal .ovr-a__stop { background: var(--blue); box-shadow: 0 0 0 4px var(--bgmix), 0 0 0 6px var(--blue); }
+.ovr-a p { max-width: 28em; color: #333; font-size: var(--fs); }
+.ovr-a .ovr-a__goal p { color: var(--ink); font-size: var(--fs-goal); font-weight: 700; line-height: 1.55; letter-spacing: -0.03em; }
+.ovr-a__route[data-reveal] .ovr-a__line { transition: transform 1200ms var(--ease-out); }
+.ovr-a__route[data-reveal="armed"] .ovr-a__line { transform: scaleX(0); }
+.ovr-a__route[data-reveal="in"] .ovr-a__line { transform: scaleX(1); }
+
+/* ── 04-B Connected Narrative ─────────────────────────
+   The Cover's Route Line (horizontal → rounded corner → vertical), scaled down to a 2px reading guide: it leaves the
+   photo's right edge, turns down and runs through the three sentences in reading order, ending on the filled purpose
+   stop. One wide reading column (≈38 Korean characters per line at 1920) instead of three narrow ones. */
+.ovr-b {
+  --g: clamp(40px, 5.2vw, 100px);
+  display: grid;
+  grid-template-columns: min(34vw, 640px) minmax(0, 1fr);
+  column-gap: var(--g);
+  align-items: end;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+.ovr-b__lead { display: grid; gap: clamp(16px, 2.6svh, 28px); }
+.ovr-b__title { margin-bottom: clamp(8px, 2svh, 24px); font-size: clamp(40px, 3.33vw, 64px); line-height: 1.05; letter-spacing: -0.04em; }
+.ovr-b__fig { aspect-ratio: 3 / 2; }
+.ovr-b__steps {
+  --stop: 15px;
+  --sw: 2px;
+  --rad: 28px;
+  --row: clamp(24px, 4.4svh, 48px);
+  --lh1: calc(var(--fs) * 1.75);
+  --lh3: calc(var(--fs-goal) * 1.55);
+  position: relative;
+  display: grid;
+  gap: var(--row);
+  max-width: 820px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ovr-b__steps li { --lh: var(--lh1); position: relative; display: grid; grid-template-columns: var(--stop) minmax(0, 1fr); column-gap: clamp(20px, 1.67vw, 32px); align-items: start; }
+.ovr-b__steps li:nth-child(1) { --next: var(--lh1); }
+.ovr-b__steps li:nth-child(2) { --next: var(--lh3); }
+.ovr-b__steps .ovr-b__goal { --lh: var(--lh3); }
+.ovr-b__stop {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--stop);
+  height: var(--stop);
+  margin-top: calc((var(--lh) - var(--stop)) / 2);
+  border: var(--sw) solid var(--blue);
+  border-radius: 50%;
+  background: var(--bgmix);
+}
+.ovr-b__goal .ovr-b__stop { background: var(--blue); }
+/* vertical segment: this stop's centre → next stop's centre */
+.ovr-b__steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--lh) / 2);
+  left: calc(var(--stop) / 2 - var(--sw) / 2);
+  width: var(--sw);
+  height: calc(100% - var(--lh) / 2 + var(--row) + var(--next) / 2);
+  background: var(--blue);
+  transform-origin: 50% 0;
+}
+/* the turn: from the photo's right edge, rounded corner, down into the first stop */
+.ovr-b__turn {
+  position: absolute;
+  top: calc(var(--lh) / 2 - var(--rad));
+  left: calc(-1 * var(--g));
+  box-sizing: border-box;
+  width: calc(var(--g) + var(--stop) / 2 + var(--sw) / 2);
+  height: var(--rad);
+  border-top: var(--sw) solid var(--blue);
+  border-right: var(--sw) solid var(--blue);
+  border-top-right-radius: var(--rad);
+}
+.ovr-b p { color: #333; font-size: var(--fs); }
+.ovr-b .ovr-b__goal p { color: var(--ink); font-size: var(--fs-goal); font-weight: 700; line-height: 1.55; letter-spacing: -0.03em; }
+/* drawn once in reading order, constant speed, 1200ms in total: turn → segment 1 → segment 2 → purpose stop fills */
+.ovr-b__steps[data-reveal="armed"] .ovr-b__turn { clip-path: inset(0 100% 0 0); }
+.ovr-b__steps[data-reveal="armed"] li::after { transform: scaleY(0); }
+.ovr-b__steps[data-reveal="armed"] .ovr-b__goal .ovr-b__stop { background: var(--bgmix); }
+.ovr-b__steps[data-reveal="in"] .ovr-b__turn { transition: clip-path 400ms linear; }
+.ovr-b__steps[data-reveal="in"] li:nth-child(1)::after { transition: transform 400ms linear 400ms; }
+.ovr-b__steps[data-reveal="in"] li:nth-child(2)::after { transition: transform 400ms linear 800ms; }
+.ovr-b__steps[data-reveal="in"] .ovr-b__goal .ovr-b__stop { transition: background-color 200ms ease 1200ms; }
+
+/* ── 04-C Objective-focused Narrative ─────────────────
+   12-column grid. Context and evaluation are small supporting stops (3 + 3 columns, 15–18px, #555); the route ends on
+   the filled stop of the purpose sentence, set as the statement (6 columns, 26–40px). Static line: the hierarchy is
+   carried by size and space, so no second motion follows the section drive. */
+.ovr-c {
+  --g: clamp(24px, 2.08vw, 40px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--g);
+  row-gap: clamp(36px, 6.7svh, 72px);
+  align-items: end;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+.ovr-c__label { grid-column: 1 / 7; display: grid; gap: clamp(16px, 2.6svh, 28px); }
+.ovr-c__title { font-size: clamp(40px, 3.33vw, 64px); line-height: 1.05; letter-spacing: -0.04em; }
+.ovr-c__fig { grid-column: 7 / 11; aspect-ratio: 3 / 2; } /* shares the purpose column's left edge */
+.ovr-c__route { grid-column: 1 / -1; position: relative; }
+.ovr-c__line {
+  position: absolute;
+  top: 9.5px;
+  left: 5.5px;
+  width: calc((100% - 11 * var(--g)) / 2 + 6 * var(--g) + 5px);
+  height: 2px;
+  background: var(--blue);
+}
+.ovr-c__steps { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); margin: 0; padding: 0; list-style: none; }
+.ovr-c__steps li { grid-column: span 3; display: grid; grid-template-rows: 21px auto; align-content: start; row-gap: clamp(16px, 2.6svh, 28px); }
+.ovr-c__steps .ovr-c__goal { grid-column: 7 / 13; }
+.ovr-c__stop { position: relative; box-sizing: border-box; align-self: center; width: 11px; height: 11px; border: 2px solid var(--blue); border-radius: 50%; background: var(--bgmix); }
+.ovr-c__goal .ovr-c__stop { width: 21px; height: 21px; border: 0; background: var(--blue); box-shadow: inset 0 0 0 6px var(--blue), inset 0 0 0 10px var(--bgmix); }
+.ovr-c p { max-width: 24em; color: #555; font-size: clamp(15px, 0.94vw, 18px); }
+.ovr-c .ovr-c__goal p { max-width: 22em; color: var(--ink); font-size: clamp(26px, 2.08vw, 40px); font-weight: 700; line-height: 1.42; letter-spacing: -0.035em; }
+
+/* ── 05 · Narrative refinement (shared) ─────────────────
+   Typography tokens, one per role (no other sizes in 05):
+     index   24px / 700 / 1.2           (.ovr-index, unchanged system)
+     heading clamp(40px, 3.33vw, 64px) / 700 / 1.1 / −0.04em
+     body    clamp(16px, 1.04vw, 20px) / 500 / 1.75 / −0.025em / #333   ← paragraphs 1 + 2, identical
+     lead    clamp(18px, 1.25vw, 24px) / 700 / 1.6 / −0.03em / ink      ← purpose; = the index step at 1920, no new size
+   Grouping: paragraphs 1 + 2 are one process block (gap 0.9 × body); the purpose sits one group gap (40–64px) away, at
+   the end of the route, on the terminus stop. */
+.ovr--nx-a,
+.ovr--nx-b,
+.ovr--nx-c { display: grid; align-content: center; }
+.nx {
+  --t-head: clamp(40px, 3.33vw, 64px);
+  --t-body: clamp(16px, 1.04vw, 20px);
+  --t-lead: clamp(18px, 1.25vw, 24px);
+  --gap-group: clamp(40px, 5.9svh, 64px);
+  position: relative;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+.nx .nx__title { font-size: var(--t-head); font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
+.nx p { color: #333; font-size: var(--t-body); font-weight: 500; line-height: 1.75; letter-spacing: -0.025em; }
+.nx .nx__goal p { color: var(--ink); font-size: var(--t-lead); font-weight: 700; line-height: 1.6; letter-spacing: -0.03em; }
+.nx__process { display: grid; align-content: start; gap: calc(var(--t-body) * 0.9); max-width: calc(var(--t-body) * 30); }
+.nx__goal { max-width: calc(var(--t-lead) * 22); }
+.nx [class$="__fig"] { position: relative; overflow: hidden; background: #e9e9e9; }
+.nx [class$="__fig"] img { object-fit: cover; }
+.nx__route { position: absolute; top: 0; left: 0; z-index: 0; overflow: visible; pointer-events: none; }
+.nx > :not(.nx__route) { position: relative; z-index: 1; }
+.nx__line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.nx__stop { fill: var(--bgmix); stroke: var(--blue); stroke-width: 2; }
+.nx__ring { fill: var(--bgmix); stroke: var(--blue); stroke-width: 2; }
+.nx__dot { fill: var(--blue); }
+/* drawn once the Overview has settled (top ≤ 2% of the viewport = end of the 1200ms drive) or the whole box is in view;
+   1200ms in the section drive's own ease-in-out, then the terminus fills. Text and process stops never wait. */
+.nx[data-reveal="armed"] .nx__line { stroke-dashoffset: 1; }
+.nx[data-reveal="armed"] .nx__dot { fill: var(--bgmix); }
+.nx[data-reveal="in"] .nx__line { transition: stroke-dashoffset 1200ms cubic-bezier(0.37, 0, 0.63, 1) 150ms; }
+.nx[data-reveal="in"] .nx__dot { transition: fill 200ms ease 1350ms; }
+.ovr-host[data-line="static"] .nx .nx__line { stroke-dashoffset: 0; transition: none; }
+.ovr-host[data-line="static"] .nx .nx__dot { fill: var(--blue); transition: none; }
+
+/* 05-A · centre spine */
+.nx-a__head { display: grid; justify-items: center; gap: clamp(12px, 2svh, 20px); margin-bottom: clamp(48px, 8.9svh, 96px); text-align: center; }
+.nx-a__head .ovr-index { justify-content: center; }
+.nx-a__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(2 * 56px); align-items: start; }
+.nx-a .nx__process { justify-self: end; }
+.nx-a__side { display: grid; justify-items: start; gap: var(--gap-group); }
+.nx-a__fig { width: min(25vw, 480px); aspect-ratio: 3 / 2; }
+
+/* 05-B · centred process block */
+.nx-b {
+  --col: min(calc(var(--t-body) * 36), 44vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--col) minmax(0, 1fr);
+  column-gap: 72px;
+}
+.nx-b__label { grid-column: 2; display: grid; gap: clamp(12px, 2svh, 20px); margin-bottom: clamp(28px, 4.4svh, 48px); }
+.nx-b__fig { grid-column: 1; grid-row: 2; justify-self: end; align-self: start; width: min(22vw, 420px); aspect-ratio: 3 / 2; }
+.nx-b .nx__process { grid-column: 2; grid-row: 2; max-width: none; }
+.nx-b .nx__goal { grid-column: 2 / 4; grid-row: 3; margin-top: var(--gap-group); margin-left: calc(var(--col) / 2); }
+
+/* 05-C · expanding from the centre photo */
+.nx-c__head { display: grid; justify-items: center; gap: clamp(12px, 2svh, 20px); margin-bottom: clamp(28px, 4.4svh, 48px); text-align: center; }
+.nx-c__head .ovr-index { justify-content: center; }
+.nx-c__row { display: grid; grid-template-columns: minmax(0, 1fr) min(32vw, 600px) minmax(0, 1fr); column-gap: 56px; padding-bottom: 32px; }
+.nx-c .nx__process { align-self: start; padding-left: 40px; }
+.nx-c__fig { aspect-ratio: 3 / 2; }
+.nx-c .nx__goal { align-self: end; padding-left: 40px; }
+
+/* ── 06 · visual element replacing the store photo ─────
+   05-B structure and 05 tokens (index / heading / body / lead) unchanged. Drawing timing comes from the QA panel
+   (--draw-dur 500–1200ms, default 700; --draw-delay 0–150ms, default 0; terminus fill 150ms), starting when the
+   Showcase → Overview drive has ended. Graphics are static inline SVG (resolution independent, Figma-rebuildable). */
+.ovr--g-a,
+.ovr--g-b,
+.ovr--g-c { display: grid; align-content: center; overflow-x: clip; }
+.gx {
+  --col: min(calc(var(--t-body) * 36), 44vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--col) minmax(0, 1fr);
+  column-gap: 72px;
+}
+.gx__label { grid-column: 2; display: grid; gap: clamp(12px, 2svh, 20px); margin-bottom: clamp(28px, 4.4svh, 48px); }
+.gx .nx__process { grid-column: 2; grid-row: 2; max-width: none; }
+.gx .nx__goal { grid-column: 2 / 4; grid-row: 3; margin-top: var(--gap-group); margin-left: calc(var(--col) / 2); }
+.nx.gx[data-reveal="in"] .nx__line { transition: stroke-dashoffset var(--draw-dur, 700ms) cubic-bezier(0.37, 0, 0.63, 1) var(--draw-delay, 0ms); }
+.nx.gx[data-reveal="in"] .nx__dot { transition: fill 150ms ease calc(var(--draw-dur, 700ms) + var(--draw-delay, 0ms)); }
+
+/* 06-A · flatpack exploded view, left of the process; its top panel's right vertex sits 40px above the first line */
+.gx-a { --gw: min(17vw, 320px); }
+.nx.gx [class$="__fig"] { overflow: visible; background: none; } /* vector graphics: no photo frame */
+.gx-a__fig {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+  align-self: start;
+  width: var(--gw);
+  margin-top: calc(var(--t-body) * 0.875 - 40px - var(--gw) * 0.2626);
+}
+.gx-a__svg { display: block; width: 100%; height: auto; }
+.gx-a__guides path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.35; }
+
+/* 06-B · abstract interface under the centred heading; the route drops from its blue centre block */
+.gx-b__head { grid-column: 1 / -1; display: grid; justify-items: center; gap: clamp(12px, 2svh, 20px); text-align: center; }
+.gx-b__head .ovr-index { justify-content: center; }
+.gx-b__fig { grid-column: 1 / -1; justify-self: center; width: min(32vw, 560px); margin: clamp(20px, 3.3svh, 36px) 0 clamp(56px, 8.3svh, 88px); }
+.gx-b__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gx-b__blk { fill: var(--bgmix); stroke: #a8a8a8; stroke-width: 1.5; }
+.gx-b__ln { fill: none; stroke: #c4c4c4; stroke-width: 2; stroke-linecap: round; }
+.gx-b__key { fill: var(--blue); }
+.gx-b__key-ln { fill: none; stroke: rgb(255 255 255 / 0.75); stroke-width: 2; stroke-linecap: round; }
+.gx-b .nx__process { grid-row: 3; }
+.gx-b .nx__goal { grid-row: 4; }
+
+/* 06-C · the route is the graphic: 4px, entering from the section's top centre; purpose on the stage-colour plane */
+.gx-c .gx__label { margin-top: clamp(48px, 7.4svh, 80px); }
+.gx-c .nx__line { stroke-width: 4; }
+.gx-c .nx__stop { r: 7px; stroke-width: 3; }
+.gx-c .nx__ring { r: 14px; stroke-width: 3; }
+.gx-c .nx__dot { r: 8px; }
+.nx__plane { fill: var(--grey); }
+
+/* ── 07 · the route as the layout (06-C developed) ─────
+   05 tokens unchanged. Line 4px, nodes r7, terminus r14 / r8 (06-C). The line, terminus fill and surface are driven by
+   useRouteMotion (inline dashoffset / clip-path); CSS only holds the armed state, so nothing flashes before it runs. */
+.ovr--rx-a,
+.ovr--rx-b,
+.ovr--rx-c,
+.ovr--rx-d,
+.ovr--rx-e { display: grid; align-content: center; overflow-x: clip; }
+.rx {
+  --col: min(calc(var(--t-body) * 36), 44vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--col) minmax(0, 1fr);
+  column-gap: 72px;
+}
+.rx .nx__line { stroke-width: 4; stroke-dashoffset: 1; transition: none; }
+.rx .nx__stop { r: 7px; stroke-width: 3; }
+.rx .nx__ring { r: 14px; stroke-width: 3; }
+.rx .nx__dot { r: 8px; fill: var(--bgmix); transition: fill 150ms ease; }
+.rx[data-goal="on"] .nx__dot { fill: var(--blue); }
+.rx__surface { fill: var(--grey); clip-path: inset(0 100% 0 0); }
+.rx__guide { fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.rx__label { grid-column: 2; display: grid; gap: clamp(12px, 2svh, 20px); margin-bottom: clamp(28px, 4.4svh, 48px); }
+.rx .nx__process { grid-column: 2; max-width: none; }
+.rx .nx__goal { grid-column: 2 / 4; margin-top: var(--gap-group); }
+
+/* 07-A · purpose starts on the axis: its node sits on the centre line (col/2 + STEP) */
+.rx-a .nx__goal { margin-left: calc(var(--col) / 2 + 28px); }
+
+/* 07-B · purpose aligned with the process, inside the surface (40px inset, the line is its top edge) */
+.rx-b .nx__goal { margin-top: calc(var(--gap-group) + 40px); }
+
+/* 07-C · line-only blueprint left of the process */
+.rx [class$="__fig"] { overflow: visible; background: none; } /* vector graphics: no photo frame */
+.rx-c__fig { grid-column: 1; grid-row: 2; justify-self: end; align-self: center; width: min(14vw, 260px); }
+.rx-c__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rx-c__part path { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linejoin: round; opacity: 0.45; }
+.rx-c__part--on path { stroke: var(--blue); stroke-width: 1.75; opacity: 1; }
+.rx-c__guides path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.35; }
+.rx-c__dowel ellipse { fill: none; stroke: var(--ink); stroke-width: 1.25; opacity: 0.45; }
+.rx-c .rx__label { grid-row: 1; }
+.rx-c .nx__process { grid-row: 2; }
+.rx-c .nx__goal { grid-row: 3; margin-left: calc(var(--col) / 2); }
+
+/* 07-D · object on the axis above the heading; the route passes behind it */
+.rx-d__fig { grid-column: 1 / -1; justify-self: center; height: clamp(120px, 20svh, 220px); aspect-ratio: 1; margin-bottom: clamp(16px, 3svh, 32px); }
+.rx-d__svg { display: block; width: 100%; height: 100%; }
+.rx-d .nx__goal { margin-left: calc(var(--col) / 2); }
+
+/* 07-E · two-column grid around the axis: heading right-aligned to it, text reading from it */
+.rx-e { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; }
+.rx-e__head { grid-column: 1; grid-row: 1 / span 2; justify-self: end; align-self: start; display: grid; justify-items: end; gap: clamp(12px, 2svh, 20px); padding-right: 56px; text-align: right; }
+.rx-e .nx__title span { display: block; }
+.rx-e .nx__process { grid-column: 2; grid-row: 1; width: min(calc(var(--col) + 28px), 100%); padding-left: 28px; }
+.rx-e .nx__goal { grid-column: 2; grid-row: 2; padding-left: 28px; }
+
+/* ── 08 · Pendant Lighting Narrative (exploration, not adopted) ──
+   .pd = the user's edited Figma 07-E (46:676) at 1920: body 16 / 1.6 / −0.4992px, paragraph gap 32, purpose 20 / 1.5 /
+   −0.72px, heading line-height 1, index → heading 54.8, process → purpose 94.4, block 12.6px above centre (margin-bottom
+   2 × 12.6 / 1080 svh). Lamp layers: .pd__lamp (anchor, static) > .pd__body (moved by useRouteMotion) > light (.pd__lit). */
+.ovr--pd-0,
+.ovr--pd-a,
+.ovr--pd-ap,
+.ovr--pd-f,
+.ovr--pd-b,
+.ovr--pd-c,
+.ovr--pd-d,
+.ovr--pd-e { display: grid; align-content: center; overflow: clip; } /* clip y too: the lamp comes down from the section's top edge */
+.pd { --lamp-top: 40px; --lw: 120px; margin-bottom: clamp(0px, 2.52svh, 27.2px); }
+.pd p { font-size: 16px; line-height: 1.6; letter-spacing: -0.4992px; }
+.pd .nx__goal p { font-size: 20px; line-height: 1.5; letter-spacing: -0.72px; }
+.pd .nx__title { line-height: 1; }
+.pd .rx-e__head { gap: clamp(20px, 5.07svh, 54.8px); }
+.pd .nx__process { gap: 32px; width: min(746.8px, 100%); }
+.pd .nx__goal { max-width: 528px; margin-top: clamp(48px, 8.74svh, 94.4px); }
+.pd > .pd__lamp { position: absolute; grid-column: 1 / -1; grid-row: 2; left: 50%; top: var(--lamp-top); width: var(--lw); margin-left: calc(var(--lw) / -2); z-index: 0; pointer-events: none; }
+.pd__body { position: relative; }
+.pd:not([data-f]) .pd__body { visibility: hidden; } /* before the first paint the lamp must not sit at its final place */
+.pd__svg,
+.pd__photo { display: block; width: 100%; height: auto; overflow: visible; }
+.pd__light,
+.pd__beam { position: absolute; left: 50%; z-index: -1; translate: -50% 0; }
+.pd__lit { opacity: 0; transition: opacity 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ovr-host:not([data-lit="off"]) .pd[data-goal="on"] .pd__lit,
+.ovr-host[data-lit="on"] .pd .pd__lit { opacity: 1; }
+
+/* 08-A · photo: shade 128px; its own cord (3.3px, x centre) continues the drawn cord */
+.pd-a { --lw: 136px; --lamp-top: 30px; }
+.pd-a > .pd__lamp { mix-blend-mode: multiply; } /* drops the photo's white ground on any stage colour */
+.pd-a .nx__line { stroke: #080808; stroke-width: 3.3; }
+.pd-a .pd__light { top: 10px; width: 460px; height: 300px; background: radial-gradient(closest-side, rgb(255 228 176 / 0.62), rgb(255 238 208 / 0.3) 45%, rgb(255 246 230 / 0) 100%); } /* centred under the rim, fades on every side (no hard edge), top half hidden behind the shade */
+.pd-a .nx__goal { margin-top: 150px; }
+
+/* 08-A+ · 08-A scaled from the visible shade width --sw (set on the host; 1920 base, fixed px like the rest of .pd).
+   The photo keeps its ratio (image width = sw × 408/381, see PD_SHADE in the client); the drawn cord = the photo's own
+   cord, 10/381 of sw, so the joint is seamless at every size. The light and the purpose keep 08-A's relation to the lamp
+   (light scaled with it; purpose = lamp top 30 + photo height + 34, = 150 at 128). */
+.pd-ap { --lw: calc(var(--sw, 128px) * 408 / 381); --lh: calc(var(--lw) * 258 / 408); }
+.pd-ap .nx__line { stroke-width: calc(var(--sw, 128px) * 10 / 381); }
+.pd-ap .pd__light { top: calc(var(--sw, 128px) * 10 / 128); width: calc(var(--sw, 128px) * 460 / 128); height: calc(var(--sw, 128px) * 300 / 128); }
+.pd-ap .nx__goal { margin-top: calc(var(--lamp-top) + var(--lh) + 34px); }
+/* paragraph motion (host data-pm): useRouteMotion writes --e (0 → 1, eased) from the lamp position; opacity / translate /
+   mask only, so no layout moves and the text stays in the DOM and the accessibility tree. Default --e = 1 (final). */
+.ovr-host[data-pm="fade"] .pd-ap :is(.nx-p1, .nx-p2, .nx__goal p),
+.ovr-host[data-pm="light"] .pd-ap :is(.nx-p1, .nx-p2) { opacity: var(--e, 1); }
+.ovr-host[data-pm="slide"] .pd-ap :is(.nx-p1, .nx-p2, .nx__goal p) { opacity: var(--e, 1); translate: calc((1 - var(--e, 1)) * -12px) 0; }
+/* C · the purpose is uncovered by the lamp's light, spreading from the rim centre (--bx/--by) outward */
+.ovr-host[data-pm="light"] .pd-ap .nx__goal p {
+  -webkit-mask-image: radial-gradient(circle at var(--bx, 0) var(--by, 0), #000 calc(var(--rad, 99999px) - 96px), transparent var(--rad, 99999px));
+  mask-image: radial-gradient(circle at var(--bx, 0) var(--by, 0), #000 calc(var(--rad, 99999px) - 96px), transparent var(--rad, 99999px));
+}
+.ovr-host[data-pm="light"][data-lit="auto"] .pd-ap .pd__lit { opacity: var(--lit, 1); transition: none; } /* light on the scroll clock too */
+
+/* 08-B · flat */
+.pd-b { --lw: 140px; --lamp-top: 46px; }
+.pd-b__cap,
+.pd-b__shade { fill: var(--blue); }
+.pd-b__rim { fill: #ffdb00; }
+.pd-b__bulb { fill: #fff; stroke: var(--blue); stroke-width: 2; }
+.pd-b__bulb.pd__lit { fill: #ffdb00; }
+.pd-b .pd__beam { top: 69px; width: 400px; height: 210px; clip-path: polygon(33.5% 0, 66.5% 0, 100% 100%, 0 100%); background: linear-gradient(rgb(255 219 0 / 0.3), rgb(255 219 0 / 0)); }
+.pd-b .nx__goal { margin-top: 150px; }
+
+/* 08-C · stylized 3D */
+.pd-c { --lw: 112px; --lamp-top: 34px; }
+.pd-c .nx__line { stroke: #3a3a3a; stroke-width: 3; }
+.pd-c .nx__stop { r: 4.5px; fill: #3a3a3a; stroke: none; }
+.pd-c .pd__light { top: 16px; width: 460px; height: 300px; background: radial-gradient(closest-side, rgb(255 231 182 / 0.62), rgb(255 240 212 / 0.3) 45%, rgb(255 246 230 / 0) 100%); }
+.pd-c .nx__goal { margin-top: 156px; }
+
+/* 08-D · the route draws the lamp; terminus = bulb */
+.pd-d { --lw: 0px; --lamp-top: 44px; }
+.pd-d .nx__ring { display: none; }
+.pd-d .nx__dot { r: 9px; stroke: var(--blue); stroke-width: 3; }
+.ovr-host:not([data-lit="off"]) .pd-d[data-goal="on"] .nx__dot,
+.ovr-host[data-lit="on"] .pd-d .nx__dot { fill: #ffdb00; }
+.ovr-host[data-lit="off"] .pd-d .nx__dot { fill: var(--bgmix); }
+.pd-d .rx__guide { opacity: 0; transition: opacity 400ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ovr-host:not([data-lit="off"]) .pd-d[data-goal="on"] .rx__guide,
+.ovr-host[data-lit="on"] .pd-d .rx__guide { opacity: 1; }
+.pd-d .nx__goal { margin-top: 156px; }
+
+/* 08-E · overhead, above the text block (row 1), large soft yellow light over the whole section */
+.pd-e { --lw: 240px; }
+.pd-e > .pd__lamp { grid-row: 1; top: calc(-1 * clamp(120px, 18.9svh, 204px)); }
+.pd-e__plate { stroke: #d6d0c4; stroke-width: 1; }
+.pd-e__glow { fill: #ffdb00; }
+.pd-e .pd__light { top: -260px; width: 1400px; height: 1000px; background: radial-gradient(closest-side, rgb(255 219 0 / 0.2), rgb(255 219 0 / 0.07) 50%, rgb(255 219 0 / 0) 100%); }
+
+/* ── ≤900px: single column (no mobile-specific design in this pass, regressions only) ── */
+@media (max-width: 900px) {
+  .ovr-ed,
+  .ovr-br,
+  .ovr-im,
+  .ovr-na__steps { grid-template-columns: minmax(0, 1fr); }
+  .ovr-ed__body { padding-top: clamp(24px, 6vw, 40px); }
+  .ovr-ed__fig { order: 3; }
+  .ovr--image { padding-left: var(--m); }
+  .ovr-im { row-gap: 28px; }
+  .ovr-im__fig { margin: 0 calc(-1 * var(--m)); }
+  .ovr-na__head { grid-template-columns: minmax(0, 1fr); }
+  .ovr-na__line { display: none; }
+  .ovr-a,
+  .ovr-a__steps,
+  .ovr-b,
+  .ovr-c,
+  .ovr-c__steps { grid-template-columns: minmax(0, 1fr); }
+  .ovr-a { row-gap: 28px; }
+  .ovr-a__fig,
+  .ovr-a__label,
+  .ovr-c__label,
+  .ovr-c__fig,
+  .ovr-c__steps li,
+  .ovr-c__steps .ovr-c__goal { grid-column: auto; grid-template-rows: auto; }
+  .ovr-a__label { order: -1; justify-content: start; }
+  .ovr-a__line,
+  .ovr-c__line,
+  .ovr-a__stop,
+  .ovr-c__stop,
+  .ovr-b__turn { display: none; } /* stacked: no horizontal route, so no orphan stops (04-B keeps its vertical route) */
+  .ovr-b { row-gap: 32px; }
+  .nx__route { display: none; }
+  .nx-a__grid,
+  .nx-b,
+  .nx-c__row { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .nx-a .nx__process { justify-self: start; }
+  .nx-a__fig { width: 100%; }
+  .nx-a__head,
+  .nx-c__head { justify-items: start; text-align: left; }
+  .nx-a__head .ovr-index,
+  .nx-c__head .ovr-index { justify-content: start; }
+  .nx-b__label,
+  .nx-b__fig,
+  .nx-b .nx__process,
+  .nx-b .nx__goal { grid-column: auto; grid-row: auto; justify-self: stretch; width: auto; margin-left: 0; }
+  .nx-b__fig { order: 3; }
+  .nx-c .nx__process,
+  .nx-c .nx__goal { padding-left: 0; }
+  .nx-c__row { padding-bottom: 0; }
+  .gx { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .gx__label,
+  .gx-b__head,
+  .gx-b__fig,
+  .gx .nx__process,
+  .gx .nx__goal { grid-column: auto; grid-row: auto; margin: 0; }
+  .gx-b__head { justify-items: start; text-align: left; }
+  .gx-b__head .ovr-index { justify-content: start; }
+  .gx-b__fig { justify-self: start; width: min(100%, 420px); }
+  .rx,
+  .rx-e { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .rx > :not(.nx__route) { grid-column: auto !important; grid-row: auto !important; margin: 0 !important; padding: 0 !important; justify-self: start; text-align: left; }
+  .rx-e__head { justify-items: start; }
+  .rx-e .nx__process { width: auto; }
+  .rx-c__fig { display: none; }
+  .pd > .pd__lamp { display: none !important; } /* no mobile design for 08 in this pass */
+  .ovr-host .pd-ap :is(.nx-p1, .nx-p2, .nx__goal p) { opacity: 1 !important; translate: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .rx-d__fig { height: 140px; }
+  .gx-a__fig { display: none; } /* the exploded view only makes sense as the route's origin */
+  .ovr-c { row-gap: 28px; }
+  .ovr-c__steps { row-gap: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ovr [data-reveal],
+  .ovr [data-reveal] * { transition: none !important; clip-path: none !important; }
+  .ovr-na .ovr-na__line,
+  .ovr-a .ovr-a__line,
+  .ovr-b__steps li::after { transform: none !important; }
+  .ovr-b__steps .ovr-b__goal .ovr-b__stop { background: var(--blue) !important; }
+  .nx .nx__line { stroke-dashoffset: 0 !important; transition: none !important; }
+  .nx .nx__dot { fill: var(--blue) !important; transition: none !important; }
+  .rx__surface { clip-path: none !important; }
+  .ovr .pd__lit,
+  .ovr .pd-d .rx__guide { transition: none !important; }
+  .ovr-host:not([data-lit="off"]) .pd-d .nx__dot { fill: #ffdb00 !important; }
+  .ovr-host .pd-ap :is(.nx-p1, .nx-p2, .nx__goal p) { opacity: 1 !important; translate: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+}
+
+/* ── comparison panel (fixed overlay, never affects layout) ── */
+.ovr-panel,
+.ovr-panel__show { position: fixed; top: 16px; right: 16px; z-index: 50; font-family: inherit; }
+.ovr-panel {
+  width: 300px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+  color: #111;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ovr-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ovr-panel__title { margin: 0; font-size: 13px; font-weight: 700; }
+.ovr-panel__btn,
+.ovr-panel__show { border: 1px solid #ccc; border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.ovr-panel__show { box-shadow: 0 4px 16px rgb(0 0 0 / 0.14); }
+.ovr-panel__btn--wide { width: 100%; margin-top: 4px; padding: 6px 10px; }
+.ovr-panel__list { display: grid; gap: 4px; margin: 10px 0; padding: 3px; border-radius: 10px; background: #eee; }
+.ovr-panel__list button { border: 0; border-radius: 8px; background: transparent; padding: 6px 8px; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
+.ovr-panel__list button[aria-pressed="true"] { background: #fff; color: var(--blue, #0058a3); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.ovr-panel__desc { margin: 0 0 8px; color: #444; }
+.ovr-panel__note { margin: 8px 0 0; color: #777; }
+.ovr-panel__sub { margin: 10px 0 0; font-weight: 700; }
+.ovr-panel__list--row { grid-template-columns: 1fr 1fr; margin-top: 6px; }
+.ovr-panel__list--row button { text-align: center; }
+.ovr-panel__list--four,
+.ovr-panel__list--three,
+.ovr-panel__list--five,
+.ovr-panel__list--two { margin: 6px 0 0; }
+.ovr-panel__list--five { grid-template-columns: repeat(5, 1fr); }
+.ovr-panel__list--two { grid-template-columns: repeat(2, 1fr); }
+.ovr-panel__list--five button,
+.ovr-panel__list--two button { padding: 6px 2px; text-align: center; }
+.ovr-panel__list--four { grid-template-columns: repeat(4, 1fr); }
+.ovr-panel__list--three { grid-template-columns: repeat(3, 1fr); }
+.ovr-panel__list--four button,
+.ovr-panel__list--three button { padding: 6px 2px; text-align: center; }
+.ovr-panel button:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .ovr-panel__btn:hover,
+  .ovr-panel__show:hover { background: #f2f2f2; }
+  .ovr-panel__list button:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.6); }
+}

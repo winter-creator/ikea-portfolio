@@ -1,0 +1,98 @@
+/* Section 04 · User Survey — FINAL section styles (A+R2 Content Peek, user-edited Figma 79:646, 2026-12-16).
+   Copied unchanged from refinement/user-survey.css (roles, charts, A group row, focus, A+R2 frame); the comparison file
+   keeps its own copy so the reviewed options stay frozen. Footnote removed (Figma). Positions: useStageFocus anchor. */
+
+.us {
+  --m: clamp(20px, 4.17vw, 80px);
+  --line: #e3e3e3;
+  --mute: #6b6b6b;
+  --gray: #b9c1d0;
+  position: relative;
+  background: #fff;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.us :is(h2, h3, p, figure, dl, dd, ol, ul) { margin: 0; }
+.us :is(ol, ul) { list-style: none; padding: 0; }
+.us-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* roles (= ur-index / ur-heading / ur-body) */
+.us-index { display: flex; gap: 23px; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
+.us-index__t { color: var(--blue); }
+.us-heading { font-size: clamp(30px, 2.3vw, 44px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; text-wrap: balance; }
+.us-body { max-width: 760px; color: #333; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.4992px; text-wrap: pretty; }
+.us-foot { max-width: 760px; color: #767676; font-size: 12px; font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; }
+.us-group { display: flex; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+.us-group__n { color: var(--blue); font-size: 14px; letter-spacing: 0.04em; }
+
+/* centre axis (Overview / Desk Stage 01): left column ends at axis − 56, right column starts at axis + 28 */
+.us-axis { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 var(--m); }
+.us-head { justify-self: end; display: grid; justify-items: end; gap: clamp(20px, 5.07svh, 54.8px); max-width: 560px; padding-right: 56px; box-sizing: border-box; text-align: right; }
+.us-r { display: grid; align-content: start; padding-left: 28px; }
+
+/* ── charts (new variants) ── */
+.us-q { display: flex; align-items: baseline; gap: 8px; font-size: 16px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; }
+.us-q__n { flex: none; color: var(--blue); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+.us-q--l { font-size: 20px; letter-spacing: -0.03em; }
+.us-q--l .us-q__n { font-size: 16px; }
+
+/* vertical distribution: zero baseline, original ticks, gridline per tick; bar height = original px ÷ axis px */
+.us-v { --ph: 168px; --bw: 28px; display: grid; gap: 20px; }
+.us-v--l { --ph: clamp(200px, 26svh, 260px); --bw: 40px; gap: 28px; }
+.us-v__plot { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: var(--ph) auto; column-gap: 12px; row-gap: 10px; }
+.us-v__ticks { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; color: #767676; font-size: 12px; font-weight: 500; line-height: 0; text-align: right; }
+.us-v__bars { grid-area: 1 / 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; border-bottom: 1px solid #bdbdbd; background: linear-gradient(#eeeeee 1px, transparent 1px) 0 0 / 100% calc(100% / var(--iv, 6)); }
+.us-v__bars li { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 100%; }
+.us-v__bar { display: block; width: var(--bw); height: calc(var(--h) * 100%); background: var(--gray); }
+.us-v__bars [data-key] .us-v__bar { background: var(--blue); }
+.us-v__val { position: absolute; bottom: calc(var(--h) * 100% + 6px); color: var(--blue); font-size: 14px; font-weight: 700; line-height: 1; }
+.us-v--l .us-v__val { font-size: 16px; }
+.us-v__labels { grid-area: 2 / 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); color: #333; font-size: clamp(12px, 0.9vw, 14px); font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; text-align: center; }
+.us-v__labels li { white-space: nowrap; }
+
+/* horizontal ranking: one 0–50% scale everywhere (equal % = equal length), labels outside the bar (ink on white) */
+.us-h { display: grid; gap: 20px; }
+.us-h--l { gap: 28px; }
+.us-h__rows { display: grid; gap: 14px; }
+.us-h__rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; font-size: 15px; line-height: 1.35; letter-spacing: -0.02em; }
+.us-h--l .us-h__rows { gap: 18px; }
+.us-h--l .us-h__rows li { font-size: 17px; }
+.us-h__l { color: #333; font-weight: 500; }
+.us-h__v { color: #333; font-weight: 700; text-align: right; }
+.us-h__bar { grid-column: 1 / -1; width: calc(var(--w) * 100%); height: 10px; background: var(--gray); }
+.us-h--l .us-h__bar { height: 14px; }
+.us-h__rows [data-key] .us-h__bar { background: var(--blue); }
+.us-h__rows [data-key] .us-h__v { color: var(--blue); }
+
+/* group row (A) */
+.usa-row { display: grid; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.usa-pair { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+/* focus: one active group, inactive 30% (approved, fails WCAG AA — recorded) */
+[data-focus] .usf-g:not([data-active]) { opacity: var(--dim, 0.3); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-focus] .usf-g { transition: opacity 360ms var(--ease-out); }
+}
+/* A+R2 frame: left 100svh centred sticky head, right column scrolls with the page (useStageFocus sets --usr-pt / --usr-gx / --usr-pb) */
+.usapr-l { position: sticky; top: 0; align-self: start; box-sizing: border-box; display: grid; align-content: center; height: 100svh; padding-block: clamp(48px, 7.4svh, 80px); }
+.usapr-r { align-self: start; display: grid; align-content: start; gap: clamp(28px, 4.4svh, 48px); max-width: 880px; padding: var(--usr-pt, clamp(96px, 14svh, 160px)) 0 0 28px; }
+.usapr2 { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1760px; margin: 0 auto; padding: 0 var(--m); }
+.usapr2 .usapr-r { padding-bottom: var(--usr-pb, clamp(48px, 7.4svh, 80px)); }
+.usapr2 .usf-g + .usf-g { margin-top: var(--usr-gx, 0px); }
+@media (max-width: 900px) {
+  .usapr2, .usa-pair { grid-template-columns: minmax(0, 1fr); }
+  .us-head { justify-self: start; justify-items: start; padding-right: 0; text-align: left; }
+  .usa-pair { gap: 40px; }
+  .usapr-l { position: static; height: auto; padding-block: 64px 0; }
+  .usapr-r { padding-left: 0; padding-top: 40px; }
+  .usapr2 .usapr-r { padding-bottom: 64px; }
+  .usapr2 .usf-g + .usf-g { margin-top: 0; }
+}
+
+/* Graph interactions (FINAL section only, useSurveyGraphs; 2026-12-19). --k = a bar's grow progress 0 → 1, written per
+   frame during a play; without the hook (comparison page, Reduced Motion, ≤ 900 px) --k is unset = 1 = the complete
+   graph. Bars scale from their baseline; a vertical value rides its bar's top. */
+.usapr2[data-gfx] .us-v__bar { transform: scaleY(var(--k, 1)); transform-origin: 50% 100%; }
+.usapr2[data-gfx] .us-v__val { transform: translateY(calc((1 - var(--k, 1)) * var(--h) * var(--ph))); text-align: center; }
+.usapr2[data-gfx] .us-h__bar { transform: scaleX(var(--k, 1)); transform-origin: 0 50%; }

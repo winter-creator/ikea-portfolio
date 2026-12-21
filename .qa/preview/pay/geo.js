@@ -1,0 +1,8 @@
+// element boxes in page coordinates (app px) vs the Figma 69:744 frame boxes
+window.__res=null;(()=>{try{const app=document.querySelector('.pvq .ikq');const sc=app.querySelector('.ikq-scroll');const scr=app.querySelector('.ika-screen').getBoundingClientRect();const k=scr.width/390;
+const box=(sel,fixed)=>{const e=app.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return [+((r.left-scr.left)/k).toFixed(1),+((r.top-scr.top)/k+(fixed?325:sc.scrollTop)).toFixed(1),+(r.width/k).toFixed(1),+(r.height/k).toFixed(1)]};
+const F={'.ikq-card--prod':[16,118,358,278],'.ikq-photo':[115,134,160,160],'.ikq-step':[32,348,96,32],'.ikq-total':[230,353,128,22],'.ikq-card--form':[16,416,358,456],'.ikq-row--name':[32,432,326,44],'.ikq-row--name .ikq-lab':[32,432,52,44],'.ikq-row--addr .ikq-btn':[295,600,63,44],'.ikq-ship':[32,712,92,44],'.ikq-row--ship .ikq-val':[132,712,226,44],'.ikq-date':[32,768,104,44],'.ikq-row--date .ikq-val':[144,768,214,44],'.ikq-row--check':[32,824,326,32],'.ikq-check':[32,830,20,20],'.ikq-sum':[16,892,358,143],'.ikq-sum dl > div':[32,933,326,14],'.ikq-div':[32,1003,326,0],'.ikq-sum__total':[32,1015,326,20]};
+const B={'.ikq-bottom':[0,1059,390,110],'.ikq-fam':[32,1071,326,17],'.ikq-pay':[16,1100,358,44],'.ikq-home':[123,1156,144,5]};
+const out=[];for(const [s,f] of Object.entries(F)){const b=box(s,false);out.push({s,live:b,fig:f,dy:b&&+(b[1]-f[1]).toFixed(1),dh:b&&+(b[3]-f[3]).toFixed(1)})}
+for(const [s,f] of Object.entries(B)){const b=box(s,true);out.push({s,live:b,fig:f,dy:b&&+(b[1]-f[1]).toFixed(1),dh:b&&+(b[3]-f[3]).toFixed(1)})}
+window.__res=JSON.stringify(out)}catch(e){window.__res='ERR '+e.stack}})();1

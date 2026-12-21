@@ -1,0 +1,151 @@
+/* Section 06 · Preview — Product Detail Page live app (exploration 2026-12-19). Values measured on the original
+   full-page capture 61:1606 (raw 818 × 4096 = 390 × 1953 app px) and phone 61:1343; see PdpApp.tsx. Every block sits
+   at its measured page y (absolute inside the shared .ika-scroll), so the page is the original's to the pixel row.
+   Shell = the shared .ika device; the back button / camera + cart capsule reuse the PLP top bar (plp.css). */
+.ikd { --push: 1; --ikd-line: #e5e5e5; --ikd-mute: #999; --ikd-blue: #0095e0; }
+.ikd-page { position: absolute; inset: 0; z-index: 1; background: #fff; }
+.ikd-top { height: 98px; background: #fff; }
+.ikd-scroll { padding: 0; background: #fff; }
+.ikd-scroll > * { position: absolute; margin: 0; }
+.ikd-len { position: relative !important; width: 1px; }
+.ikd-mod { left: 0; width: 1px; height: 1px; pointer-events: none; }
+.ikd-hr { left: 16px; width: 358px; height: 1px; border: 0; background: var(--ikd-line); }
+
+.ikd-hero { top: 165px; left: 0; width: 390px; height: 245px; }
+.ikd-hero img { display: block; width: 390px; height: 245px; }
+.ikd-dots { top: 450px; left: 167px; display: flex; gap: 4px; align-items: center; }
+.ikd-dots i { width: 4px; height: 4px; border-radius: 2px; background: #d9d9d9; }
+.ikd-dots i[data-on] { width: 12px; background: #111; }
+
+.ikd-pill { top: 469px; display: flex; align-items: center; gap: 4px; height: 31px; padding: 0 12px 0 8px; border-radius: 8px; background: #fff; box-shadow: 0 2px 12px rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.04); font-size: 14px; font-weight: 400; letter-spacing: -0.025em; white-space: nowrap; transition: transform 160ms var(--ease-out); }
+.ikd-pill img { width: 22px; height: auto; }
+.ikd-pill--3d { left: 16px; }
+.ikd-pill--ar { right: 16px; }
+.ikd-pill:active,
+.ikd-size:active,
+.ikd-rv__img:active,
+.ikd-acc__item:active,
+.ikd-buy button:active { transform: scale(0.97); }
+
+.ikd-info { top: 507px; left: 16px; width: 358px; height: 136px; }
+.ikd-name { margin: 0; font-size: 16px; font-weight: 700; line-height: 26px; letter-spacing: 0.02em; }
+.ikd-bul { margin: 14px 0 0; padding: 0 0 0 21px; color: #111; font-size: 14px; font-weight: 400; line-height: 17px; letter-spacing: -0.04em; list-style: none; }
+.ikd-bul li { position: relative; }
+.ikd-bul li::before { content: ""; position: absolute; top: 8px; left: -12px; width: 3px; height: 3px; border-radius: 2px; background: #111; }
+.ikd-price { position: absolute; top: 107px; left: 0; color: #111; font-size: 18px; font-weight: 700; line-height: 26px; letter-spacing: -0.025em; }
+.ikd-price small { font-size: 16px; } /* Figma 28:717: ￦ 16/700, digits 18/700 */
+.ikd-rate { position: absolute; top: 113px; right: 0; display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: -0.025em; }
+.ikd-stars { display: inline-flex; gap: 0; margin: -5px 0 -1px; } /* icon ink = 65% of its 20 box: 19 px → 12.4 px stars at a 14 px pitch, as measured */
+.ikd-stars img { width: 19px; height: 19px; margin-right: -5.1px; } /* 2026-12-19: price −3, rating row −1, stars −2 and pitch −0.5 = the capture's ink boxes (.qa/preview/pdp/ink.js) */
+.ikd-stars img { display: block; }
+
+.ikd-h { left: 16px; font-size: 14px; font-weight: 700; line-height: 22px; letter-spacing: -0.025em; }
+.ikd-sizes { top: 734px; left: 16px; display: flex; gap: 13px; }
+.ikd-size { display: grid; place-items: center; align-content: center; gap: 1px; width: 102px; height: 48px; border-radius: 12px; background: #fff; box-shadow: 0 2px 12px rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.04); color: var(--ikd-mute); font-size: 14px; font-weight: 400; line-height: 19px; letter-spacing: -0.025em; transition: transform 160ms var(--ease-out), color 200ms; }
+.ikd-size b { font-size: 13px; font-weight: 400; letter-spacing: -0.04em; }
+.ikd-size[aria-checked="true"] { box-shadow: 0 2px 14px rgb(0 0 0 / 0.14), 0 0 0 0.5px rgb(0 0 0 / 0.08); color: #111; font-weight: 600; } /* the original marks the selection by ink text + a slightly deeper shadow, no outline */
+.ikd-size[aria-checked="true"] b { font-weight: 600; }
+
+.ikd-dhead { top: 844px; left: 16px; display: flex; align-items: center; gap: 12px; width: 358px; height: 22px; font-size: 14px; font-weight: 500; letter-spacing: -0.025em; }
+.ikd-dhead h5 { margin: 0; font-size: 14px; font-weight: 700; }
+.ikd-dhead i { width: 1px; height: 14px; background: #ccc; }
+.ikd-dhead button { color: var(--ikd-mute); font-weight: 500; }
+.ikd-dhead .ikd-more { margin-left: auto; color: #111; }
+.ikd-desc { top: 877px; left: 16px; width: 358px; color: #111; font-size: 13px; line-height: 20.8px; letter-spacing: -0.025em; } /* the original's 3 rows are set as rows (PdpApp DESC_ROWS) */
+.ikd-desc span { display: block; white-space: nowrap; }
+.ikd-desc .ikd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.ikd-rhead { top: 993px; left: 16px; display: flex; align-items: center; gap: 6px; width: 358px; height: 24px; font-size: 14px; letter-spacing: -0.025em; }
+.ikd-rhead b { font-weight: 700; }
+.ikd-rhead svg { margin-left: auto; }
+.ikd-rv { top: 1030px; left: 15.5px; display: flex; gap: 7.6px; }
+.ikd-rv__img { flex: none; overflow: hidden; border-radius: 8px; transition: transform 160ms var(--ease-out); }
+.ikd-rv__img img { display: block; width: 120.6px; height: 124px; }
+.ikd-rv__img:last-child img { width: 118.4px; }
+
+.ikd-svc { left: 16px; display: grid; grid-template-columns: 24px 1fr; column-gap: 4px; row-gap: 6px; align-items: center; font-size: 14px; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap; }
+.ikd-svc b { font-weight: 600; }
+.ikd-svc span { grid-column: 2; color: #000; font-size: 14px; font-weight: 400; }
+.ikd-svc2 { top: 1234px; left: 318px; width: 72px; height: 50px; }
+
+.ikd-card { left: 16px; width: 358px; border-radius: 12px; background: #fff; box-shadow: 0 2px 16px rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.04); overflow: hidden; }
+.ikd-card--acc { top: 1486px; height: 218px; }
+.ikd-card--rel { top: 1718px; height: 260px; }
+.ikd-card__head { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 18px 0 12.6px; font-size: 14px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+.ikd-acc { position: relative; display: flex; gap: 24px; margin-top: 36px; padding-left: 24px; }
+.ikd-acc__item { display: flex; flex: none; flex-direction: column; align-items: center; width: 100px; text-align: center; transition: transform 160ms var(--ease-out); }
+.ikd-acc__item img { width: 100px; height: 60px; }
+.ikd-acc__name { display: flex; flex-direction: column; justify-content: center; height: 30px; margin-top: 23px; font-size: 12px; font-weight: 400; line-height: 14.4px; letter-spacing: -0.025em; white-space: nowrap; }
+.ikd-acc__item b { margin-top: 7px; font-size: 13px; font-weight: 600; line-height: 18px; letter-spacing: -0.025em; }
+.ikd-acc__cut { position: absolute; top: 0; left: 270px; width: 77px; height: 138px; }
+.ikd-rel { display: block; width: 364px; height: 68px; margin: 22px 0 0 -3px; }
+
+/* floating purchase bar (fixed in the screen, the original's 720–764) */
+.ikd-buy { position: absolute; z-index: 24; top: 719px; left: 18px; right: 16px; display: flex; gap: 12px; align-items: center; }
+.ikd-buy__like { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; background: rgb(255 255 255 / 0.85); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 8px 24px rgb(0 0 0 / 0.14); transition: transform 160ms var(--ease-out); }
+.ikd-buy__like img { width: 24px; height: 24px; }
+.ikd-buy__cta { flex: 1; height: 44px; border-radius: 22px; background: #111; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 0; transition: transform 160ms var(--ease-out); }
+.ikd-buy__cta span { margin-left: 10px; font-weight: 500; }
+
+/* callout slots (layout-stable targets for the Preview callout engine, page coordinates) */
+.ikd-slot { pointer-events: none; }
+.ikd-slot--info { top: 512px; left: 0; width: 16px; height: 126px; } /* 15 · main info block, dot at the bullets (Figma y 572) */
+.ikd-slot--gap { top: 781px; left: 0; width: 16px; height: 66px; } /* 16 · the gap around the divider 814 (Figma y 815) */
+.ikd-slot--rv { top: 1032px; left: 0; width: 16px; height: 120px; } /* 17 · photo reviews (Figma y 1099) */
+.ikd-slot--card { top: 1486px; left: 16px; width: 1px; height: 40px; } /* 18 · the accessory card edge, at its header */
+.ikd-slot--prod { top: 1552px; left: 38px; width: 100px; height: 60px; } /* 19 · the first related product */
+
+/* guide demo (dm=guide): structure made visible inside the app, driven by data-g on .ikd. One guide per step. */
+.ikd-guides { inset: 0 auto auto 0; width: 390px; height: 1953px; pointer-events: none; z-index: 2; }
+.ikd-guides > * { position: absolute; }
+.ikd-order { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--ikd-blue); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; opacity: 0; transform: scale(0.6); transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out); }
+.ikd-order::after { content: attr(data-k); }
+.ikd-order[data-k="1"] { top: 511px; left: 148px; }
+.ikd-order[data-k="2"] { top: 846px; left: 128px; }
+/* 3 · 4 (fix 2026-12-19, user: they sat on 「(53)」 and against the card chevron): every marker follows the end of its
+   group's heading row at the same 13 px gap as marker 2 (after 「치수」), centred on that row — 3 after 「(53)」
+   (ink 133–158 → 171), 4 after the accessory card title (ink 29–287, row centre 1508 → 300 / 1499), clear of the
+   chevron (336–356). Measured with .qa/r9/m.sh. */
+.ikd-order[data-k="3"] { top: 996px; left: 171px; }
+.ikd-order[data-k="4"] { top: 1499px; left: 300px; }
+.ikd[data-g^="o"] .ikd-order[data-k="1"],
+.ikd[data-g="o2"] .ikd-order[data-k="2"],
+.ikd[data-g="o3"] .ikd-order[data-k="2"],
+.ikd[data-g="o3"] .ikd-order[data-k="3"],
+.ikd[data-g="o4"] .ikd-order:is([data-k="2"], [data-k="3"], [data-k="4"]) { opacity: 1; transform: none; }
+.ikd-gap { left: 0; width: 390px; border-block: 1px dashed rgb(0 149 224 / 0.55); background: rgb(0 149 224 / 0.07); opacity: 0; transform: scaleX(0); transform-origin: 0 50%; transition: transform 420ms var(--ease-out), opacity 260ms var(--ease-out); }
+.ikd[data-g="gaps"] .ikd-gap { opacity: 1; transform: none; }
+.ikd[data-g="gaps"] .ikd-gap:nth-child(n + 6) { transition-delay: 80ms; }
+.ikd-outline { top: 1484px; left: 14px; width: 362px; height: 222px; border: 1.5px dashed var(--ikd-blue); border-radius: 14px; opacity: 0; transition: opacity 360ms var(--ease-out); }
+.ikd[data-g="card"] .ikd-outline,
+.ikd[data-g="pair"] .ikd-outline { opacity: 1; }
+/* 17 · the reviews in focus: the rest of the page at 30% (the approved inactive level) */
+.ikd-scroll > :is(.ikd-hero, .ikd-dots, .ikd-pill, .ikd-info, .ikd-h, .ikd-sizes, .ikd-dhead, .ikd-desc, .ikd-svc, .ikd-svc2, .ikd-card) { transition: opacity 360ms var(--ease-out); }
+.ikd[data-g="rv"] .ikd-scroll > :is(.ikd-hero, .ikd-dots, .ikd-pill, .ikd-info, .ikd-h, .ikd-sizes, .ikd-dhead, .ikd-desc, .ikd-svc, .ikd-svc2, .ikd-card) { opacity: 0.3; }
+/* 19 · the related products in focus inside their card: header and the cut 3rd item wait at 30% */
+.ikd-acc__item,
+.ikd-acc__cut,
+.ikd-card__head { transition: opacity 360ms var(--ease-out), transform 160ms var(--ease-out); }
+.ikd[data-g="prod"] .ikd-card--acc .ikd-card__head,
+.ikd[data-g="prod"] .ikd-card--acc .ikd-acc__cut,
+.ikd[data-g="prod"] .ikd-card--acc .ikd-acc__item:not(:first-child) { opacity: 0.3; }
+
+/* push entry: the PDP page slides in over the PLP screen on the drive clock (--push 0 → 1); the PLP screen is a live,
+   inert PlpApp in the hand-off state (the confirmed P6 rule) */
+.ikd-from { position: absolute; inset: 0; z-index: 0; transform: translateX(calc((var(--push) * -30%))); }
+.ikd-from::after { content: ""; position: absolute; inset: 0; z-index: 50; background: #000; opacity: calc(var(--push) * 0.25); pointer-events: none; }
+.ikd[data-pushed] .ikd-from { visibility: hidden; }
+.ikd-from .ika { --s: 1; width: 390px; height: 844px; }
+.ikd-from .ika-device { width: 390px; height: 844px; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.ikd-from .ika-screen::before { display: none; }
+.ikd-page { transform: translateX(calc((1 - var(--push)) * 100%)); box-shadow: -12px 0 32px rgb(0 0 0 / calc((1 - var(--push)) * 0.25)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ikd-order,
+  .ikd-gap,
+  .ikd-outline,
+  .ikd-scroll > *,
+  .ikd-acc__item,
+  .ikd-acc__cut,
+  .ikd-card__head { transition: none; }
+}

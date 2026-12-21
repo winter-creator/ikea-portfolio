@@ -1,0 +1,2 @@
+/* Integrated portfolio only (2026-12-21): infinite loops pause while their section is off screen (OffscreenPause.tsx) */
+[data-pf-off] :is(.hy-part, .isf-art, .ika-ideas__track) { animation-play-state: paused; }

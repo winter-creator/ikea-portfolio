@@ -1,0 +1,66 @@
+/* Overview · 08-A+ Photorealistic pendant (FINAL). Values = the user's edited Figma 07-E (46:676) at 1920, as approved in
+   the 08-A+ comparison: body 16 / 1.6 / −0.4992px, paragraph gap 32, purpose 20 / 1.5 / −0.72px, heading line-height 1,
+   index → heading 54.8, block 12.6px above centre. Shade 88px visible (photo width = sw × 408/381, cord = sw × 10/381).
+   Motion state comes from OverviewPendant.tsx as --e / --rad / --lit (opacity / mask only: no layout ever moves). */
+
+/* selectors are (0,2,x) where a host page has generic rules (e.g. .ovr p / .ovr h3 on the comparison page) */
+/* section: the confirmed .ov keeps its crossfade background and padding; the pendant centres in it and clips the cord */
+.ov.ov--pendant { justify-items: stretch; align-content: center; overflow: clip; text-align: left; }
+
+.ovp {
+  --sw: 88px;
+  --lw: calc(var(--sw) * 408 / 381);
+  --lh: calc(var(--lw) * 258 / 408);
+  --lamp-top: 30px;
+  --feather: 96px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto clamp(0px, 2.52svh, 27.2px);
+}
+.ovp > :not(.ovp__lamp) { position: relative; z-index: 1; }
+.ovp :is(.ovp__process, .ovp__goal) p { margin: 0; color: #333; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.4992px; word-break: keep-all; text-wrap: pretty; }
+
+.ovp__head { grid-column: 1; grid-row: 1 / span 2; justify-self: end; align-self: start; display: grid; justify-items: end; gap: clamp(20px, 5.07svh, 54.8px); padding-right: 56px; text-align: right; }
+.ovp__index { display: flex; gap: 23px; margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.ovp__index-title { color: var(--blue); }
+.ovp .ovp__title { margin: 0; font-size: clamp(40px, 3.33vw, 64px); font-weight: 700; line-height: 1; letter-spacing: -0.04em; text-wrap: balance; }
+.ovp__title span { display: block; }
+
+.ovp__process { grid-column: 2; grid-row: 1; display: grid; align-content: start; gap: 32px; width: min(746.8px, 100%); padding-left: 28px; }
+.ovp__goal { grid-column: 2; grid-row: 2; max-width: 528px; margin-top: calc(var(--lamp-top) + var(--lh) + 34px); padding-left: 28px; }
+.ovp .ovp__goal p { color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: -0.72px; }
+
+/* lamp: anchor (static, its top = rest position) > body (moved by the scroll) > cord, light, OFF photo, ON photo */
+.ovp__lamp { position: absolute; grid-column: 1 / -1; grid-row: 2; left: 50%; top: var(--lamp-top); width: var(--lw); margin-left: calc(var(--lw) / -2); z-index: 0; pointer-events: none; mix-blend-mode: multiply; } /* multiply drops the photos' white ground on the stage colour; the photos stack inside the group, so the crossfade never darkens twice */
+.ovp__body { position: relative; }
+.ovp:not([data-f]) .ovp__body { visibility: hidden; } /* before the first paint the lamp must not sit at its rest place */
+.ovp__cord { position: absolute; bottom: 100%; left: 50%; width: calc(var(--sw) * 10 / 381); height: 300svh; translate: -50% 0; background: #080808; } /* continues the photo's own cord; the section clips it at its top edge */
+.ovp__img { display: block; width: 100%; height: auto; }
+.ovp__on { position: absolute; inset: 0; opacity: var(--lit, 1); } /* same box as the OFF photo: registered pixel for pixel */
+.ovp__light { position: absolute; left: 50%; z-index: -1; top: calc(var(--sw) * 10 / 128); width: calc(var(--sw) * 460 / 128); height: calc(var(--sw) * 300 / 128); translate: -50% 0; opacity: var(--lit, 1); background: radial-gradient(closest-side, rgb(255 228 176 / 0.62), rgb(255 238 208 / 0.3) 45%, rgb(255 246 230 / 0) 100%); }
+
+/* Light Reveal: process by the lamp's passing, purpose by its light spreading from the rim centre (--bx / --by) */
+.ovp__p1,
+.ovp__p2 { opacity: var(--e, 1); }
+.ovp__goal p {
+  -webkit-mask-image: radial-gradient(circle at var(--bx, 0) var(--by, 0), #000 calc(var(--rad, 99999px) - var(--feather)), transparent var(--rad, 99999px));
+  mask-image: radial-gradient(circle at var(--bx, 0) var(--by, 0), #000 calc(var(--rad, 99999px) - var(--feather)), transparent var(--rad, 99999px));
+}
+
+@media (max-width: 900px) {
+  /* no mobile design for the lamp (as in 08-A+): stacked text, no lamp, no reveal */
+  .ovp { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .ovp > :not(.ovp__lamp) { grid-column: auto; grid-row: auto; margin: 0; padding: 0; justify-self: start; text-align: left; }
+  .ovp__head { justify-items: start; }
+  .ovp__process { width: auto; }
+  .ovp__lamp { display: none; }
+  .ovp :is(.ovp__p1, .ovp__p2, .ovp__goal p) { opacity: 1; -webkit-mask-image: none; mask-image: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ovp :is(.ovp__p1, .ovp__p2, .ovp__goal p) { opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .ovp .ovp__on,
+  .ovp .ovp__light { opacity: 1 !important; }
+}

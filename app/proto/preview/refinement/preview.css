@@ -1,0 +1,232 @@
+/* Section 06 · Preview — Main home comparison styles (A / B / C, 2026-12-17; NOT adopted). Roles copy the confirmed
+   sections; Sequenced timings copy the FINAL Insight (insight-final.css). One transform per rule (the CSS build drops
+   `translate` next to `transform`). */
+
+.pv {
+  --m: clamp(20px, 4.17vw, 80px);
+  --e-in: cubic-bezier(0.4, 0, 1, 1);
+  --e-move: cubic-bezier(0.37, 0, 0.63, 1);
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  background: #fff;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.pv :is(h2, h3, p, ol) { margin: 0; }
+.pv ol { list-style: none; padding: 0; }
+
+/* roles */
+.pv-index { display: flex; gap: 23px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.pv-index__t { color: var(--blue); }
+.pv-kicker { color: var(--blue); font-size: 14px; font-weight: 700; line-height: 1.2; letter-spacing: 0.04em; }
+.pv-heading { font-size: clamp(30px, 2.3vw, 44px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; text-wrap: balance; }
+.pv-body { max-width: 640px; color: #333; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.4992px; text-wrap: pretty; }
+
+/* note = number + body-role text */
+.pv-note { box-sizing: border-box; display: grid; grid-template-columns: auto 1fr; gap: 12px; width: 340px; text-align: left; }
+.pv-note__n { padding-top: 4px; color: var(--blue); font-size: 14px; font-weight: 700; line-height: 1.2; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.pv-note p { color: #333; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.03em; text-wrap: pretty; }
+
+/* callout lines */
+.pv-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.pv-lines path { fill: none; stroke: #111; stroke-width: 1; }
+.pv-lines circle { fill: #111; }
+.pv-dev { position: relative; flex: none; }
+.pv-dev .ika { position: relative; }
+
+/* ── A · Refined Steps ── */
+.pva-grid { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 var(--m); }
+.pva-l { display: grid; justify-items: end; padding-right: 56px; }
+.pva-head { display: grid; justify-items: end; gap: clamp(14px, 2.6svh, 28px); min-height: 100svh; align-content: center; text-align: right; }
+.pva-head .pv-body { max-width: 520px; }
+.pv-body--pre { white-space: pre-line; }
+/* Part intro body = Lead + Detail (proposal 2026-12-19; PartBody). One reading group under the heading:
+   lead = the key message in the rail's mini-quote role (20/700/1.5 ink), so it is read right after the quote;
+   detail = the supporting sentences one paragraph per meaning, quieter (16/500/1.6 #555, 6.9:1 on #fff), 10px apart;
+   lead → detail 16px (< heading → lead), so lead and detail read as one body and the lead as its first line. */
+.pv-intro { display: grid; justify-items: end; gap: 16px; max-width: 520px; }
+.pv-lead { color: var(--ink, #111); font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: -0.03em; text-wrap: balance; }
+.pv-detail { display: grid; justify-items: end; gap: 10px; }
+.pv-detail p { color: #555; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.4992px; text-wrap: pretty; }
+/* Part intro body v2 = Key Echo (proposal 2026-12-19 round 2, default; PartBody ph="key"). Tuning tokens for Figma
+   fine-tuning live on .pva-head (one place for every part). One reading group under the heading, no rule or box:
+   lead  = a conclusion moved first (Category only): 18/600 ink, one step under the heading, above the text;
+   text  = the meaning-unit paragraphs, quiet (16/500/1.6 #666, 5.7:1 on #fff);
+   key   = the original's own phrase that answers the quote, ink 600 inside the text (the body reads as the answer);
+   close = a result paragraph that ends the narrative (PLP), ink 500 — same size as text, so no second headline. */
+.pva-head, .pvs-head {
+  /* user's Figma edit 2026-12-21 (Part Head Body 100:664 / 708 / 740 / 764 / 804): line-height 160 → 150 %, paragraphs
+     separated by one blank line (16 × 1.5 = 24 px), manual line breaks kept, body width = its own lines */
+  --pv-in-w: 520px; --pv-in-gap: 24px; --pv-lead-gap: 18px;
+  --pv-lead-fs: 18px; --pv-lead-fw: 600; --pv-lead-lh: 1.55; --pv-lead-c: var(--ink, #111);
+  --pv-tx-fs: 16px; --pv-tx-fw: 500; --pv-tx-lh: 1.5; --pv-tx-ls: -0.4992px; --pv-tx-c: #666;
+  --pv-key-c: var(--ink, #111); --pv-key-fw: 600; --pv-close-c: var(--ink, #111);
+}
+.pv-intro2 { display: grid; justify-items: end; gap: var(--pv-in-gap); max-width: 100%; }
+.pv-p { max-width: var(--pv-in-w); color: var(--pv-tx-c); font-size: var(--pv-tx-fs); font-weight: var(--pv-tx-fw); line-height: var(--pv-tx-lh); letter-spacing: var(--pv-tx-ls); text-wrap: pretty; }
+/* a paragraph with the user's own line breaks: lines as written (wraps only if the column is narrower) */
+.pv-p--br { max-width: none; white-space: pre-line; }
+/* a body the user broke by hand is sized by its own lines (Figma: hugging text), so no paragraph in it is capped at
+   520 (PLP: its last paragraph is one line in Figma) */
+.pv-intro2:has(.pv-p--br) .pv-p { max-width: none; }
+/* the web font sets those lines 10–17 px wider than Figma's hug box (PLP 784 / PDP 755 / Payment 761 vs 774 / 745 / 754),
+   past the 744 px column at 1920: the body may reach up to 48 px past the column, to the left only (the right edge stays
+   on the column; never closer than 16 px to the viewport edge), so the user's lines stay whole. A narrower column still
+   wraps them (1440 / 1536). */
+.pv-intro2:has(.pv-p--br) { max-width: none; margin-left: calc(-1 * clamp(0px, var(--m) - 16px, 48px)); }
+.pvp[data-flat] .pv-intro2:has(.pv-p--br) { margin-left: -16px; margin-right: -16px; }
+/* Sub Title fills the body's width (Figma: Sub Title FILL in the hugging head) and never widens it */
+.pv-p--lead { width: 0; min-width: 100%; max-width: none; margin-bottom: calc(var(--pv-lead-gap) - var(--pv-in-gap)); color: var(--pv-lead-c); font-size: var(--pv-lead-fs); font-weight: var(--pv-lead-fw); line-height: var(--pv-lead-lh); letter-spacing: -0.03em; text-wrap: balance; }
+.pv-p--close { color: var(--pv-close-c); }
+.pv-key { color: var(--pv-key-c); font-weight: var(--pv-key-fw); }
+.pva-beat { display: grid; align-content: center; gap: 28px; min-height: 52svh; }
+.pva-beat .pv-note { opacity: 0.3; transition: opacity 360ms var(--e-out); }
+.pva-beat[data-on] .pv-note { opacity: 1; }
+.pva-beat:last-child { padding-bottom: 48svh; } /* the last block centres like the others, then the column ends */
+.pva-r { padding-left: 28px; }
+.pva-stick { position: sticky; top: 0; display: grid; align-items: center; height: 100svh; }
+
+/* ── B · Callout Stage ── */
+.pvb-track { position: relative; height: calc(100svh + var(--n) * 60svh); }
+.pvb-stick { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.pvb-intro { position: absolute; inset: 0; box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: clamp(14px, 2.6svh, 28px); padding: 64px var(--m); text-align: center; transition: opacity 480ms var(--e-out) 480ms, transform 520ms var(--e-out) 480ms; }
+.pvb-intro[aria-hidden="true"] { opacity: 0; transform: translateY(-16px); pointer-events: none; transition: opacity 240ms var(--e-in), transform 280ms var(--e-in); }
+.pvb-intro .pv-index { margin-bottom: clamp(0px, 1svh, 12px); }
+.pvb-mini { position: absolute; top: 56px; left: var(--m); display: grid; gap: 6px; transition: opacity 440ms var(--e-out) 600ms; }
+.pvb-mini[aria-hidden="true"] { opacity: 0; transition: opacity 200ms var(--e-in); }
+.pvb-mini__q { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+.pvb-mini__c { color: #767676; font-size: 13px; font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.pvb-devwrap { position: absolute; top: 50%; left: 50%; opacity: 0; transform: translate(-50%, calc(-50% + 40svh)); transition: transform 760ms var(--e-move) 160ms, opacity 360ms var(--e-in) 160ms; }
+.pvb-devwrap[data-in] { opacity: 1; transform: translate(-50%, -50%); transition: transform 760ms var(--e-move) 160ms, opacity 480ms var(--e-out) 200ms; }
+.pvb-note { position: absolute; top: 0; left: 0; opacity: 0; transform: translateY(8px); transition: opacity 160ms var(--e-in), transform 160ms var(--e-in); }
+.pvb-note[data-on] { opacity: 1; transform: none; transition: opacity 400ms var(--e-out), transform 520ms var(--e-out); transition-delay: calc(880ms + var(--j, 0) * 140ms); }
+
+/* ── C · Content-linked ── */
+.pvc-intro { box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: clamp(14px, 2.6svh, 28px); min-height: 70svh; padding: 96px var(--m) 32px; text-align: center; }
+.pvc-track { position: relative; height: calc(100svh + var(--range, 2000px)); }
+.pvc-stick { position: sticky; top: 0; display: grid; place-items: center; height: 100svh; overflow: clip; }
+.pvc .ika-scroll { overflow-y: hidden; } /* the page scroll drives it */
+.pvc-note { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 240ms var(--e-in); }
+.pvc-note[data-seen="1"] { opacity: 0.3; transition: opacity 360ms var(--e-out); }
+.pvc-note[data-seen="1"][data-on],
+.pvc-note[data-live="1"] { opacity: 1; }
+.pvc-note[data-live="0"] { opacity: 0; transition: opacity 240ms var(--e-in); } /* tab bar note: only at the start (the bar is always on screen) */
+
+/* static (Reduced Motion / ≤ 900px) */
+.pvs { box-sizing: border-box; display: grid; justify-items: center; gap: 48px; max-width: 880px; margin: 0 auto; padding: 96px var(--m); }
+.pvs-head { display: grid; justify-items: center; gap: 20px; text-align: center; }
+.pvs-notes { display: grid; gap: 20px; }
+.pvs-notes .pv-note { width: min(560px, 100%); }
+
+/* comparison page frame */
+.pvx-gap { display: grid; place-items: center; height: 50svh; background: #fafafa; color: #9a9a9a; font-size: 13px; }
+
+/* ── A+ exploration (2026-12-18; NOT adopted) — base A, the app's blue is-spot ring removed ── */
+.pvp-beat__in { display: grid; justify-items: end; gap: 28px; }
+.pvp-ov { position: absolute; z-index: 3; overflow: hidden; pointer-events: none; }
+.pvp-hole { position: absolute; top: 0; left: 0; opacity: 0; box-shadow: 0 0 24px 2000px rgb(17 17 17 / 0.4); transition: opacity 480ms var(--e-out); will-change: transform; }
+.pvp[data-fx="spot"] .pvp-ov[data-on="1"] .pvp-hole { opacity: 1; }
+.pvp-thumb { position: absolute; left: -25%; right: -25%; bottom: -38%; height: 78%; border: 2px dashed rgb(255 255 255 / 0.95); border-radius: 50%; background: radial-gradient(closest-side, rgb(17 17 17 / 0.16), rgb(17 17 17 / 0.04)); filter: drop-shadow(0 0 1.5px rgb(17 17 17 / 0.45)); opacity: 0; }
+.pvp-thumb span { position: absolute; top: 0; left: 50%; padding: 4px 10px; border-radius: 999px; background: #fff; color: #111; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; transform: translate(-50%, -50%); }
+.pvp-dot { position: absolute; top: 0; left: 0; border-radius: 50%; background: rgb(17 17 17 / 0.22); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 4px 14px rgb(0 0 0 / 0.18); opacity: 0; }
+
+/* Local Zoom: the scroller (or the tab bar) scales inside the screen; the top chrome stays crisp */
+.pvp[data-fx="zoom"] .ika-scroll { will-change: transform; }
+.pvp[data-fx="zoom"] .ika-bottom { transform-origin: 50% 100%; }
+
+/* Depth Focus: everything but the explained module blurs and recedes */
+/* chrome: only its content recedes (its white ground stays, so nothing ghosts through) */
+.pvp[data-fx="depth"] :is(.ika-mod, .ika-top > *, .ika-bottom) { transition: filter 520ms var(--e-out), opacity 520ms var(--e-out); }
+.pvp[data-fx="depth"][data-focus] :is(.ika-mod, .ika-top > *, .ika-bottom) { filter: blur(2.5px); opacity: 0.35; }
+.pvp[data-fx="depth"][data-focus="hero"] [data-mod="hero"],
+.pvp[data-fx="depth"][data-focus="new"] [data-mod="new"],
+.pvp[data-fx="depth"][data-focus="news"] [data-mod="news"],
+.pvp[data-fx="depth"][data-focus="deck"] [data-mod="deck"],
+.pvp[data-fx="depth"][data-focus="ideas"] [data-mod="ideas"],
+.pvp[data-fx="depth"][data-focus="tabbar"] [data-mod="tabbar"] { filter: none; opacity: 1; }
+
+/* ly=align — each step pins at the reading line; the device brings its UI to the same height */
+.pvp--align .pva-beat { display: block; min-height: 64svh; }
+.pvp--align .pvp-beat__in { position: sticky; top: 50svh; transform: translateY(-50%); }
+
+/* ly=rail — part name + quote stay on top, all notes stay visible, the page scroll only advances the step */
+.pvp-railtrack { justify-self: stretch; height: calc(100svh + var(--n) * 52svh); }
+.pvp-railstick { position: sticky; top: 0; display: grid; align-content: center; justify-items: end; gap: clamp(24px, 4svh, 48px); height: 100svh; }
+.pvp-mini { display: grid; justify-items: end; gap: 6px; text-align: right; }
+.pvp-mini__q { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+.pvp-list,
+.pvp-group { display: grid; justify-items: end; gap: clamp(10px, 1.8svh, 20px); }
+.pvp--rail .pv-note { width: 380px; }
+.pvp-group .pv-note { opacity: 0.3; transition: opacity 360ms var(--e-out); }
+.pvp-group[data-on] .pv-note { opacity: 1; }
+
+/* ly=rail callouts (useRailCallouts): viewport-fixed layer, drawn only while the rail is stuck */
+.pvp-lines { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pvp-lines path { fill: none; stroke: #111; stroke-width: 1; }
+.pvp-lines circle { fill: #111; stroke: #fff; stroke-width: 1.5; paint-order: stroke; }
+
+/* ── Preview common spec (preview/SPEC.md) · P1 BNB = the Cover's icon-only tab bar (hybrid.css .hy-cover rule, copied
+   for every Preview part): titles visually hidden (still the buttons' accessible names), icon box centred in the 52px tab */
+/* App UI font + Main home type: shared by every Live Device since 2026-12-19 (_app/fonts.ts, _app/app.css). */
+/* a part off screen (data-off, set by the callout engine's observer) pauses its CSS animations (final integration) */
+.pv[data-off] * { animation-play-state: paused !important; }
+.pv .ika-tab { align-content: center; padding-top: 0; }
+.pv .ika-tab > span:not(.ika-tab__icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* P1 · active icon follows the app's current page (2026-12-18). The Figma icons carry fixed colours (홈 #0088FF, others
+   #0D0D0D), so the icon is drawn as its own SVG mask filled with currentColor: the original image content is moved out
+   of its box, the same file masks the background. Active = the confirmed blue (#0088FF = --ika-accent, original
+   54:1929 BNB), others #0D0D0D; the colour moves with the selection pill (420ms drawer). The fill is set on the img
+   itself: next/image puts an inline color: transparent on it, so currentColor would be transparent. */
+.pv .ika-tab__icon img { background-color: #0d0d0d; transition: background-color 420ms var(--ease-drawer); object-position: -999px 0; -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+.pv .ika-tab[aria-current="page"] .ika-tab__icon img { background-color: var(--ika-accent); }
+.pv .ika-tab__icon img[src$="home-bf670.svg"] { --m: url("/figma/home-bf670.svg"); }
+.pv .ika-tab__icon img[src$="home-e1d59.svg"] { --m: url("/figma/home-e1d59.svg"); }
+.pv .ika-tab__icon img[src$="home-da4dd.svg"] { --m: url("/figma/home-da4dd.svg"); }
+.pv .ika-tab__icon img[src$="home-3b746.svg"] { --m: url("/figma/home-3b746.svg"); }
+
+/* ── Preview · Main home top bar = the redesigned (To-Be) GNB, Figma 54:2038 in "home design(preview)" 54:2024
+   (2026-12-18). The shared app CSS keeps the As-Is GNB for the other prototypes. Values from Figma:
+   bar 48 tall (py 8), logo 80×32.4 at left 16; camera + cart sit in one capsule 88×44 (px 8, gap 8, icons 32),
+   right edge 16 (pr 2 + 14), radius 296, fill = #fff 65% · #ddd color-burn · #f7f7f7 darken (= #f7f7f7 on the white
+   bar), shadow 0 8 40 #0000001f. Buttons keep a 40×44 hit area; icon centres stay at the Figma 24 / 64 px. */
+.pv .ika-gnb { height: 48px; padding: 0 16px; }
+.pv .ika-gnb__actions { gap: 0; height: 44px; padding: 0 4px; border-radius: 296px; background: #f7f7f7; box-shadow: 0 8px 40px rgb(0 0 0 / 0.12); }
+.pv .ika-gnb .ika-iconbtn { width: 40px; height: 44px; }
+
+/* P1c · BNB position = the Figma To-Be tab bar (APPROVED 2026-12-19, every Preview part: Main home, Category, PLP, PDP,
+   Payment). Figma 54:2262 "Tab Bar" (80 tall at the screen bottom): pill 302 × 56 and search 56 at y 776–832, 12 from
+   the sides, gap 8 — the same position on the Category (60:117), PLP (60:193) and PDP (61:1343) mockups. The Cover
+   icon-only bar it replaces sat 18 px higher (pill 60 at 758–818). Icon-only design and the active-icon rule are
+   unchanged. Scoped to .pv: the Cover / Showcase keep their own bar. */
+.pv .ika-bottom { padding: 12px; }
+.pv .ika-tabbar { gap: 8px; }
+.pv .ika-tab { height: 48px; }
+.pv .ika-tabbar__search { width: 56px; height: 56px; border-radius: 28px; }
+
+/* ≤ 900 px (user decision 2026-12-19): every Preview part is one static column like Main home's StaticPreview (.pvs):
+   head → live device (direct manipulation kept, no demo) → all notes at full ink. No sticky rail, no lines, no touch
+   dot, no stage state (usePreviewStill `flat`). data-flat is only set at ≤ 900 px; the media query guards it twice. */
+@media (max-width: 900px) {
+  .pvp[data-flat] .pva-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 48px; max-width: 880px; padding: 96px var(--m); }
+  .pvp[data-flat] .pva-l { display: contents; }
+  .pvp[data-flat] .pva-head { order: 0; justify-items: center; min-height: 0; text-align: center; }
+  .pvp[data-flat] .pva-r { order: 1; padding-left: 0; }
+  .pvp[data-flat] .pva-stick { position: static; height: auto; }
+  .pvp[data-flat] .pvp-railtrack { order: 2; justify-self: center; height: auto; }
+  .pvp[data-flat] .pvp-railstick { position: static; justify-items: center; height: auto; }
+  .pvp[data-flat] .pvp-mini { display: none; }
+  .pvp[data-flat] :is(.pvp-list, .pvp-group) { justify-items: stretch; gap: 20px; }
+  .pvp[data-flat] .pv-note { width: min(560px, 100%); opacity: 1; }
+  .pvp[data-flat] :is(.pvp-lines, .pvp-ov) { display: none; }
+}
+
+/* ≤ 900 px static policy (user 2026-12-19): the Main home ideas marquee is the last motion left in Preview there —
+   stopped at its first frame. Desktop marquee (approved) unchanged; other sections not affected (.pv scope). */
+@media (max-width: 900px) {
+  .pv .ika-ideas__track { animation: none; }
+}
+
+/* Title → Sub Title → Body in the centred static heads (StaticPreview, ≤ 900 px flat parts) */
+.pvs-head .pv-intro2,
+.pvp[data-flat] .pva-head .pv-intro2 { justify-items: center; text-align: center; }

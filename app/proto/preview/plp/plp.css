@@ -1,0 +1,120 @@
+/* Section 06 · Preview — Product Listing Page live app (exploration 2026-12-18). Values measured on the original
+   phone mockup 60:193 (raw 1419 × 2796, 3.023 px per app px); see PlpApp.tsx. Shell = the shared .ika device.
+   Type sizes from ink WIDTHS against a side-by-side render (.qa/preview/plp/shots/cmp-head.png): label 11, heading 20,
+   name 13.5, details 12, price 15 (ink heights alone over-read them). */
+.ikp { --ikp-blue: #0095e0; --push: 1; }
+.ikp-page { position: absolute; inset: 0; z-index: 1; background: var(--ika-bg); }
+.ikp-top { height: 98px; background: #fff; }
+.ikp-bar { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 16px; }
+/* back = one glass circle, camera + cart = the To-Be GNB capsule (Figma 54:2038 values, preview.css .pv .ika-gnb) */
+.ikp-back,
+.ikp-caps { height: 44px; border-radius: 296px; background: #f7f7f7; box-shadow: 0 8px 40px rgb(0 0 0 / 0.12); }
+.ikp-back { display: grid; place-items: center; width: 44px; color: #111; }
+.ikp-caps { display: flex; padding: 0 4px; }
+.ikp-caps .ika-iconbtn { width: 40px; height: 44px; }
+
+/* vertical page scroll (2026-12-19): only the original's first screen is known, so the list ends with the second row
+   (images + names, nothing invented). The bottom space is the shared app scroller's (.ika-scroll 120 = the floating
+   tab bar box 764–844 since the To-Be position, 742–844 before + air; the value itself is unchanged), so the last names can be scrolled clear of the tab bar. */
+.ikp-scroll { padding: 104px 0 120px; overflow-x: hidden; overflow-y: auto; }
+.ikp-title { margin: 2px 0 0 16px; font-size: 24px; font-weight: 700; line-height: 36px; letter-spacing: -0.04em; }
+
+/* horizontal lists */
+.ikp-hs { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.ikp-hs::-webkit-scrollbar { display: none; }
+.ikp-hs[data-free] { scroll-snap-type: none; }
+.ikp-sub { margin-top: 18px; padding: 0 12px; scroll-padding-left: 12px; }
+.ikp-sub::after,
+.ikp-best::after { content: ""; flex: none; width: 1px; } /* end padding inside a flex scroller */
+.ikp-sub__item { display: flex; flex: none; flex-direction: column; align-items: center; width: 103px; padding-top: 6px; scroll-snap-align: start; }
+.ikp-sub__img { display: grid; place-items: center; width: 77px; height: 46px; padding: 4px 6px; } /* bed footprint 62–64 × 37 px, measured */
+.ikp-sub__img img { width: 100%; height: 100%; object-fit: contain; }
+.ikp-sub__label { margin-top: 10px; font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: -0.04em; white-space: nowrap; }
+.ikp-sub__item:active .ikp-sub__img { transform: scale(0.96); }
+
+.ikp-chips { display: flex; align-items: center; gap: 8.8px; height: 34px; margin-top: 31px; padding: 0 16px; }
+.ikp-chip { flex: none; height: 34px; border-radius: 17px; background: #fff; box-shadow: 0 2px 12px rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.04); font-size: 14px; font-weight: 500; letter-spacing: -0.025em; transition: transform 160ms var(--ease-out); }
+.ikp-chip:nth-child(1) { width: 67px; }
+.ikp-chip:nth-child(n + 2) { width: 55.5px; }
+.ikp-chip:active,
+.ikp-card:active { transform: scale(0.97); }
+.ikp-filter { display: grid; place-items: center; width: 30px; height: 34px; margin-left: 10px; }
+
+.ikp-h { display: flex; align-items: center; gap: 8px; height: 28px; margin: 31px 0 0 16px; color: var(--ikp-blue); font-size: 20px; font-weight: 700; line-height: 28px; letter-spacing: 0; }
+.ikp-h svg { color: #111; }
+
+.ikp-best { gap: 15px; margin-top: 16px; padding: 0 15px; scroll-padding-left: 15px; }
+.ikp-card { display: flex; flex: none; flex-direction: column; align-items: center; width: 150px; text-align: center; scroll-snap-align: start; transition: transform 160ms var(--ease-out); }
+.ikp-card__img { display: grid; place-items: center; width: 150px; height: 104px; padding: 7px 0 5px; }
+.ikp-card__img img { width: 115px; height: 92px; object-fit: contain; }
+.ikp-card__name { margin-top: 19px; font-size: 14px; font-weight: 500; line-height: 16.8px; letter-spacing: -0.025em; white-space: nowrap; }
+.ikp-card__desc { display: flex; flex-direction: column; margin-top: 8px; color: #787878; font-size: 13px; line-height: 15.6px; letter-spacing: -0.04em; white-space: nowrap; }
+.ikp-card__price { margin-top: 9px; color: #111; font-size: 14px; font-weight: 600; line-height: 16.8px; letter-spacing: -0.025em; }
+.ikp-card [data-part] { transition: opacity 360ms var(--ease-out); }
+
+.ikp-row2 { display: flex; gap: 15px; margin-top: 58px; padding: 0 15px; }
+.ikp-card--peek .ikp-card__img { height: 80px; padding: 0; }
+.ikp-card--peek .ikp-card__img img { height: 70px; }
+.ikp-card--peek .ikp-card__name { margin-top: 23px; }
+
+/* callout slots (layout-stable targets for the Preview callout engine) */
+.ikp-slot { position: absolute; pointer-events: none; }
+.ikp-slot--sub { top: 166px; left: 25px; width: 77px; height: 46px; } /* the product photo of the first subcategory icon (12) */
+.ikp-slot--info { top: 497px; left: 15px; width: 150px; height: 106px; } /* the first card's info column (13) */
+.ikp-slot--card { top: 385px; left: 15px; width: 150px; height: 92px; } /* the first card, entered at its image (14) */
+
+/* guide demo (pdm=guide): structure made visible inside the app, driven by data-g on .ikp */
+.ikp-guides { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* 13 = three row bands (name · details · price) that every card passes through; the dashed edges sit in the gaps
+   between the rows, so no guide crosses the text (a centre line struck through the 2nd details line) */
+.ikp-gl { position: absolute; left: 0; width: 390px; border-block: 1px dashed rgb(0 149 224 / 0.55); background: rgb(0 149 224 / 0.05); opacity: 0; transform: scaleX(0); transform-origin: 0 50%; transition: transform 420ms var(--ease-out), opacity 200ms ease; }
+.ikp-gl[data-row="name"] { top: 497px; height: 25px; }
+.ikp-gl[data-row="desc"] { top: 523px; height: 54px; }
+.ikp-gl[data-row="price"] { top: 578px; height: 25px; }
+.ikp[data-g="rows"] .ikp-gl { opacity: 1; transform: none; }
+.ikp[data-g="rows"] .ikp-gl[data-row="desc"] { transition-delay: 80ms; }
+.ikp[data-g="rows"] .ikp-gl[data-row="price"] { transition-delay: 160ms; }
+.ikp-order { position: absolute; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: var(--ikp-blue); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; opacity: 0; transform: scale(0.6); transition: opacity 240ms ease, transform 360ms var(--ease-out); }
+.ikp-order[data-k="1"] { top: 386px; left: 22px; }
+.ikp-order[data-k="2"] { top: 581px; left: 30px; }
+.ikp-order[data-k="3"] { top: 532px; left: 18px; }
+.ikp[data-g^="o"] .ikp-order[data-k="1"],
+.ikp[data-g="o2"] .ikp-order[data-k="2"],
+.ikp[data-g="o3"] .ikp-order[data-k="2"],
+.ikp[data-g="o3"] .ikp-order[data-k="3"] { opacity: 1; transform: none; }
+.ikp[data-bs] .ikp-order { opacity: 0 !important; } /* the list was moved by hand: the markers would point beside the card */
+/* reading order on the first card: image → price → details; the rest waits at 30% (the approved inactive level) */
+.ikp[data-g^="o"] .ikp-best .ikp-card:not(:first-child),
+.ikp[data-g="o1"] .ikp-best .ikp-card:first-child [data-part]:not([data-part="img"]),
+.ikp[data-g="o2"] .ikp-best .ikp-card:first-child [data-part="name"],
+.ikp[data-g="o2"] .ikp-best .ikp-card:first-child [data-part="desc"] { opacity: 0.3; }
+.ikp-best .ikp-card { transition: opacity 360ms var(--ease-out), transform 160ms var(--ease-out); }
+
+/* layout bleed (ply=bleed): the two lists continue beyond the device's right edge, as in the original annotation
+   images; the outside part is a mirror of the live list (same scrollLeft), 30% and fading out */
+.ikp-bleed { position: absolute; top: 12px; left: 12px; width: 1100px; height: 844px; pointer-events: none; clip-path: inset(0 0 0 402px); -webkit-mask-image: linear-gradient(90deg, #000 0, #000 402px, rgb(0 0 0 / 0.5) 470px, transparent 760px); mask-image: linear-gradient(90deg, #000 0, #000 402px, rgb(0 0 0 / 0.5) 470px, transparent 760px); }
+.ikp-bleed__row { position: absolute; left: 0; width: 1100px; opacity: 0.3; }
+.ikp-bleed__row--sub { top: 160px; }
+.ikp-bleed__row--best { top: 378px; }
+.ikp-bleed__track { display: flex; width: max-content; margin: 0; will-change: transform; }
+
+/* push entry (pin=push): the PLP page slides in over the Category screen on the drive clock (--push 0 → 1).
+   The Category screen is a live, inert CategoryApp in the hand-off state (2026-12-19; was a PNG capture): its own
+   bezel/scale is removed, so only its 390 × 844 screen sits under the page. Hidden once the push is complete. */
+.ikp-from { position: absolute; inset: 0; z-index: 0; transform: translateX(calc((var(--push) * -30%))); }
+.ikp-from::after { content: ""; position: absolute; inset: 0; z-index: 50; background: #000; opacity: calc(var(--push) * 0.25); pointer-events: none; }
+.ikp[data-pushed] .ikp-from { visibility: hidden; }
+.ikp-from .ika { --s: 1; width: 390px; height: 844px; }
+.ikp-from .ika-device { width: 390px; height: 844px; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.ikp-from .ika-screen::before { display: none; } /* the outer screen already draws the dynamic island */
+.ikp-page { transform: translateX(calc((1 - var(--push)) * 100%)); box-shadow: -12px 0 32px rgb(0 0 0 / calc((1 - var(--push)) * 0.25)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ikp-gl,
+  .ikp-order,
+  .ikp-card [data-part],
+  .ikp-best .ikp-card { transition: none; }
+}
+
+/* ── Preview part layout (VariantPLP) ── */
+.pvl-body { white-space: pre-line; } /* the original paragraph breaks of 60:192 */

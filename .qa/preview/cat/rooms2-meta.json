@@ -1,0 +1,44 @@
+{
+ "gaming": {
+  "w": 176.8,
+  "h": 38.8,
+  "labelDy": -0.3,
+  "masked": 7091
+ },
+ "kitchen": {
+  "w": 208,
+  "h": 59.4,
+  "labelDy": 0,
+  "masked": 3493
+ },
+ "kids": {
+  "w": 237.8,
+  "h": 99.8,
+  "labelDy": 0,
+  "masked": 9234
+ },
+ "living": {
+  "w": 240.5,
+  "h": 139.6,
+  "labelDy": -1,
+  "masked": 3477
+ },
+ "balcony": {
+  "w": 237.8,
+  "h": 99.5,
+  "labelDy": 0.2,
+  "masked": 12766
+ },
+ "bath": {
+  "w": 208,
+  "h": 59.4,
+  "labelDy": 0,
+  "masked": 5487
+ },
+ "dining": {
+  "w": 176.8,
+  "h": 39.5,
+  "labelDy": -0.3,
+  "masked": 6803
+ }
+}

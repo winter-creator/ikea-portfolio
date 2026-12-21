@@ -1,0 +1,85 @@
+/* Section 05 · Insight — FINAL (user-approved 2026-12-17). Own prefix (isf-) so it never mixes with the comparison
+   styles (/proto/insight/refinement loads both). Values = the approved comparison state ?opt=jh&ui=chip&mo=seq with
+   the final typography, resolved into one rule each. One transform per rule (the CSS build drops `translate` next to
+   `transform`). */
+
+.isf {
+  --m: clamp(20px, 4.17vw, 80px);
+  --e-in: cubic-bezier(0.4, 0, 1, 1); /* exit */
+  --e-move: cubic-bezier(0.37, 0, 0.63, 1); /* icon move = Sine in-out, as the site's 1200ms Sine */
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1); /* entry */
+  position: relative;
+  background: #fff;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.isf :is(h2, h3, h4, p, figure, blockquote) { margin: 0; }
+.isf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* roles (same as the confirmed sections) */
+.isf-index { display: flex; gap: 23px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.isf-index__t { color: var(--blue); }
+.isf-heading { font-size: clamp(30px, 2.3vw, 44px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; text-wrap: balance; }
+.isf-body { max-width: 640px; color: #333; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.4992px; text-wrap: pretty; }
+.isf-n { color: var(--blue); font-size: 14px; font-weight: 700; line-height: 1.2; letter-spacing: 0.04em; }
+.isf-title { font-size: clamp(30px, 2.4vw, 44px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+.isf-prob { max-width: 30em; color: #5d5d5d; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.03em; text-wrap: pretty; }
+
+/* track: sticky, 4 stages × 80svh. S = icon size, (hx, hy) = icon centre */
+.isf-track { --S: clamp(320px, 56svh, 600px); --hx: 34vw; --hy: 54svh; position: relative; height: calc(100svh + 4 * 80svh); }
+.isf-stick { position: sticky; top: 0; height: 100svh; overflow: clip; }
+
+/* ── Sequenced Scroll timeline (every stage change, both directions; transitions retarget, so fast / reverse
+   scroll never jumps):
+     0–160   quotes out (opacity, 8px down, ease-in)     0–240  text out (12px right) · intro out (−16px)
+   160–920   icon move 760ms Sine in-out; old icon fades 360 from 160, new one fades in 480 from 200
+   600–1160  text in (opacity 440, x 560, ease-out)    480–1000  intro in (back to Stage 01 only)
+   880 + 140·j  quotes in one by one (opacity 400, y 520, ease-out) → the last one settles ≈ 1540ms
+   The icon moves only after the quotes are gone. The icon's 6s float is the only continuous motion. */
+
+/* Stage 01: title only */
+.isf-intro { position: absolute; inset: 0; box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: clamp(14px, 2.6svh, 28px); padding: 64px var(--m); text-align: center; transition: opacity 480ms var(--e-out) 480ms, transform 520ms var(--e-out) 480ms; }
+.isf-intro[aria-hidden="true"] { opacity: 0; transform: translateY(-16px); pointer-events: none; transition: opacity 240ms var(--e-in), transform 280ms var(--e-in); }
+
+/* 3D render (hero / past / next) */
+.isf-obj { --x: var(--hx); --y: var(--hy); --k: 1; --o: 1; position: absolute; top: 0; left: 0; width: var(--S); opacity: var(--o); transform: translate(var(--x), var(--y)) translate(-50%, -50%) scale(var(--k)); transition: transform 760ms var(--e-move) 160ms, opacity 360ms var(--e-in) 160ms; }
+.isf-obj[data-pos="hero"] { transition: transform 760ms var(--e-move) 160ms, opacity 480ms var(--e-out) 200ms; }
+.isf-obj[data-pos="past"] { --y: -30svh; --k: 0.7; --o: 0; }
+.isf-obj[data-pos="next"] { --y: 130svh; --k: 0.7; --o: 0; }
+.isf-obj::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 4%; z-index: -1; height: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.1), transparent); }
+.isf-art { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; user-select: none; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .isf-art { animation: isf-float 6s ease-in-out infinite; }
+}
+@keyframes isf-float { 50% { translate: 0 -8px; } }
+
+/* solution text (right of the icon) */
+.isf-scene { position: absolute; inset: 0; pointer-events: none; }
+.isf-txt { position: absolute; top: 50%; left: calc(var(--hx) + var(--S) * 0.44 + 285px); display: grid; gap: 10px; width: min(520px, calc(100vw - var(--hx) - var(--S) * 0.44 - 285px - var(--m))); opacity: 0; transform: translate(12px, -50%); transition: opacity 200ms var(--e-in), transform 240ms var(--e-in); }
+.isf-scene[data-on] .isf-txt { opacity: 1; transform: translate(0, -50%); transition: opacity 440ms var(--e-out) 600ms, transform 560ms var(--e-out) 600ms; }
+
+/* quote slots: icon-safe point + anchor (Insight.tsx SLOTS) */
+.isf-quotes { position: absolute; top: var(--hy); left: var(--hx); }
+.isf-slot { position: absolute; top: 0; left: 0; width: max-content; transform: translate(calc(var(--x) * var(--S) + var(--xp) * 1px), calc(var(--y) * var(--S))) translate(calc(var(--ax) * -100%), calc(var(--ay) * -100%)); }
+.isf-slot--row { display: flex; align-items: flex-start; gap: 16px; }
+.isf-slot .isf-q { opacity: 0; transform: translateY(8px); transition: opacity 160ms var(--e-in), transform 160ms var(--e-in); }
+.isf-scene[data-on] .isf-slot .isf-q { opacity: 1; transform: none; transition: opacity 400ms var(--e-out), transform 520ms var(--e-out); transition-delay: calc(880ms + var(--j, 0) * 140ms); }
+
+/* Persona Message — avatar 36 (P no.) · gap 10 · subtitle 12/400/18 #6b7280 (age · gender) · gap 6 · bubble:
+   text 15/400/1.5 #1f1f1f, max 360px, balanced + keep-all, hugged to its widest line (useFitChips),
+   padding 11/16/12, radius 4 18 18 18 (the 4px corner points at the avatar), #f2f4f7 */
+.isf-q { box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; width: max-content; max-width: 442px; text-align: left; }
+.isf-q__av { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.isf-q__msg { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.isf-q figcaption { color: #6b7280; font-size: 12px; font-weight: 400; line-height: 18px; letter-spacing: -0.01em; }
+.isf-q blockquote { box-sizing: content-box; max-width: 360px; padding: 11px 16px 12px; border-radius: 4px 18px 18px; background: #f2f4f7; color: #1f1f1f; font-size: 15px; font-weight: 400; line-height: 1.5; letter-spacing: -0.03em; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
+
+/* Reduced Motion / ≤ 900px: one static list */
+.isf-static { box-sizing: border-box; display: grid; justify-items: center; gap: 56px; max-width: 880px; margin: 0 auto; padding: 96px var(--m); text-align: center; }
+.isf-static__head { display: grid; justify-items: center; gap: 20px; }
+.isf-static__it { display: grid; justify-items: center; gap: 8px; }
+.isf-static__art { display: block; width: 160px; height: auto; }
+.isf-static__quotes { display: grid; justify-items: center; gap: 12px; margin-top: 16px; }
+.isf-static .isf-q { max-width: 100%; }

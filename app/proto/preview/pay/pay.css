@@ -1,0 +1,148 @@
+/* Section 06 · Preview — Payment Page live app (exploration 2026-12-19). Values = Figma frame 69:744 "Payment
+   design(preview)" (boxes read with use_figma, styles from get_design_context); see PayApp.tsx. Every block sits at
+   its frame y (absolute inside the shared .ika-scroll); the page scrolls (1169 long). Shell = the shared .ika device;
+   the back button / camera + cart capsule reuse the PLP top bar (plp.css). */
+.ikq { --push: 1; --ikq-line: rgb(0 0 0 / 0.08); --ikq-field: #f3f5f7; --ikq-ph: #929294; --ikq-blue: #007cc1; --ikq-guide: #0095e0; }
+.ikq-page { position: absolute; inset: 0; z-index: 1; background: #fff; }
+.ikq-top { height: 98px; background: #fff; }
+.ikq-scroll { padding: 0; background: #fff; }
+.ikq-scroll > * { position: absolute; margin: 0; }
+.ikq-len { position: relative !important; width: 1px; }
+.ikq-mod { left: 0; width: 1px; height: 1px; pointer-events: none; }
+.ikq small { font-size: inherit; }
+
+/* cards: radius 12, 1 px inside stroke 4 % black, drop shadow 0 2 8 8 % */
+.ikq-card { left: 16px; width: 358px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.08); }
+.ikq-card > * { position: absolute; margin: 0; }
+.ikq-card--prod { top: 118px; height: 278px; }
+.ikq-photo { top: 16px; left: 99px; width: 160px; height: 160px; object-fit: cover; }
+.ikq-name { top: 180px; left: 0; width: 100%; font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: 0.02em; text-align: center; }
+.ikq-opt { top: 201px; left: 0; width: 100%; color: #111; font-size: 14px; font-weight: 400; line-height: 1.2; letter-spacing: -0.04em; text-align: center; white-space: nowrap; }
+.ikq-step { top: 230px; left: 16px; display: flex; align-items: center; width: 96px; height: 32px; border: 1px solid var(--ikq-line); border-radius: 24px; background: #fff; }
+.ikq-step button { display: grid; place-items: center; width: 32px; height: 32px; flex: none; transition: transform 160ms var(--ease-out), opacity 200ms; }
+.ikq-step button img { width: 32px; height: 32px; }
+.ikq-step button:active:not(:disabled) { transform: scale(0.88); }
+.ikq-step button:disabled { cursor: default; } /* the original draws − solid at 1: no dimming, the tap is blocked only */
+.ikq-step span { width: 30px; font-size: 16px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; text-align: center; }
+.ikq-total { top: 235px; right: 16px; display: flex; align-items: center; gap: 8px; height: 22px; color: #111; letter-spacing: -0.025em; white-space: nowrap; }
+.ikq-total span { font-size: 13px; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+.ikq-total b { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.ikq-total b small { font-size: 16px; }
+
+.ikq-card--form { top: 416px; height: 456px; }
+.ikq-row { left: 16px; display: flex; align-items: center; gap: 8px; width: 326px; height: 44px; }
+.ikq-row--name { top: 16px; }
+.ikq-row--tel { top: 72px; }
+.ikq-row--mail { top: 128px; }
+.ikq-row--addr { top: 184px; }
+.ikq-row--addr2 { top: 240px; }
+.ikq-row--ship { top: 296px; }
+.ikq-row--date { top: 352px; }
+.ikq-row--check { top: 408px; height: 32px; gap: 6px; cursor: pointer; font-size: 14px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+.ikq-lab { flex: none; display: grid; place-items: center; height: 44px; padding: 0 8px; border: 1px solid var(--ikq-line); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 500; line-height: 1.2; letter-spacing: -0.04em; white-space: nowrap; }
+.ikq-row--name .ikq-lab,
+.ikq-row--tel .ikq-lab,
+.ikq-row--mail .ikq-lab { width: 52px; }
+.ikq-btn { width: 63px; transition: transform 160ms var(--ease-out); }
+.ikq-btn:active { transform: scale(0.97); }
+.ikq-ship { width: 92px; }
+.ikq-date { width: 104px; }
+.ikq-val { flex: 1; display: grid; place-items: center; height: 44px; border-bottom: 1px solid var(--ikq-field); font-size: 14px; font-weight: 400; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+.ikq-f { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ikq-field); color: #000; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; outline: none; transition: box-shadow 200ms var(--ease-out); }
+.ikq-f::placeholder { color: var(--ikq-ph); opacity: 1; }
+.ikq-row--addr .ikq-f { flex: none; width: 255px; }
+.ikq-row--addr2 .ikq-f { padding-left: 8px; }
+.ikq-f:focus-visible,
+.ikq-row[data-focus] .ikq-f { box-shadow: inset 0 0 0 1.5px #111; }
+.ikq-check { flex: none; width: 20px; height: 20px; margin: 0; border: 1px solid rgb(0 0 0 / 0.12); border-radius: 4px; background: #fff; appearance: none; cursor: pointer; transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+.ikq-check:checked { border-color: #111; background: #111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.2 8.6 13.2 14.5 7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat; }
+
+/* delivery method menu (demo-only options, user decision 2026-12-19): a popover that opens ABOVE the value box (the
+   row sits 22 px above the screen's bottom bar at page scroll 0, so a menu below it would run off the screen), the
+   app's card style (white, r12, a soft shadow); 원본 / 시연 tags keep the demo options apart from the original's value.
+   Form card 456 tall, value box top 296 (card-relative) → bottom 456 − 296 + 4 = 164. */
+.ikq-menu { bottom: 164px; left: 132px; z-index: 5; width: 226px; padding: 8px 0 6px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.14); animation: ikq-menu 180ms var(--ease-out); transform-origin: 50% 100%; }
+@keyframes ikq-menu { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+.ikq-menu__note { margin: 0; padding: 0 14px 6px; color: var(--ikq-ph); font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; }
+.ikq-menu__opt { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 400; letter-spacing: -0.02em; text-align: left; }
+.ikq-menu__opt[aria-selected="true"] { font-weight: 600; }
+.ikq-menu__opt:is(:hover, :focus-visible) { background: var(--ikq-field); outline: none; }
+.ikq-menu__opt em { color: var(--ikq-ph); font-size: 12px; font-style: normal; font-weight: 500; }
+
+/* 주문 요약 (component 03, 892–1035) */
+.ikq-sum { top: 892px; left: 16px; width: 358px; }
+.ikq-sum h4 { margin: 0; padding: 0 20px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.ikq-sum dl { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; padding: 0 32px; }
+.ikq-sum dl > div { display: flex; justify-content: space-between; height: 14px; font-size: 14px; font-weight: 400; line-height: 1; }
+.ikq-sum dd { margin: 0; letter-spacing: -0.025em; }
+.ikq-sum dd small { font-size: 12px; }
+.ikq-div { display: block; width: 326px; height: 1px; margin: 12px 0 0 16px; }
+.ikq-sum__total b { font-weight: inherit; }
+.ikq-sum .ikq-sum__total { display: flex; justify-content: space-between; align-items: center; height: 20px; margin: 11.5px 0 0; padding: 0 32px; font-size: 20px; font-weight: 700; line-height: 1; }
+.ikq-sum__amt { letter-spacing: -0.025em; }
+.ikq-sum__amt small { font-size: 16px; }
+
+/* fixed checkout bottom (frame "BNB" 1059–1169 = screen 734–844): replaces the tab bar on this screen */
+.ikq-bottom { position: absolute; z-index: 24; inset: 734px 0 0; border-top: 1px solid rgb(0 0 0 / 0.04); background: #fff; }
+.ikq-bottom > * { position: absolute; }
+.ikq-fam { top: 11px; left: 32px; right: 32px; display: flex; align-items: center; gap: 8px; height: 17px; letter-spacing: -0.025em; white-space: nowrap; transition: transform 160ms var(--ease-out); }
+.ikq-fam > * { letter-spacing: -0.025em; }
+.ikq-fam__join { margin-right: auto; color: var(--ikq-blue); font-size: 14px; font-weight: 500; line-height: 1; }
+.ikq-fam__lab { color: #111; font-size: 13px; font-weight: 500; line-height: 1.2; }
+.ikq-fam__amt { color: var(--ikq-blue); font-size: 14px; font-weight: 500; line-height: 1.2; }
+.ikq-fam__amt small { font-size: 12px; }
+.ikq-pay { top: 40px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; border-radius: 296px; background: #111; color: #fff; line-height: 1; white-space: nowrap; transition: transform 160ms var(--ease-out); }
+.ikq-pay b { font-size: 16px; font-weight: 700; }
+.ikq-pay span { font-size: 16px; font-weight: 500; letter-spacing: -0.025em; }
+.ikq-pay span small { font-size: 14px; }
+.ikq-fam:active,
+.ikq-pay:active { transform: scale(0.97); }
+.ikq-home { top: 96px; left: 123px; width: 144px; height: 5px; border-radius: 100px; background: #000; }
+
+/* callout slots (layout-stable targets for the Preview callout engine): the left gutter beside each target. The
+   points are where the section-7 callouts land on the 69:865 crop (page y = 408 + (figma y − 18263) / 0.8923). */
+.ikq-slot { pointer-events: none; }
+.ikq-slot--name { top: 432px; left: 0; width: 16px; height: 44px; } /* 20 · 수령인 field (callout → 456) */
+.ikq-slot--tel { top: 488px; left: 0; width: 16px; height: 44px; } /* 21 · the form at 연락처 (→ 515) */
+.ikq-slot--addr2 { top: 656px; left: 0; width: 16px; height: 44px; } /* 22 · 상세 주소 (→ 679) */
+.ikq-slot--sum { top: 968px; left: 0; width: 16px; height: 20px; } /* 23 · 주문 요약 amounts, at 부가세 (→ 978) */
+.ikq-slot--fam { top: 11px; left: 0; width: 16px; height: 17px; } /* 24 · the blue IKEA Family row (→ 1082 = screen 757) */
+
+/* guide demo: structure made visible inside the app, driven by data-g on .ikq. One guide per step. */
+.ikq-guides { inset: 0 auto auto 0; width: 390px; height: 1169px; pointer-events: none; z-index: 2; }
+.ikq-guides > * { position: absolute; }
+.ikq-mark { left: 17.5px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 7px; background: var(--ikq-guide); color: #fff; font-size: 9.5px; font-weight: 700; line-height: 1; opacity: 0; transform: scale(0.6); transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out); }
+.ikq-mark::after { content: attr(data-k); }
+.ikq[data-g="r1"] .ikq-mark[data-k="1"],
+.ikq[data-g="r2"] .ikq-mark:is([data-k="1"], [data-k="2"]),
+.ikq[data-g="r3"] .ikq-mark:is([data-k="1"], [data-k="2"], [data-k="3"]),
+.ikq[data-g="r4"] .ikq-mark:not([data-k="5"]),
+.ikq[data-g="r5"] .ikq-mark { opacity: 1; transform: none; }
+.ikq :is(.ikq-card--prod, .ikq-lab, .ikq-val, .ikq-row--check, .ikq-f, .ikq-fam, .ikq-pay, .ikq-total, .ikq-photo, .ikq-name, .ikq-opt, .ikq-step, .ikq-sum, .ikq-card--form) { transition: opacity 360ms var(--ease-out), box-shadow 200ms var(--ease-out), outline-color 260ms var(--ease-out), transform 160ms var(--ease-out); }
+/* 20 · where to write: the fields in focus (shade + edge), labels, buttons, values and the product card at 30 % */
+.ikq[data-g="fields"] :is(.ikq-card--prod, .ikq-lab, .ikq-val, .ikq-row--check) { opacity: 0.3; }
+.ikq[data-g="fields"] .ikq-f { box-shadow: inset 0 0 0 1.5px var(--ikq-guide); }
+/* 22 · one style for fields, buttons and choices: every boxed control gets the same outline at once */
+.ikq :is(.ikq-lab, .ikq-step, .ikq-f, .ikq-check) { outline: 1.5px dashed transparent; outline-offset: 2px; }
+.ikq[data-g="same"] :is(.ikq-lab, .ikq-step, .ikq-f, .ikq-check) { outline-color: var(--ikq-guide); }
+/* 23 · price: contrast + colour; the order summary and the prices in focus, the rest at 30 % */
+.ikq:is([data-g="price"], [data-g="pair"]) :is(.ikq-card--form, .ikq-photo, .ikq-name, .ikq-opt, .ikq-step) { opacity: 0.3; }
+.ikq[data-g="price"] .ikq-fam { opacity: 0.3; }
+/* 24 · the discount in the brand colour: the Family row in focus */
+.ikq[data-g="disc"] :is(.ikq-card--prod, .ikq-card--form, .ikq-sum, .ikq-pay) { opacity: 0.3; }
+
+/* push entry: the Payment page slides in over the PDP screen on the drive clock (--push 0 → 1); the PDP screen is a
+   live, inert PdpApp at the 구매하기 tap (the confirmed P6 rule) */
+.ikq-from { position: absolute; inset: 0; z-index: 0; transform: translateX(calc((var(--push) * -30%))); }
+.ikq-from::after { content: ""; position: absolute; inset: 0; z-index: 50; background: #000; opacity: calc(var(--push) * 0.25); pointer-events: none; }
+.ikq[data-pushed] .ikq-from { visibility: hidden; }
+.ikq-from .ika { --s: 1; width: 390px; height: 844px; }
+.ikq-from .ika-device { width: 390px; height: 844px; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.ikq-from .ika-screen::before { display: none; }
+.ikq-page { transform: translateX(calc((1 - var(--push)) * 100%)); box-shadow: -12px 0 32px rgb(0 0 0 / calc((1 - var(--push)) * 0.25)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ikq-mark,
+  .ikq * { transition: none !important; }
+  .ikq-menu { animation: none; }
+}

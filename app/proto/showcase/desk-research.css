@@ -1,0 +1,113 @@
+/* Section 04 · Desk Research — CONFIRMED 2026-12-12 (C++ Two-stage). Shared by /proto/showcase and the comparison
+   page (?opt=c3). Values are the c3 computed result of the comparison stylesheet (C+ base → C++ stage rules →
+   A Refined Spine → radius 0), flattened under .dsk. Tokens (--ink, --blue, --ease-out, font) come from .hy. */
+
+.dsk {
+  --m: clamp(20px, 4.17vw, 80px);
+  --line: #e3e3e3;
+  --mute: #6b6b6b;
+  position: relative;
+  min-height: 100svh;
+  padding: 0 var(--m);
+  background: #fff;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+.dsk :is(h2, h3, p, figure) { margin: 0; }
+.dsk__in { display: grid; width: 100%; max-width: 1760px; margin: 0 auto; }
+
+/* stages: each ≥ one viewport, content centred; taller content grows the stage (never clipped) */
+.dsk__s1,
+.dsk__s2 { box-sizing: border-box; min-height: 100svh; padding-block: clamp(48px, 7.4svh, 80px); align-content: center; }
+
+/* roles (Overview typography where roles match) */
+.dsk-index { display: flex; gap: 23px; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
+.dsk-index__t { color: var(--blue); }
+.dsk-nw { white-space: nowrap; }
+.dsk-heading { font-size: clamp(30px, 2.3vw, 44px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; text-wrap: balance; }
+.dsk-body { max-width: 660px; color: #333; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.4992px; text-wrap: pretty; }
+/* Stage 02 title — user-edited in Figma 62:1178 (2026-12-12): 24/700, line-height 30px, -0.72px; box raised 3.86px (y 238) with sentence + table kept in place */
+.dsk-group { font-size: 24px; font-weight: 700; line-height: 30px; letter-spacing: -0.72px; text-align: center; }
+.dsk-note { color: #767676; font-size: 12px; font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; }
+.dsk-logo { display: inline-grid; justify-items: center; gap: 6px; }
+.dsk-logo__img { display: block; width: var(--ls); min-width: var(--ls); height: var(--ls); object-fit: contain; }
+.dsk-logo__name { color: var(--mute); font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; }
+
+/* Stage 01 · finding — Overview axis: heading column ends at axis − 56, content starts at axis + 28 */
+.dsk__s1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.dsk__head { justify-self: end; display: grid; justify-items: end; gap: clamp(20px, 5.07svh, 54.8px); max-width: 560px; padding-right: 56px; text-align: right; }
+.dsk__lead { display: grid; gap: clamp(32px, 5.2svh, 52px); max-width: 760px; padding-left: 28px; }
+.dsk-hero { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: end; column-gap: clamp(32px, 3vw, 56px); row-gap: 12px; }
+.dsk-units { --c: clamp(20px, 1.46vw, 28px); --g: calc(var(--c) * 0.18); display: grid; grid-template-columns: repeat(5, var(--c)) calc(var(--g) * 1.2) repeat(5, var(--c)); gap: var(--g); }
+.dsk-units span { position: relative; width: var(--c); aspect-ratio: 1; border-radius: calc(var(--c) * 0.16); background: #ebebeb; }
+.dsk-units span:nth-child(10n + 6) { grid-column: 7; } /* halves of 5: 42 reads as 4 full rows + 2 */
+.dsk-units span.is-on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--blue); opacity: clamp(0, calc(var(--n, 42) - var(--i)), 1); }
+.dsk-hero figcaption { display: grid; gap: 12px; }
+.dsk-pair { display: inline-flex; align-items: center; gap: 10px; color: #9a9a9a; }
+.dsk-pair .dsk-logo { grid-auto-flow: column; align-items: center; gap: 8px; }
+.dsk-pair .dsk-logo__name { color: var(--ink); font-size: 15px; font-weight: 700; }
+.dsk-num { font-size: clamp(80px, 7vw, 132px); font-weight: 700; line-height: 0.86; letter-spacing: -0.045em; }
+/* count-up (comparison only, unapproved): one max-content track sized by the hidden final "42.0%"; the live value is
+   right-aligned in it, so the box, the % sign and the final 42.0% match the static number exactly */
+.dsk-num[data-count] { display: grid; grid-template-columns: max-content; }
+.dsk-num[data-count] > * { grid-area: 1 / 1; }
+.dsk-num__fit { visibility: hidden; }
+.dsk-num__live { justify-self: end; }
+.dsk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dsk-hero__key { grid-column: 1; }
+.dsk-key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; background: var(--blue); vertical-align: -1px; }
+
+/* Stage 02 · comparison — A Refined Spine on the axis: header outside the spine; grey column from row 1 to the last
+   row, square corners; white 1px rules inside continue the side hairlines, so each row reads as one line across */
+.dsk__s2 { display: grid; justify-items: center; gap: 16px; }
+.dsk__s2 .dsk__lead2 { margin-bottom: 32px; text-align: center; }
+.dsk__s2 .dsk-group { margin: -3.86px 0 3.86px; }
+.dsk-vs { display: grid; width: min(100%, 1180px); }
+.dsk-vs__head,
+.dsk-vs__row { display: grid; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); }
+.dsk-vs__head > :first-child { justify-self: end; padding: 0 32px 20px 0; }
+.dsk-vs__head > :last-child { justify-self: start; padding: 0 0 20px 32px; }
+.dsk-vs__head .dsk-logo { grid-auto-flow: column; align-items: center; gap: 12px; }
+.dsk-vs__head > :first-child .dsk-logo__img { order: 2; }
+.dsk-vs__head .dsk-logo__name { color: var(--ink); font-size: 20px; font-weight: 700; }
+.dsk-vs__row > p { display: flex; align-items: center; margin: 0; padding: 22px 32px; color: var(--mute); font-size: 17px; font-weight: 500; line-height: 1.5; letter-spacing: -0.4px; }
+.dsk-vs__l,
+.dsk-vs__r { border-top: 1px solid var(--line); }
+.dsk-vs__l { justify-content: flex-end; text-align: right; }
+.dsk-vs .dsk-vs__label { justify-content: center; padding: 22px 8px; border-top: 1px solid #fff; background: #f3f3f3; color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; }
+.dsk-vs__head + .dsk-vs__row .dsk-vs__label { border-top: 0; }
+.dsk-vs__head + .dsk-vs__row :is(.dsk-vs__l, .dsk-vs__r) { border-top-color: #d4d4d4; }
+.dsk-vs__row:last-child :is(.dsk-vs__l, .dsk-vs__r) { border-bottom: 1px solid var(--line); }
+/* original emphasis (#222 in Figma) → ink + IKEA-yellow underline */
+.dsk-strong { color: var(--ink); font-weight: 700; background: linear-gradient(transparent 64%, rgb(255 219 0 / 0.55) 64%) no-repeat 0 0 / 100% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* motion: title + header on exposure (480ms) → rows on focus + own exposure (420ms, --d = 70ms steps), highlight
+   320ms after its row. Only armed elements (below the exposure line at mount) ever start hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  .dsk__s2[data-armed]:not([data-in]) > :not(.dsk-vs),
+  .dsk__s2[data-armed]:not([data-in]) .dsk-vs__head { opacity: 0; translate: 0 12px; }
+  .dsk__s2[data-armed][data-in] > :not(.dsk-vs),
+  .dsk__s2[data-armed][data-in] .dsk-vs__head { transition: opacity 480ms var(--ease-out), translate 480ms var(--ease-out); }
+  .dsk-vs__row[data-armed]:not([data-in]) { opacity: 0; translate: 0 12px; }
+  .dsk-vs__row[data-armed][data-in] { transition: opacity 420ms var(--ease-out) var(--d, 0ms), translate 420ms var(--ease-out) var(--d, 0ms); }
+  .dsk-vs__row[data-armed]:not([data-in]) .dsk-strong { background-size: 0% 100%; }
+  .dsk-vs__row[data-armed][data-in] .dsk-strong { transition: background-size 420ms var(--ease-out) calc(var(--d, 0ms) + 320ms); }
+}
+
+/* ≤ 900px: no mobile design yet — stacked, readable, plain scroll (Auto Complete off) */
+@media (max-width: 900px) {
+  .dsk { min-height: 0; }
+  .dsk__s1,
+  .dsk__s2 { min-height: 0; }
+  .dsk__s1 { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  .dsk__head { justify-self: start; justify-items: start; padding: 0; text-align: left; }
+  .dsk__lead { padding: 0; }
+  .dsk-hero { grid-template-columns: auto; }
+  .dsk-vs__head,
+  .dsk-vs__row { grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); }
+  .dsk-vs__row > p { padding: 14px 10px; font-size: 14px; }
+  .dsk-vs__head > :first-child { padding-right: 10px; }
+  .dsk-vs__head > :last-child { padding-left: 10px; }
+  .dsk-vs .dsk-vs__label { padding: 14px 4px; font-size: 12px; }
+}

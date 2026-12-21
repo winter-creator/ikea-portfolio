@@ -1,0 +1,254 @@
+/* /proto/showcase/refinement only — Showcase art-direction comparison (temporary).
+   Formation geometry comes from ../showcase.css untouched. Rule: nothing here may change a layout box that
+   positions the screens — the heading slot keeps the original heading line box (font × 1.15), captions keep
+   their font-size/line-height, and every graphic layer is absolutely positioned. */
+
+.rf .sc-b {
+  isolation: isolate;
+  /* fix (comparison page only): the implicit auto column grew to the row max-content at ≤1440px wide, so the
+     width-fit term of --hw never bound (Payment Page off-screen in /proto/showcase at 1440). No change at 1920/1536. */
+  grid-template-columns: minmax(0, 1fr);
+  /* section-level copies of the Home glide progress, for layers that follow the formation */
+  --t0: clamp(0, calc((var(--q, 1) - 0.1) / 0.8), 1);
+  --e0: calc(var(--t0) * (2 - var(--t0)));
+  --ts: clamp(0, calc((var(--q, 1) - 0.25) / 0.6), 1);
+  --es: calc(var(--ts) * (2 - var(--ts)));
+}
+
+/* heading slot = original heading line box, so the row (1fr) and every screen keep their exact position */
+.rf-slot {
+  --hf: clamp(28px, 2.6vw, 48px);
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: calc(var(--hf) * 1.15);
+  max-width: var(--max);
+  justify-self: center;
+}
+.rf .rf-slot .sc-h { width: 100%; max-width: none; justify-self: stretch; } /* block-level justify-self:center would shrink-centre it */
+
+/* ── 01 · Minimal Gallery ─────────────────────────── */
+.rf[data-opt="gallery"] .rf-slot,
+.rf[data-opt="spot"] .rf-slot,
+.rf[data-opt="spot2"] .rf-slot,
+.rf[data-opt="contrast"] .rf-slot,
+.rf[data-opt="type"] .rf-slot { max-width: none; }
+
+.rf[data-opt="gallery"] .rf-h {
+  font-size: calc(var(--hf) * 0.84);
+  font-weight: 700;
+  line-height: calc(var(--hf) * 1.15);
+  letter-spacing: -0.03em;
+}
+.rf[data-opt="gallery"] .sc-b .sc-cap { color: #767676; font-weight: 500; }
+.rf[data-opt="gallery"] .sc-b .sc-f[data-home] .sc-cap { color: var(--ink); font-weight: 700; }
+
+/* Cover yellow lifts off like a curtain while the section enters: the top edge stays Cover yellow (no seam),
+   the soft edge (45svh) travels from the section bottom to above its top as --kb goes 0 → 1 */
+.rf[data-opt="gallery"] .sc-b::before,
+.rf[data-opt="spot"] .sc-b::before {
+  --y: calc((1 - var(--kb)) * 100% - var(--kb) * 45svh);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--yellow) var(--y), rgb(255 219 0 / 0) calc(var(--y) + 45svh));
+  pointer-events: none;
+}
+.rf[data-opt="gallery"] .sc-b { --kb: clamp(0, calc(var(--qc, 1) / 0.6), 1); }
+
+/* journey line under the row: 탐색 (first screen) → 구매 (last screen), drawn outward from Home as screens spread */
+.rf-route {
+  position: absolute;
+  z-index: 0;
+  left: calc(50% - (var(--hw, 300px) * 4.88 + 120px) / 2);
+  width: calc(var(--hw, 300px) * 4.88 + 120px);
+  top: calc((var(--hb, 950px) + var(--rowb, 1026px)) / 2);
+  height: 0;
+  pointer-events: none;
+}
+.rf-route::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--blue);
+  transform: scaleX(var(--es));
+}
+.rf-route__tick {
+  --t: clamp(0, calc((var(--q, 1) - 0.25 - var(--ad) * 0.07) / 0.45), 1);
+  position: absolute;
+  top: -3px;
+  left: calc(var(--hw, 300px) * var(--c) + 20px * var(--k));
+  width: 1px;
+  height: 7px;
+  translate: -50% 0;
+  background: var(--blue);
+  opacity: var(--t);
+}
+.rf-route__tick[data-home] {
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  opacity: 1;
+}
+.rf-route__end {
+  position: absolute;
+  top: 10px;
+  color: #767676;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  opacity: var(--es);
+}
+.rf-route__end--a { left: 0; }
+.rf-route__end--b { right: 0; }
+
+/* ── 02 · Brand Contrast ──────────────────────────── */
+.rf[data-opt="contrast"] .rf-h {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: clamp(36px, 3.4vw, 64px);
+  line-height: 1.05;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) calc(var(--r, 0) * 100%), #fff);
+}
+.rf[data-opt="contrast"] .sc-b .sc-cap { color: color-mix(in srgb, var(--ink) calc(var(--r, 0) * 100%), rgb(255 255 255 / 0.82)); }
+.rf[data-opt="contrast"] .sc-b .sc-f[data-home] .sc-cap { color: color-mix(in srgb, var(--ink) calc(var(--r, 0) * 100%), var(--yellow)); }
+.rf[data-opt="contrast"] .sc-b .sc-shot:focus-visible { outline-color: var(--yellow); }
+
+/* yellow band through the Home screen's centre, unrolling from the centre as the screens spread */
+.rf-band {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: calc(var(--hcy, 570px) - var(--hw, 300px) * 0.18);
+  height: calc(var(--hw, 300px) * 0.36);
+  background: var(--yellow);
+  transform: scaleX(var(--es));
+  pointer-events: none;
+}
+
+/* Overview text follows the blue → white crossfade (comparison page only; Overview design not final) */
+.rf[data-opt="contrast"] .ov { color: color-mix(in srgb, var(--ink) calc(var(--r, 0) * 100%), #fff); }
+.rf[data-opt="contrast"] .ov__text p { color: color-mix(in srgb, #222 calc(var(--r, 0) * 100%), #fff); }
+/* white → blue (a blue↔yellow mix passes through olive) */
+.rf[data-opt="contrast"] .ov__title { color: color-mix(in srgb, var(--blue) calc(var(--r, 0) * 100%), #fff); }
+
+/* ── 03 · Typographic Showcase ────────────────────── */
+/* slot is not positioned here: the two words sit in the formation's empty corners, relative to the section */
+.rf[data-opt="type"] .rf-slot { position: static; }
+.rf-h--type { margin: 0; height: 100%; font-size: 0; }
+.rf-w {
+  --tw: clamp(0, calc((var(--q, 1) - 0.3) / 0.5), 1);
+  --ew: calc(var(--tw) * (2 - var(--tw)));
+  position: absolute;
+  z-index: 0;
+  /* 0.4 × Home width, capped by the free band under the PLP card on short viewports:
+     row bottom − PLP card bottom = (rowb − hb) + 0.11 × Home height (Home and PLP share the row centre), − 8px air */
+  font-size: min(calc(var(--hw, 300px) * 0.4), calc(var(--rowb, 1026px) - var(--hb, 950px) + var(--hw, 300px) * 0.2166 - 8px));
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: var(--ew);
+}
+/* 탐색 = still looking: light (white on yellow), top-left · 구매 = done: solid ink, bottom-right.
+   (An ink outline was tried first: Noto Sans KR's overlapping jamo contours show through text-stroke.) */
+.rf-w--a {
+  left: var(--gut);
+  top: clamp(28px, 5.5svh, 64px);
+  color: #fff;
+}
+.rf-w--b {
+  right: var(--gut);
+  bottom: clamp(28px, 5svh, 56px);
+  color: var(--ink);
+}
+
+/* ── 04 · Soft Spotlight ──────────────────────────── */
+.rf[data-opt="spot"] .rf-h,
+.rf[data-opt="spot2"] .rf-h {
+  font-size: calc(var(--hf) * 0.75);
+  font-weight: 700;
+  line-height: calc(var(--hf) * 1.15);
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.rf[data-opt="spot"] .sc-b .sc-cap { color: #6b6b6b; font-weight: 500; }
+.rf[data-opt="spot"] .sc-b .sc-f[data-home] .sc-cap { color: var(--ink); font-weight: 700; }
+/* full Cover yellow recedes over the whole formation and settles as the spotlight behind Home */
+.rf[data-opt="spot"] .sc-b { --kb: clamp(0, calc((var(--qc, 1) - 0.15) / 0.7), 1); }
+.rf[data-opt="spot"] .sc-b::after,
+.rf[data-opt="spot2"] .sc-b::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: var(--hcy, 570px);
+  width: calc(var(--hw, 300px) * 3.2);
+  height: calc(var(--hw, 300px) * 2.6);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 219 0 / 0.6), rgb(255 219 0 / 0.24) 50%, rgb(255 219 0 / 0));
+  transform: translate(-50%, -50%);
+  opacity: calc(1 - var(--r, 0));
+  pointer-events: none;
+}
+
+/* ── 04+ · Soft Spotlight, refined ─────────────────
+   One stage colour instead of a curtain: Cover and Showcase paint the SAME colour from the SAME progress (--qc, set on
+   main by the Formation), so there is never a horizontal edge between them. The spotlight is the only yellow that
+   survives: over yellow it is invisible, and as the stage greys it is left behind Home (it already rides with Home). */
+.rf[data-opt="spot2"] {
+  --tk: clamp(0, calc((var(--qc, 0) - 0.1) / 0.75), 1);
+  --k: calc(var(--tk) * var(--tk) * (3 - 2 * var(--tk))); /* smoothstep: no visible start/stop of the colour change */
+  --stage: color-mix(in oklab, var(--grey) calc(var(--k) * 100%), var(--yellow));
+}
+/* Cover and Showcase use the identical declaration (Cover has no --r → 0), so the two boxes resolve to the same pixel
+   value at every frame (an oklab-vs-sRGB representation mismatch could round 1 unit apart and show a hairline) */
+.rf[data-opt="spot2"] .hy-cover,
+.rf[data-opt="spot2"] .sc-b { background: color-mix(in srgb, #fff calc(var(--r, 0) * 100%), var(--stage)); }
+/* Showcase → Overview: both sections evaluate the same sRGB mix of the same --r (written on both) → identical pixels */
+.rf[data-opt="spot2"] .ov { background: color-mix(in srgb, #fff calc(var(--r, 0) * 100%), var(--grey)); }
+/* spotlight leaves a little ahead of the grey so no yellow lingers at the top edge as Overview takes over */
+.rf[data-opt="spot2"] .sc-b::after { opacity: calc((1 - var(--r, 0)) * (1 - var(--r, 0))); }
+
+/* ── formation-linked motion (desktop, motion allowed) ── */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .rf-w--a { transform: translateX(calc((1 - var(--ew)) * 22vw)); will-change: transform, opacity; }
+  .rf-w--b { transform: translateX(calc((1 - var(--ew)) * -22vw)); will-change: transform, opacity; }
+  /* spotlight rides with the Home screen from the Cover device position to the centre */
+  .rf[data-opt="spot"] .sc-b:not([data-still])::after,
+  .rf[data-opt="spot2"] .sc-b:not([data-still])::after {
+    transform: translate(-50%, -50%) translateX(calc(var(--dx, 0px) * (1 - var(--e0)))) scale(calc(1 + (var(--hs0, 1) - 1) * (1 - var(--e0))));
+  }
+}
+
+@media (max-width: 900px) {
+  .rf-band,
+  .rf-route { display: none; }
+  .rf[data-opt="spot"] .sc-b::after,
+  .rf[data-opt="spot2"] .sc-b::after { display: none; }
+  .rf-slot { height: auto; }
+  .rf[data-opt="contrast"] .rf-h { position: static; font-size: clamp(28px, 6vw, 40px); }
+  .rf-h--type { font-size: clamp(28px, 6vw, 40px); font-weight: 900; line-height: 1.15; letter-spacing: -0.05em; }
+  .rf-w { position: static; font-size: inherit; opacity: 1; letter-spacing: inherit; }
+}
+
+/* ── panel ── */
+.rf-panel { width: 320px; max-height: calc(100svh - 32px); overflow: auto; }
+.rf-seg { display: grid; gap: 3px; margin: 10px 0; padding: 3px; border-radius: 10px; background: #eee; }
+.rf-seg button { border: 0; border-radius: 8px; background: transparent; padding: 6px 8px; text-align: left; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 160ms ease; }
+.rf-seg button[aria-pressed="true"] { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.rf-seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.rf-props { display: grid; gap: 4px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e3e3e3; }
+.rf-props__row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+.rf-props dd { text-align: left; }

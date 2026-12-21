@@ -1,0 +1,2 @@
+window.__rec=[];window.__recOn=true;(()=>{const c=document.querySelector('.pvc');const w=c.querySelector('.ikc-wheel');const dot=c.querySelector('.pvp-dot');const t0=performance.now();const y0=scrollY;
+const f=()=>{if(!window.__recOn)return;const o=w.querySelector('.ikc-pill[data-open]');window.__rec.push([Math.round(performance.now()-t0),Math.round(w.scrollTop),o?Math.round(o.offsetHeight):0,dot.getAnimations().length,scrollY-y0]);requestAnimationFrame(f)};requestAnimationFrame(f)})();1

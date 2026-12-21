@@ -1,0 +1,79 @@
+/* Section 03 · User Research — shared styles (2026-12-14): base + roles, C list / item, C+ layout + motion, alignment and
+   bottom space. Used by /proto/showcase (confirmed section) and the comparison page (imported before
+   user-refinement.css, original rule order kept). Tokens (--ink, --blue, --ease-out, font) come from .hy. */
+
+.ur {
+  --m: clamp(20px, 4.17vw, 80px);
+  --line: #e3e3e3;
+  --mute: #6b6b6b;
+  position: relative;
+  background: #fff;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.ur :is(h2, h3, h4, p, ul, ol, figure, blockquote) { margin: 0; }
+.ur :is(ul, ol) { list-style: none; padding: 0; }
+
+/* shared roles */
+.ur-index { display: flex; gap: 23px; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
+.ur-index__t { color: var(--blue); }
+.ur-heading { font-size: clamp(30px, 2.3vw, 44px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; text-wrap: balance; }
+.ur-body { max-width: 660px; color: #333; font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: -0.4992px; text-wrap: pretty; }
+.ur-note { color: #767676; font-size: 13px; font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; }
+.ur-num { color: var(--blue); font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+
+/* exposure reveal (B, C): armed items only; once shown never hidden */
+.ur [data-rv] { transition: opacity 480ms var(--ease-out) var(--d, 0ms), transform 480ms var(--ease-out) var(--d, 0ms); }
+.ur [data-rv][data-armed]:not([data-in]) { opacity: 0; transform: translateY(12px); }
+
+/* C · Editorial Voice list (C and C+) */
+.urc-list { max-width: 720px; padding-left: 28px !important; }
+.urc-item { display: grid; gap: 12px; padding: 36px 0 40px; border-top: 1px solid var(--line); }
+.urc-item:first-child { padding-top: 0; border-top: 0; }
+.urc-item__t { font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; }
+.urc-item__b { color: #333; font-size: 18px; font-weight: 500; line-height: 1.75; letter-spacing: -0.02em; }
+
+/* ── C+ · Editorial Voice refinement: left UI on the Overview / Desk Stage 01 rule (axis = viewport centre) ──
+   Left: Index + Heading only, right-aligned, ending at axis − 56 (box max 560 incl. 56 padding = Desk .dsk__head),
+   Index → Heading gap clamp(20px, 5.07svh, 54.8px) (Overview + Desk). The left box is 100svh tall and sticky (top 0),
+   content centred like Desk Stage 01's centred stage; as a grid item it stops at the section's bottom edge.
+   Right: from axis + 28 (Desk .dsk__lead), sentence first (Overview / Desk put it on the right), then C's VOC list. */
+.urcp { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1760px; margin: 0 auto; padding: 0 var(--m); }
+.urcp-l { position: sticky; top: 0; align-self: start; box-sizing: border-box; display: grid; align-content: center; height: 100svh; padding-block: clamp(48px, 7.4svh, 80px); }
+.urcp-head { justify-self: end; display: grid; justify-items: end; gap: clamp(20px, 5.07svh, 54.8px); max-width: 560px; padding-right: 56px; box-sizing: border-box; text-align: right; }
+.urcp-r { display: grid; align-content: start; gap: clamp(48px, 6.7svh, 72px); max-width: 720px; padding: clamp(96px, 14svh, 160px) 0 clamp(96px, 14svh, 160px) 28px; }
+.ur .urcp-r .urc-list { max-width: none; padding-left: 0 !important; }
+/* C+ motion comparison (?mo=reveal|focus|highlight; NOT confirmed). Only translate / opacity / background-size change:
+   no layout property moves. JS (useMotion) is off under Reduced Motion / ≤ 900px, so nothing is ever armed there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrance + Sequential Reveal: 480ms ease-out, 12px, --d = stagger */
+  .urcp [data-mv][data-armed]:not([data-in]) { opacity: 0; translate: 0 12px; }
+  .urcp [data-mv][data-in="1"] { transition: opacity 480ms var(--ease-out) var(--d, 0ms), translate 480ms var(--ease-out) var(--d, 0ms); }
+  /* B Reading Focus: non-active title + body at 0.7 (body #333 → ≈ #707070, 4.9:1 on white; number + divider unchanged) */
+  .urcp[data-mo="focus"] :is(.urc-item__t, .urc-item__b) { transition: opacity 360ms var(--ease-out); }
+  .urcp[data-mo="focus"] .urc-list[data-has-active] .urc-item:not([data-active]) :is(.urc-item__t, .urc-item__b) { opacity: 0.7; }
+  /* C Editorial Highlight: Desk Research .dsk-strong marker (bottom 36%, #FFDB00 55%), grows left → right per line */
+  /* round 2 — B+ Deep Focus / C+ Focused Highlight / C++ Selective Focus: non-active number + title at --dim, body at
+     --dim-body (= --dim except C++). Sharp: active, mouse-hovered, keyboard focus inside, text selected inside. */
+  .urcp:is([data-mo="deep"], [data-mo="focused"], [data-mo="selective"]) :is(.ur-num, .urc-item__t, .urc-item__b) { transition: opacity 360ms var(--ease-out); }
+  .urcp:is([data-mo="deep"], [data-mo="focused"], [data-mo="selective"]) .urc-list[data-has-active] .urc-item:not([data-active], [data-hover], [data-sel], :focus-within) :is(.ur-num, .urc-item__t) { opacity: var(--dim, 0.35); }
+  .urcp:is([data-mo="deep"], [data-mo="focused"], [data-mo="selective"]) .urc-list[data-has-active] .urc-item:not([data-active], [data-hover], [data-sel], :focus-within) .urc-item__b { opacity: var(--dim-body, 0.35); }
+  .urcp:is([data-mo="highlight"], [data-mo="focused"], [data-mo="selective"]) .urc-hl { background: linear-gradient(transparent 64%, rgb(255 219 0 / 0.55) 64%) no-repeat 0 0 / 0% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 280ms var(--ease-out); }
+  .urcp:is([data-mo="highlight"], [data-mo="focused"], [data-mo="selective"]) [data-active] .urc-hl { background-size: 100% 100%; transition-duration: 420ms; }
+}
+@media (max-width: 900px) {
+  .urcp { grid-template-columns: minmax(0, 1fr); }
+  .urcp-l { position: static; height: auto; padding-block: 64px 0; }
+  .urcp-head { justify-self: start; justify-items: start; padding-right: 0; text-align: left; }
+  .urcp-r { padding-left: 0; padding-top: 40px; }
+}
+
+/* C+ right-column vertical start comparison (?align=index|heading): only padding-top of the right column changes */
+@media (min-width: 901px) {
+  .ur .urcp[data-align] .urcp-r { padding-top: var(--ur-pt, clamp(96px, 14svh, 160px)); }
+}
+/* bottom space so the last review's body can reach the left Index line (useMotion → --ur-need; never below the original) */
+@media (min-width: 901px) {
+  .ur .urcp[data-align] .urcp-r { padding-bottom: max(clamp(96px, 14svh, 160px), var(--ur-need, 0px)); }
+}
