@@ -160,3 +160,6 @@
 6. README 「Deployment」에 배포 URL 추가.
 
 ## 커밋 기록
+- `613dde66263bdc0c7c0544726bfb47aa96a7c4c1` chore: favicon.ico, project README, deploy-ready docs (7 files)
+- 이 해시를 기록한 docs 커밋은 `git log -1`로 확인합니다.
+- Working tree: 커밋 후 clean. Branch main, Push 안 함.
