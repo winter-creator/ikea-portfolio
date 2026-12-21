@@ -327,6 +327,25 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
 - metadataBase and canonical are still unset (domain undecided).
 - README.md: the project README replaces the Next starter. It is Korean, with section names in English.
 
+## P18 · Production deploy (user-approved 2026-12-21)
+- Repository: https://github.com/winter-creator/ikea-portfolio. Branch `main`, tracking `origin/main`. The repo is public.
+- Hosting:
+  - Vercel Production, connected through the Vercel dashboard GitHub import (user's choice; no Vercel CLI).
+  - Every push to `main` deploys to Production.
+  - No environment variables. Build command `npm run build`.
+- Production URL = https://ikea-portfolio.vercel.app (the Vercel default domain, approved by the user). It is not a
+  per-deployment URL.
+- app/site.ts holds SITE_TITLE, SITE_DESCRIPTION and SITE_URL.
+  - The root layout sets `metadataBase` = SITE_URL, `alternates.canonical` = "/" and `openGraph.url` = "/".
+  - OG and Twitter image URLs are absolute on the production domain. No localhost remains.
+- /proto/*:
+  - Same title and description as "/". Each dev page keeps its own label prefix, as "<label> | IKEA — UX/UI Redesign Portfolio".
+  - Still noindex.
+- globals.css: the --font-sans / --font-mono lines were removed. They pointed at Geist variables that are not defined,
+  and nothing uses them.
+- Production QA (final-qa2 on the deployed root) matches the local production run, except for JS chunk paths.
+- Overview first entry on production: 274 / 277 ms (fresh profile). It stays a Known Limitation. Re-entry: 0 frames over 50 ms.
+
 ## Open
 - Mixed effects.
 - Stage 01 intro paragraphs, typography and hierarchy: the user adjusts them in Figma later (not redesigned here).

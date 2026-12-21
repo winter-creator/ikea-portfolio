@@ -1,165 +1,197 @@
-# IKEA Portfolio — 배포 직전 잔여 사항 정리 (2026-12-21)
+# IKEA Portfolio — Production 배포 및 배포 환경 최종 검증 (2026-12-21)
 
-## 범위
-- 이번 작업은 배포 직전의 잔여 사항만 정리했습니다. 디자인, 인터랙션, Figma는 변경하지 않았습니다.
-- 확인한 근거 문서: SPEC.md(P0–P16), CLAUDE.md, 이전 latest-result.md, 결정 기록.
-  - 이전 latest-result.md는 `.qa/preview/pay/shots/latest-result-r9.md`에 보관했습니다.
-  - 결정 기록은 프로젝트 memory의 portfolio-design-decisions에 있습니다. 레포에는 `decisions.md` 파일이 없습니다.
-- 측정 환경:
-  - 로컬 Production 서버: `next start -p 3100`.
-  - Headless Chrome(agent-browser)을 `.qa/run.sh`로 실행. 실행마다 새 브라우저 프로필(cold).
-  - Windows 11.
+- 이전 보고서 백업: `.qa/preview/pay/shots/latest-result-r10.md`
+- 사용자 승인: Git Push, Vercel Production 배포, Vercel 기본 도메인 사용.
+- 이번 작업에서 디자인, 인터랙션, Figma는 변경하지 않았다.
 
-## 1. Overview 현재 상태 유지 확인
-- Overview 코드와 디자인은 변경하지 않았습니다. 추가 최적화 실험도 하지 않았습니다.
-  - Photorealistic Pendant Lighting, Light Reveal, 조명 폭 88px, 85% 지점 종료, 1200ms Sine을 그대로 유지합니다.
-- **Known Limitation**: 새 브라우저 프로필로 처음 진입할 때 230–247 ms 프레임 1회가 생깁니다(이전 라운드 5회 측정).
-  - 원인: GPU Shader 최초 컴파일(Dawn/D3D11 FXC). 대상은 radial-gradient 조명과 Light Reveal mask pipeline입니다.
-  - 재진입 시 50 ms를 넘는 프레임은 0입니다(6회 측정).
-- 이번 cold walk(2회)에서도 같은 형태가 나타났습니다. max 283 ms, LoAF blocking 0 ms, script 귀속 없음.
-- **실제 배포 환경에서 다시 검증할 항목**으로 분류했습니다. 배포 URL에서 `.qa/portfolio/ovtrace/ovwarm.sh <URL> … /`로 최초 진입과 재진입을 측정합니다.
-- SPEC.md P17에 기록했습니다.
+## 0. 배포 전 잔여 정리 (커밋 `713315e`)
 
-## 2. Favicon 호환성 보완 결과
-- `app/icon.svg`의 디자인을 최종안으로 사용했습니다. 형태, 색, 비율은 바꾸지 않았습니다.
-- `app/favicon.ico`를 새로 만들었습니다.
-  - 같은 SVG를 16, 32, 48 px PNG로 렌더링해 ICO 컨테이너 하나에 담았습니다. 3 frame, 32bpp, 1,474 B.
-  - 생성 도구: node_modules에 이미 있는 sharp(Next 의존성). **새 패키지는 설치하지 않았습니다.**
-  - 생성 스크립트는 일회성이라 레포에 넣지 않았습니다.
-- 기존 SVG favicon과 Apple Touch Icon(180)은 그대로 유지했습니다.
-- **중복과 충돌 점검**:
-  - `metadata`에 `icons` 필드가 없어서 파일 기반 icon만 사용됩니다. `public/`에도 favicon이 없습니다.
-  - head에는 icon 3종이 각각 1개씩만 출력됩니다.
-    - `favicon.ico`: sizes 48x48, image/x-icon
-    - `icon.svg`: sizes any
-    - `apple-touch-icon`: 180x180
-  - `/`와 `/proto/portfolio`의 출력이 같습니다.
-- **HTTP 응답**:
+**/proto Metadata**
+- `app/site.ts`를 새로 만들었다. `SITE_TITLE`, `SITE_DESCRIPTION`, `SITE_URL`을 `/`와 `/proto` layout이 함께 쓴다.
+- /proto 페이지 title은 `<기존 라벨> | IKEA — UX/UI Redesign Portfolio` 형식이다.
+- description은 확정 문구와 같다. noindex는 유지했다.
+- `/`의 metadata와 화면은 바뀌지 않았다. 배포 후 QA에서 section DOM 수와 폰트가 이전과 같았다.
 
-  | 경로 | 상태 | Content-Type | 크기 |
-  |---|---|---|---|
-  | `/favicon.ico` | 200 | image/x-icon | 1,474 B |
-  | `/icon.svg` | 200 | image/svg+xml | 329 B |
-  | `/apple-icon.png` | 200 | image/png | 1,170 B |
-
-- **브라우저 확인**(Chrome):
-  - ICO가 48×48로 decode됩니다.
-  - 16px로 그렸을 때 노랑 255,219,0과 파랑 픽셀이 나타납니다.
-  - 16, 32, 48 px ICO와 SVG, apple icon을 함께 렌더링해 같은 디자인인지 비교했습니다.
-- **한계**: Headless Chrome에는 탭 UI가 없습니다. 그래서 실제 탭 표시는 decode와 렌더링으로 대신 확인했습니다. 실제 탭 표시는 배포 후 일반 브라우저에서 눈으로 확인해야 합니다.
-
-## 3. Open Graph 및 Metadata 검증 결과
-- 출력값은 Production HTML과 Chrome DOM 양쪽에서 확인했습니다.
-  - title: 「IKEA — UX/UI Redesign Portfolio」. `lang="ko"`.
-  - description, og:description, twitter:description: 「…UX/UI 리디자인 포트폴리오입니다. 개인 포트폴리오 프로젝트이며 IKEA의 공식 서비스가 아닙니다.」
-  - og:title, og:site_name: 확정 Title과 같습니다. og:type website, og:locale ko_KR.
-  - og:image, twitter:image: `/opengraph-image.png`, 1600×840, image/png, 179,680 B, HTTP 200, Chrome decode 정상. alt가 있습니다.
-  - twitter:card: summary_large_image.
-  - robots: `/`는 index, follow. `/proto/*`는 noindex, nofollow.
-  - viewport: width=device-width, initial-scale=1. theme-color #ffffff.
-- OG 이미지는 확정된 Cover 캡처(1600×840)를 그대로 사용했습니다. 새 디자인은 없습니다.
-- **배포 후 추가할 Metadata**:
-  1. `metadataBase`(배포 도메인)를 설정합니다. 현재 og:image와 twitter:image의 절대 URL이 `http://localhost:3000`으로 출력됩니다. 빌드 경고 1건이 이 때문입니다.
-     - 추정: Vercel에서는 Next가 배포 URL 환경변수로 대체 주소를 잡습니다. 그래도 명시적으로 설정하는 것을 권장합니다.
-  2. `alternates.canonical`을 `/`로 지정합니다.
-  3. `og:url`을 설정합니다(metadataBase를 설정하면 `openGraph.url: "/"`).
-  4. (선택) `robots.txt`, `sitemap.xml`을 추가합니다.
-  5. 실제 공유 미리보기를 검증합니다(카카오톡, Slack, X 등).
-
-## 4. README 작성 결과
-- Next starter README를 프로젝트 README로 교체했습니다.
-  - 한국어로 썼고, Section 이름과 기술 용어는 영문을 유지했습니다.
-- 구성: 1 Overview / 2 Structure / 3 Tech Stack / 4 Key Features / 5 Performance & Accessibility / 6 Getting Started / 7 Project Structure / 8 Deployment / 9 Disclaimer.
+**미사용 CSS**
+- `globals.css`에서 `--font-sans: var(--font-geist-sans)`와 `--font-mono: var(--font-geist-mono)`를 제거했다.
 - 근거:
-  - 8개 Section의 역할은 SPEC과 결정 기록을 따랐습니다.
-  - Preview Annotation 요약은 `preview-data.ts` 원문을 줄였습니다.
-  - Tech Stack은 `package.json`과 import 기준으로 작성했습니다.
-  - Node ≥20.9는 Next 16 engines 값입니다.
-- 성능 수치는 이번 측정값만 사용했고 측정 환경을 함께 적었습니다.
-- 다음은 확인되지 않은 정보여서 넣지 않았습니다: 기간, 인원, 역할, 성과 수치, 프로젝트 라이선스.
-  - 폰트 라이선스(OFL)만 기존 NOTICE를 참조해 적었습니다.
-- 명령어 유효성:
-  - `npx tsc --noEmit`, `npm run lint`, `npm run build`, `next start`를 실제로 실행해 확인했습니다.
-  - `npm ci`는 package-lock.json이 있어서 사용할 수 있습니다. 설치 상태를 바꾸지 않으려고 이번에 다시 실행하지는 않았습니다.
+  - 두 Geist 변수는 어디에도 정의되어 있지 않다.
+  - `font-sans`와 `font-mono` class를 쓰는 곳이 없다.
+  - body는 자체 font-family를 쓰고, 포트폴리오는 `.proto` wrapper의 폰트를 쓴다.
+- Pretendard와 Noto Sans KR 설정은 바꾸지 않았다. 배포 후 checks에서 앱 텍스트가 모두 Pretendard로 나왔다.
 
-## 5. Git Commit Hash 및 Working Tree 상태
-- 기존 커밋 `086d1f0`, `a99c664`는 그대로 두었습니다. Push, Branch 변경, Reset을 하지 않았습니다.
-- 이번 커밋: 하단 「커밋 기록」에 적었습니다.
-- 커밋 대상:
-  - `app/favicon.ico`, `README.md`, `latest-result.md`, `app/proto/preview/SPEC.md`(P17), `.qa/portfolio/meta/icons.{js,sh}`.
-  - 이전 보고서 백업 `latest-result-r9.md`. 기존 r1–r8이 추적 중이어서 같은 방식으로 넣었습니다.
-- 제외 확인(.gitignore): QA 스크린샷(`icons-tab.png`), 측정 로그(`perf-prod-root-r2/r3.txt`, `root-r2.txt`).
-- 민감 정보 점검: 추적 파일과 커밋 diff 전체를 검사했고 실제 비밀값은 0건입니다. 패턴에 걸린 1건은 이 보고서에 적은 패턴 이름 자체입니다.
-  - 검사 패턴: API Key, Token, figd_, sk-, ghp_, AKIA, private key, password, authorization, 사용자 이메일.
-  - Figma MCP 설정 파일(`.mcp.json`, `.claude/`)은 프로젝트에 없습니다.
-  - 실제 값은 기록하지 않았습니다.
+**산출물 검토**
+- 보고서 백업 `latest-result-r1…r10`은 의사결정 이력이므로 보존한다.
+- 추적 중인 QA 측정 json(30개, 1.6 MB)과 스크립트도 개발 이력이므로 보존한다.
+- 스크린샷, trace, 로그(txt)는 .gitignore로 제외되어 있다.
+- 5 MB를 넘는 추적 파일은 `public/figma/cover-a49b7.png` 하나다(18 MB). `_app/data.ts`에서 참조하는 사용 에셋이라 유지했다.
 
-## 6. Production Build 및 QA 결과
+**검사**: tsc, ESLint, Production Build 모두 통과했다.
 
-| 검사 | 결과 |
+## 1. GitHub Repository URL
+- https://github.com/winter-creator/ikea-portfolio
+  - 사용자가 지정한 IKEA 포트폴리오 전용 저장소이고 공개 상태다(HTTP 200).
+  - ai-share 보고용 workspace 저장소와는 다른 저장소다.
+- Push 전 원격은 비어 있었다(ref 없음). 그래서 충돌이 없었고 Force Push도 하지 않았다.
+- Push 전 점검 결과:
+  - `.env` 파일, `.mcp.json`, `.claude/` 없음.
+  - Secret 패턴 0건: figd_, sk-, ghp_, github_pat_, AKIA, private key, xox, api key / token / password 할당문.
+  - 폰트 라이선스 `app/proto/_app/fonts/NOTICE.md`(Pretendard OFL 1.1)가 포함되어 있다.
+- **확인 필요**: 커밋 author email이 사용자의 개인 Gmail이다. 공개 저장소의 커밋 메타데이터에 노출된다.
+  - 이력 재작성은 금지 사항이라 하지 않았다.
+  - 앞으로의 커밋은 GitHub noreply 주소로 바꿀 수 있다.
+
+## 2. 최종 Branch 및 Commit Hash
+- Branch: `main`. Upstream은 `origin/main`.
+- 커밋 순서(추가된 것만): `713315e` 정리 → `f0827c1` Production metadata → 문서 커밋.
+  - 문서 커밋 해시는 하단 「커밋 기록」에 적었다.
+- 기존 커밋 `086d1f0`, `a99c664`, `613dde6`, `d6a140a`는 그대로 두었다. Force Push, Reset, 이력 삭제는 하지 않았다.
+
+## 3. 최종 Production URL
+- **https://ikea-portfolio.vercel.app**
+  - Vercel 기본 도메인이다. 배포마다 바뀌는 임시 deployment URL이 아니다.
+
+## 4. Vercel 배포 상태
+
+**연결 방식**
+- Vercel Dashboard에서 GitHub 저장소를 Import했다. 사용자가 직접 진행했고 CLI는 설치하지 않았다.
+- Framework Next.js, `npm run build`, 환경변수 없음.
+
+**배포 상태 확인**
+- 접속 결과:
+  - `https://` 200.
+  - `http://`는 308로 `https://`에 리다이렉트된다.
+  - `Strict-Transport-Security` 헤더가 있다(max-age 2년, preload).
+  - `Server: Vercel`, CDN HIT를 확인했다.
+- 배포된 커밋 확인(내용 기준):
+  - `713315e`의 /proto title 변경이 반영돼 있다.
+  - `f0827c1`의 canonical은 Push 후 약 40초 뒤에 응답에 나타났다.
+- 한계: Vercel은 외부에 커밋 SHA를 노출하지 않는다.
+  - 문서만 바꾼 커밋은 화면이 달라지지 않아 외부에서 구분할 수 없다.
+  - Vercel Dashboard → Deployments에서 Production이 최신 `main` 커밋인지 확인해야 한다.
+
+## 5. Metadata 및 공유 이미지 검증 (Production)
+
+| 항목 | 값 |
 |---|---|
-| TypeScript (`tsc --noEmit`) | 통과 |
-| ESLint | 통과 (0 문제) |
-| Production Build | 성공. 21 static page. 경고 1건은 metadataBase이며 의도된 것 |
-| `/` 직접 렌더링 | 200. 8 Section DOM이 `/proto/portfolio`와 같음 (cover 427 · showcase 23 · overview 24 · desk 181 · ur 71 · us 157 · insight 71 · preview 1716), 폰트와 CSS 7개 같음 |
-| `/proto/portfolio` | 200, noindex |
-| 가로 overflow | 0 (1920, 1440, 1536×730, 820, 390) |
-| BNB | icon-only, 활성 #0088FF. Payment에는 BNB 없음 |
-| favicon.ico, SVG, Apple Icon | 200, Chrome decode 정상 (2절) |
-| OG Metadata, 이미지 | 정상 (3절) |
-| Console Error | 0 (icons, perf ×2, root 실행) |
-| Failed Request, Broken Image | 0, 0 |
-| Git Working Tree | 커밋 후 clean |
+| title | IKEA — UX/UI Redesign Portfolio, `lang="ko"` |
+| description · og · twitter | 「… UX/UI 리디자인 포트폴리오입니다. 개인 포트폴리오 프로젝트이며 IKEA의 공식 서비스가 아닙니다.」 |
+| canonical | https://ikea-portfolio.vercel.app/ |
+| og:url | https://ikea-portfolio.vercel.app |
+| og:image · twitter:image | https://ikea-portfolio.vercel.app/opengraph-image.png (1600×840, 179,680 B, 200, Chrome decode 정상) |
+| twitter:card | summary_large_image |
+| robots | `/` index, follow · `/proto/*` noindex, nofollow |
+| favicon.ico | 200, 1,474 B, 48×48 decode. 16px 렌더 픽셀이 확정 디자인과 같음 |
+| icon.svg · apple-icon | 200 · 200 (180×180) |
+| localhost 잔존 | 0건 (빌드 HTML과 Production DOM) |
 
-- 이번 변경은 head와 정적 파일뿐입니다. 그래서 전체 인터랙션 회귀(walk, RM, 820, Guide 등)는 반복하지 않았습니다. 결과는 이전 라운드와 같습니다.
+- OG 이미지와 favicon 디자인은 바꾸지 않았다.
+- `/robots.txt`는 404다. 요청 범위가 아니어서 만들지 않았다. 각 페이지 robots meta로 색인 정책은 적용되고 있다.
 
-## 7. FCP · LCP · CLS 측정 결과 (`/`, 1920×1080, cold)
+## 6. 전체 8개 Section QA (Production `/`, final-qa2)
 
-| 실행 | FCP | LCP (요소) | CLS 로드 | CLS walk |
-|---|---|---|---|---|
-| r2 | 896 ms | 896 ms (IMG) | 0 | 0.0344 |
-| r3 | 948 ms | 948 ms (IMG) | 0 | 0.0327 |
-| 이전 라운드 | 832 ms | 832 ms | 0 | 0.0303 |
+**Walk**: 1920×1080, 1440×900, 1536×730
 
-- LCP는 이미지이고 FCP와 같은 프레임에서 잡힙니다. 그 뒤에 더 큰 콘텐츠가 그려지지 않습니다.
-- 요청 99개, 폰트 22개 3,493 KB, JS 211 KB, CSS 132 KB, 이미지 1,065 KB. 이전 라운드와 같습니다. favicon.ico는 head link이므로 이 목록에 들어가지 않습니다.
-- FCP가 50–110 ms 늘어난 이유는 측정 PC의 부하로 추정합니다. 측정 시작 시 CPU 47%였고, 리소스 구성은 바뀌지 않았습니다. 실제 배포 환경에서 다시 측정해야 합니다.
-- walk: p95 6.6 ms, 50 ms 초과 13회(Overview 등 최초 진입 shader), LoAF blocking 0.
+| 항목 | 결과 |
+|---|---|
+| Section 경로 | cover → showcase → overview → desk → ur → us → insight → pv-main/cat/plp/pdp/pay |
+| Drive | 각 68회 |
+| Drive 소요 | hook 1159–1285 ms (1920), 1170–1209 (1440), 1164–1210 (1536), p50 1201 ms |
+| 설정 duration | 1200 ms |
+| 누락 | `missing: []` |
+| 오류 | 0 |
 
-## 8. QA 리소스 관리 결과
-- 모든 브라우저 QA는 `.qa/run.sh`로 순차 4회 실행했습니다(icons ×2, perf ×2, root ×1). 병렬 실행은 없었습니다.
-- `status.sh` 결과: 시작 전 test chrome 0, 종료 후 0, agent-browser daemon 0. 사용자 Chrome은 건드리지 않았습니다.
-- 직접 띄운 prod 서버(:3100)를 종료했고 응답이 없는 것을 확인했습니다.
+- 로컬 Production 결과(68 drives, p50 1202 ms, 같은 duration 집합)와 같다.
 
-## 9. 배포 전 잔여 사항
-- Overview 최초 진입 shader 지연(Known Limitation). 배포 환경에서 다시 측정합니다.
-- metadataBase, canonical, og:url은 도메인이 정해진 뒤 설정합니다(3절).
-- 실제 탭의 favicon과 SNS 공유 미리보기는 배포 후 눈으로 확인합니다.
-- 범위 밖 발견 사항(수정하지 않음):
-  - `/proto/portfolio`(noindex)의 title과 description이 예전 문구입니다.
-    - title 「IKEA App Re-design — Portfolio」, description 「Two design directions…」.
-    - 공개 경로 `/`에는 영향이 없습니다. 정리할지는 사용자가 결정합니다.
-  - `app/globals.css`에 Geist 변수 참조(`--font-geist-*`)가 남아 있습니다. 해당 변수가 정의되지 않아 효과는 없습니다.
+**루트 직접 렌더링**
+- `/`와 `/proto/portfolio`의 section DOM 수가 같다: cover 427 · showcase 23 · overview 24 · desk 181 · ur 71 · us 157 · insight 71 · preview 1716.
+- CSS 7개도 같다.
+- 6개 viewport에서 overflowX 0.
 
-## 10. 최종 사용자 검토 URL
-- 사용자 dev 서버(:3000):
-  - `http://localhost:3000/`
-  - `http://localhost:3000/proto/portfolio`
-  - `http://localhost:3000/favicon.ico`
-  - `http://localhost:3000/opengraph-image.png`
-- Production 확인: `npm run build && npx next start -p 3100`을 실행한 뒤 `http://localhost:3100/`를 엽니다.
+**Scroll-linked, Focus, 그래프**
+- walk의 section별 drive와 stage가 로컬과 같은 순서와 수로 진행됐다.
+- checks, heads, rmall, rmint, use, 820 walk 결과를 로컬과 줄 단위로 비교했다. 차이는 JS chunk 경로(Vercel `static/immutable/`)와 시간 측정값뿐이다.
 
-## 실제 배포 단계 작업 (이번에 진행하지 않음, 사용자 승인 후)
-1. 원격 Repository 생성 및 Push(main).
-2. Vercel 프로젝트 연결. Framework Next.js, Node 20.9 이상, 빌드 명령 `npm run build`.
-3. 배포 도메인 확정.
-4. `metadataBase`, `alternates.canonical`, `openGraph.url` 설정 후 다시 빌드.
-5. 배포 URL에서 QA:
-   - `final-qa2.sh <URL> /`, `perf.sh <URL> 1920 1080 /`, Overview `ovwarm.sh`.
-   - favicon과 OG 공유 미리보기.
-6. README 「Deployment」에 배포 URL 추가.
+## 7. Preview 5개 Part · 24개 Annotation QA
+
+| 항목 | 결과 |
+|---|---|
+| Annotation | 01–24 모두 도달(walk 3 viewport). Reduced Motion과 820에서도 notes 24 |
+| Live Device 폰트 | 앱 텍스트가 모두 Pretendard (nonPretendard 0) |
+| BNB | icon-only (visibleLabels 0), 활성 rgb(0,136,255). Payment는 BNB 없음 (`bnb:false`, 820 `noBNB`) |
+| Guide · 직접 조작 | PLP 13 / PDP 16 / Payment 21 Guide 해제 후 3.3–4.0 s에 복원. PDP 18·19 직접 조작 후 1134로 복귀 |
+| Part 헤드 | 5 Part × 4 viewport overflow false, 정렬 desktop right / 820 center (로컬과 같음) |
+| 배송 방법 (실제 click·key 입력) | 메뉴 열림, ArrowDown 순환, Enter로 「희망일 배송」 「일반 배송」 선택, 메뉴 닫힘. 데모 선택지 표기 「시연용 선택지 · 실제 배송 옵션과 무관해요」 |
+| 수량 (실제 click) | 1 → 2 → 3 → 2. 총 금액 ₩139,900 → 279,800 → 419,700 → 279,800, 총 주문금액 ₩193,810 → 333,710 → 473,610 → 333,710. 수량 1에서 − 비활성. **클릭 중 새 네트워크 요청 0** |
+| 결제 외부 요청 | Payment 코드에 fetch, XHR, form action 없음. 시연용 구조 유지 |
+| Reduced Motion | rmall same 32/32, 애니메이션 0. Payment RM (3 viewport) demo 없음, pushed 정상 |
+| ≤900 정적 | 820: parts flat, stageHooks 0, 애니메이션 0, overflow 없음. int walk 80 step 오류 0 |
+| Offscreen Pause | Payment idle 시 running 0, offscreen 0. Cover 상단에서는 Cover 애니메이션 5개만 실행 (로컬과 같음) |
+
+## 8. 실제 배포 환경 성능 (Production `/`, 1920×1080, cold 2회)
+
+| 지표 | r1 | r2 |
+|---|---|---|
+| TTFB | 54 ms | 49 ms |
+| FCP | 1,100 ms | 960 ms |
+| LCP (요소) | 1,100 ms (IMG) | 960 ms (IMG) |
+| CLS 로드 · walk | 0 · 0.0321 | 0 · 0.0312 |
+| Frame p50 / p95 / p99 | 3.3 / 6.7 / 10.0 ms | 3.3 / 6.6 / 6.8 ms |
+| 50 ms 초과 · 100 ms 초과 프레임 | 14 · 8 | 13 · 5 |
+| LoAF blocking | 0 ms | 0 ms |
+| JS heap start → end → back | 7.1 → 20.2 → 16.3 MB | 6.9 → 15.4 → 13.8 MB |
+| 요청 | 99 (font 22 / 3,493 KB, img 36 / 1,066 KB, js 10 / 217 KB, css 7 / 56 KB, other 24 / 161 KB) | 같음 |
+| 실패 요청 · 깨진 이미지 · 콘솔 오류 | 0 · 0 · 0 | 0 · 0 · 0 |
+
+**Overview** (`ovwarm.sh`, 새 프로필 2회)
+- 최초 진입: long frame [274, 90] ms, [277, 97] ms.
+- 재진입: 50 ms 넘는 프레임 0, 0.
+- Cover 최초 구간에도 53–127 ms 프레임이 4–5개 있다. 첫 그리기 비용으로 추정한다.
+- 해결을 위한 변경이나 실험은 하지 않았다(Known Limitation 유지).
+
+## 9. 이전 로컬 Production QA와 비교
+
+| 지표 | 로컬 `next start` | 배포 (Vercel) |
+|---|---|---|
+| FCP / LCP | 832–948 ms | 960–1,100 ms |
+| CLS walk | 0.030–0.034 | 0.031–0.032 |
+| p95 | 3.5–6.6 ms | 6.6–6.7 ms |
+| > 50 ms 프레임 | 11–13 | 13–14 |
+| Overview 최초 진입 | 233–247 ms | 274–277 ms |
+| Overview 재진입 | 0 | 0 |
+| CSS 전송 | 132 KB | 56 KB (CDN 압축) |
+| 요청 수 | 99 | 99 |
+
+- 측정 환경 차이:
+  - 로컬은 같은 PC의 서버(TTFB 9 ms)이고, 배포는 인터넷과 Vercel CDN(TTFB ~50 ms)이다.
+  - CDN 캐시 상태가 다르다(HIT 확인).
+  - 측정 중 PC CPU 부하가 바뀌었다.
+  - GPU는 같은 PC의 같은 GPU(D3D11)다.
+- FCP 차이(+100–250 ms)는 네트워크 왕복과 폰트·이미지 전송 시간 때문으로 추정한다.
+- Overview 최초 진입 차이(+30–40 ms)는 같은 shader 컴파일이고, PC 부하 차이로 추정한다. 재진입은 양쪽 모두 0이다.
+- 이 수치는 측정 PC 1대의 개별 결과다. 실제 사용자 전체의 성능으로 일반화하지 않는다.
+
+## 10. QA 리소스 관리 결과
+- `.qa/run.sh`로 9회를 하나씩 순서대로 실행했다. 병렬 실행은 없었다.
+  - icons 1, final-qa2 1, shipkey 1, qty 1, perf 2, ovwarm 2.
+- 테스트 브라우저는 동시에 최대 1개였다. 매 실행 전후 `status.sh`가 instances 0, lock none이었다.
+- 사용자 Chrome과 dev 서버(:3000)는 건드리지 않았다.
+- 새 스크립트:
+  - `.qa/portfolio/qty.sh`: 수량을 실제 click으로 바꾸고 네트워크 요청을 확인한다.
+  - `.qa/portfolio/walksum.cjs`: walk 로그를 요약한다.
+- 로그(txt)는 .gitignore로 커밋하지 않았다.
+
+## 11. 잔여 Known Limitation
+- Overview(와 Cover) 최초 진입 시 GPU shader 컴파일 때문에 274–277 ms 프레임 지연이 1회 생긴다. 새 프로필에서만 발생하고 재진입은 0이다.
+- BNB 아이콘 SVG 4개가 `<img>`와 CSS mask에서 이중으로 요청된다. 두 번째 요청은 300 B 재검증이다.
+- User Research와 User Survey의 비활성 30% 투명도는 WCAG AA를 통과하지 못한다(사용자 승인 사항).
+- `/robots.txt`, `sitemap.xml`이 없다(선택 사항).
+
+## 12. 사용자가 직접 확인해야 할 항목
+1. 일반 브라우저 탭에서 favicon이 보이는지 확인한다(headless에는 탭 UI가 없다).
+2. SNS 공유 미리보기를 확인한다(카카오톡, Slack, X 등). OG 태그와 이미지 응답은 검증했지만 각 플랫폼 캐시와 렌더링은 직접 봐야 한다.
+3. Vercel Dashboard에서 Production deployment가 최신 `main` 커밋(하단 「커밋 기록」의 마지막 해시)인지 확인한다.
+4. 커밋 author email(개인 Gmail)의 공개 노출이 괜찮은지 판단한다.
+5. 실제 기기(모바일, 다른 GPU)에서 체감을 확인한다.
 
 ## 커밋 기록
-- `613dde66263bdc0c7c0544726bfb47aa96a7c4c1` chore: favicon.ico, project README, deploy-ready docs (7 files)
-- 이 해시를 기록한 docs 커밋은 `git log -1`로 확인합니다.
-- Working tree: 커밋 후 clean. Branch main, Push 안 함.

@@ -1,5 +1,7 @@
 # IKEA — UX/UI Redesign Portfolio
 
+**Live**: https://ikea-portfolio.vercel.app
+
 ## 1. Project Overview
 
 IKEA 모바일 앱의 **상품 탐색과 구매 경험**을 개선한 UX/UI Redesign 프로젝트를, 스크롤로 읽는 인터랙티브 웹 포트폴리오로 구현한 저장소입니다.
@@ -70,18 +72,25 @@ Preview 5 Parts:
 - **Reduced Motion**: `prefers-reduced-motion`에서는 자동 이동, Demo, 움직임을 끄고 정적 상태로 보여 줍니다.
 - **900px 이하 Static Preview**: Preview의 모든 Part를 한 열의 정적 레이아웃으로 보여 줍니다. Stage 이동, 자동 Demo, 선 애니메이션이 없습니다. 앱은 계속 직접 조작할 수 있습니다.
 - **Production QA · 성능 측정**:
-  - 측정 조건: 로컬 Production 서버(`next start`), Headless Chrome, 1920×1080, 매번 새 브라우저 프로필(cold cache), 2026-12-21.
+  - 측정 조건:
+    - 대상: Production URL(https://ikea-portfolio.vercel.app, Vercel CDN)
+    - 측정 PC: Windows 11, Headless Chrome, 1920×1080
+    - 실행마다 새 브라우저 프로필(cold cache), 2회 측정, 2026-12-21
+  - 측정 PC 1대의 개별 결과이며 실제 사용자 전체의 성능을 뜻하지 않습니다.
 
-  | 지표 | `/` 결과 |
+  | 지표 | 결과 (2회) |
   |---|---|
-  | FCP | 896 / 948 ms (cold 2회) |
-  | LCP | 896 / 948 ms (LCP 요소: 이미지, FCP와 같은 시점) |
-  | CLS (로드) | 0 |
+  | FCP | 1,100 / 960 ms |
+  | LCP | 1,100 / 960 ms (이미지, FCP와 같은 시점) |
+  | CLS | 로드 0, 전체 스크롤 0.032 / 0.031 |
+  | 프레임 p95 (전체 스크롤) | 6.7 / 6.6 ms |
+  | LoAF blocking | 0 ms |
+  | 요청 | 99개 (폰트 3.5 MB, 이미지 1.07 MB, JS 217 KB, CSS 56 KB 전송) |
   | 콘솔 오류 · 실패 요청 | 0 · 0 |
 
-  - 실제 배포 환경(CDN, 네트워크)에서는 수치가 다를 수 있습니다. 배포 후 다시 측정할 예정입니다.
-- **Known Limitation**: 새 브라우저 프로필로 Overview에 처음 들어갈 때 약 230–250 ms 프레임 지연이 1회 생깁니다.
-  - 원인: GPU Shader 최초 컴파일. 같은 브라우저에서 다시 들어가면 50 ms를 넘는 프레임이 없습니다.
+- **Known Limitation**: 새 브라우저 프로필로 Overview에 처음 들어갈 때 큰 프레임 지연이 1회 생깁니다(배포 환경 274 / 277 ms).
+  - 원인: GPU Shader 최초 컴파일.
+  - 같은 브라우저에서 다시 들어가면 50 ms를 넘는 프레임이 없습니다.
   - 확정 디자인을 유지하려고 현재 상태로 둡니다.
 
 ## 6. Getting Started
@@ -113,7 +122,8 @@ npm run lint
 
 ```
 app/
-├─ layout.tsx              # 사이트 Metadata (title, description, Open Graph, viewport)
+├─ layout.tsx              # 사이트 Metadata (title, description, Open Graph, canonical, viewport)
+├─ site.ts                 # 사이트 Title · Description · Production URL 공통 상수
 ├─ page.tsx                # "/" : 포트폴리오를 직접 렌더링 (redirect 없음)
 ├─ icon.svg · favicon.ico · apple-icon.png · opengraph-image.png
 └─ proto/
@@ -131,9 +141,14 @@ public/                    # 섹션별 이미지 Assets (figma, overview, insigh
 
 ## 8. Deployment
 
-- 현재 상태: **배포 전**. 로컬 Production 빌드와 QA까지 완료했습니다.
-- 배포 URL: 실제 배포가 끝난 뒤 추가합니다.
-- 배포 도메인이 정해지지 않아 `metadataBase`와 canonical은 아직 설정하지 않았습니다.
+- 현재 상태: **배포 완료** (Vercel Production, 2026-12-21)
+- Production URL: https://ikea-portfolio.vercel.app
+- Repository: https://github.com/winter-creator/ikea-portfolio
+- 배포 방식: Vercel GitHub 연동. `main` 브랜치에 Push하면 Production에 자동 배포됩니다.
+  - 빌드 명령: `npm run build`
+  - 환경 변수: 없음
+- Metadata: `metadataBase`, canonical(`/`), `og:url`은 Production 도메인 기준입니다(`app/site.ts`).
+- `/proto/*` 경로는 개발·회귀 확인용이며 `noindex`입니다.
 
 ## 9. Disclaimer
 
