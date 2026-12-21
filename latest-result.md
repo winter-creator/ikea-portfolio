@@ -1,275 +1,165 @@
-# IKEA Portfolio — Production 배포 및 배포 환경 최종 검증 (2026-12-21)
+# IKEA Portfolio — Section 09 Closing 디자인 탐색 (2026-12-21)
 
-- 이전 보고서 백업: `.qa/preview/pay/shots/latest-result-r10.md`
-- 사용자 승인: Git Push, Vercel Production 배포, Vercel 기본 도메인 사용.
-- 이번 작업에서 디자인, 인터랙션, Figma는 변경하지 않았다.
+- 이전 보고서(Production 배포, Cart 버튼 Figma 동기화) 백업: `.qa/preview/pay/shots/latest-result-r11.md`
+- 상태: 시안 탐색만 했다. 최종 디자인은 아직 정하지 않았다. Figma 시안, Production 반영, Git Push, 재배포는 하지 않았다.
+- `/`와 `/proto/portfolio`(확정된 8개 Section)는 그대로다. Closing은 별도 비교 경로에만 있다.
 
-## 0. 배포 전 잔여 정리 (커밋 `713315e`)
+## 시안 검토 URL (localhost)
 
-**/proto Metadata**
-- `app/site.ts`를 새로 만들었다. `SITE_TITLE`, `SITE_DESCRIPTION`, `SITE_URL`을 `/`와 `/proto` layout이 함께 쓴다.
-- /proto 페이지 title은 `<기존 라벨> | IKEA — UX/UI Redesign Portfolio` 형식이다.
-- description은 확정 문구와 같다. noindex는 유지했다.
-- `/`의 metadata와 화면은 바뀌지 않았다. 배포 후 QA에서 section DOM 수와 폰트가 이전과 같았다.
-
-**미사용 CSS**
-- `globals.css`에서 `--font-sans: var(--font-geist-sans)`와 `--font-mono: var(--font-geist-mono)`를 제거했다.
-- 근거:
-  - 두 Geist 변수는 어디에도 정의되어 있지 않다.
-  - `font-sans`와 `font-mono` class를 쓰는 곳이 없다.
-  - body는 자체 font-family를 쓰고, 포트폴리오는 `.proto` wrapper의 폰트를 쓴다.
-- Pretendard와 Noto Sans KR 설정은 바꾸지 않았다. 배포 후 checks에서 앱 텍스트가 모두 Pretendard로 나왔다.
-
-**산출물 검토**
-- 보고서 백업 `latest-result-r1…r10`은 의사결정 이력이므로 보존한다.
-- 추적 중인 QA 측정 json(30개, 1.6 MB)과 스크립트도 개발 이력이므로 보존한다.
-- 스크린샷, trace, 로그(txt)는 .gitignore로 제외되어 있다.
-- 5 MB를 넘는 추적 파일은 `public/figma/cover-a49b7.png` 하나다(18 MB). `_app/data.ts`에서 참조하는 사용 에셋이라 유지했다.
-
-**검사**: tsc, ESLint, Production Build 모두 통과했다.
-
-## 1. GitHub Repository URL
-- https://github.com/winter-creator/ikea-portfolio
-  - 사용자가 지정한 IKEA 포트폴리오 전용 저장소이고 공개 상태다(HTTP 200).
-  - ai-share 보고용 workspace 저장소와는 다른 저장소다.
-- Push 전 원격은 비어 있었다(ref 없음). 그래서 충돌이 없었고 Force Push도 하지 않았다.
-- Push 전 점검 결과:
-  - `.env` 파일, `.mcp.json`, `.claude/` 없음.
-  - Secret 패턴 0건: figd_, sk-, ghp_, github_pat_, AKIA, private key, xox, api key / token / password 할당문.
-  - 폰트 라이선스 `app/proto/_app/fonts/NOTICE.md`(Pretendard OFL 1.1)가 포함되어 있다.
-- **확인 필요**: 커밋 author email이 사용자의 개인 Gmail이다. 공개 저장소의 커밋 메타데이터에 노출된다.
-  - 이력 재작성은 금지 사항이라 하지 않았다.
-  - 앞으로의 커밋은 GitHub noreply 주소로 바꿀 수 있다.
-
-## 2. 최종 Branch 및 Commit Hash
-- Branch: `main`. Upstream은 `origin/main`.
-- 커밋 순서(추가된 것만): `713315e` 정리 → `f0827c1` Production metadata → 문서 커밋.
-  - 문서 커밋 해시는 하단 「커밋 기록」에 적었다.
-- 기존 커밋 `086d1f0`, `a99c664`, `613dde6`, `d6a140a`는 그대로 두었다. Force Push, Reset, 이력 삭제는 하지 않았다.
-
-## 3. 최종 Production URL
-- **https://ikea-portfolio.vercel.app**
-  - Vercel 기본 도메인이다. 배포마다 바뀌는 임시 deployment URL이 아니다.
-
-## 4. Vercel 배포 상태
-
-**연결 방식**
-- Vercel Dashboard에서 GitHub 저장소를 Import했다. 사용자가 직접 진행했고 CLI는 설치하지 않았다.
-- Framework Next.js, `npm run build`, 환경변수 없음.
-
-**배포 상태 확인**
-- 접속 결과:
-  - `https://` 200.
-  - `http://`는 308로 `https://`에 리다이렉트된다.
-  - `Strict-Transport-Security` 헤더가 있다(max-age 2년, preload).
-  - `Server: Vercel`, CDN HIT를 확인했다.
-- 배포된 커밋 확인(내용 기준):
-  - `713315e`의 /proto title 변경이 반영돼 있다.
-  - `f0827c1`의 canonical은 Push 후 약 40초 뒤에 응답에 나타났다.
-- 한계: Vercel은 외부에 커밋 SHA를 노출하지 않는다.
-  - 문서만 바꾼 커밋은 화면이 달라지지 않아 외부에서 구분할 수 없다.
-  - Vercel Dashboard → Deployments에서 Production이 최신 `main` 커밋인지 확인해야 한다.
-
-## 5. Metadata 및 공유 이미지 검증 (Production)
-
-| 항목 | 값 |
+| 보기 | URL |
 |---|---|
-| title | IKEA — UX/UI Redesign Portfolio, `lang="ko"` |
-| description · og · twitter | 「… UX/UI 리디자인 포트폴리오입니다. 개인 포트폴리오 프로젝트이며 IKEA의 공식 서비스가 아닙니다.」 |
-| canonical | https://ikea-portfolio.vercel.app/ |
-| og:url | https://ikea-portfolio.vercel.app |
-| og:image · twitter:image | https://ikea-portfolio.vercel.app/opengraph-image.png (1600×840, 179,680 B, 200, Chrome decode 정상) |
-| twitter:card | summary_large_image |
-| robots | `/` index, follow · `/proto/*` noindex, nofollow |
-| favicon.ico | 200, 1,474 B, 48×48 decode. 16px 렌더 픽셀이 확정 디자인과 같음 |
-| icon.svg · apple-icon | 200 · 200 (180×180) |
-| localhost 잔존 | 0건 (빌드 HTML과 Production DOM) |
+| 기본 (C+A Hybrid) | http://localhost:3000/proto/closing |
+| A Narrative | http://localhost:3000/proto/closing?v=a |
+| B Editorial | http://localhost:3000/proto/closing?v=b |
+| C Full Circle | http://localhost:3000/proto/closing?v=c |
+| D Product-led | http://localhost:3000/proto/closing?v=d |
+| E Conceptual | http://localhost:3000/proto/closing?v=e |
+| C+A Hybrid | http://localhost:3000/proto/closing?v=h |
+| 6개 시안 연속 보기 | http://localhost:3000/proto/closing?v=all |
+| Payment Page → Closing 흐름 | http://localhost:3000/proto/closing?v=h&flow=1 (`v`만 바꿔 다른 시안도 확인 가능) |
 
-- OG 이미지와 favicon 디자인은 바꾸지 않았다.
-- `/robots.txt`는 404다. 요청 범위가 아니어서 만들지 않았다. 각 페이지 robots meta로 색인 정책은 적용되고 있다.
+- 하단 비교 바에서 시안을 바꿀 수 있다. 숫자 키 1–6도 된다.
+- "다시 재생"은 등장 연출을 다시 보여 준다.
+- "Payment에서 이어 보기"는 확정된 Payment Part(20–24) 바로 뒤에 Closing을 붙여 보여 준다.
+- 모든 시안은 같은 100svh 무대에 있다. 같은 viewport에서 바로 비교할 수 있다.
 
-## 6. 전체 8개 Section QA (Production `/`, final-qa2)
+## 공통 기준
 
-**Walk**: 1920×1080, 1440×900, 1536×730
+- **토큰**: Cover와 같은 값을 쓴다.
+  - 색: `#FFDB00`(yellow), `#0058A3`(blue), `#111111`(ink), `#FFFFFF`, `#F5F5F5`
+  - 제목: Noto Sans KR Black, Cover 제목 스케일(최대 80px, 자간 −0.0715em)
+  - 영문 보조 문구: Cover 라벨 형식(17px Bold, blue). 대문자로만 쓰지 않는다.
+- **문구**: 포트폴리오에 이미 있는 문구만 썼다(Preview 5개 Part의 제목과 첫 질문, Cover의 제목과 기간). 시안마다 마무리 문장 하나만 새로 넣었다. 성과 수치는 없다.
+- **모션**: 무대가 화면에 60% 이상 보이면 등장 연출을 한 번 재생하고 그대로 멈춘다. 반복 애니메이션은 없다. 선 그리기는 기존 전환과 같은 1200ms Sine이다.
+- **정적 대응**: Reduced Motion과 900px 이하에서는 첫 화면부터 최종 프레임을 보여 준다.
 
-| 항목 | 결과 |
-|---|---|
-| Section 경로 | cover → showcase → overview → desk → ur → us → insight → pv-main/cat/plp/pdp/pay |
-| Drive | 각 68회 |
-| Drive 소요 | hook 1159–1285 ms (1920), 1170–1209 (1440), 1164–1210 (1536), p50 1201 ms |
-| 설정 duration | 1200 ms |
-| 누락 | `missing: []` |
-| 오류 | 0 |
+## 1–3. 시안별 컨셉, 기존 디자인과의 연관성, 장단점
 
-- 로컬 Production 결과(68 drives, p50 1202 ms, 같은 duration 집합)와 같다.
+### A. Narrative Closing: 다섯 개의 질문, 하나의 답
+- **구성**:
+  - 흰 배경 가운데에 Preview 5개 Part가 각각 던진 질문을 순서대로 놓는다("무엇을 보고 무엇을 할지"부터 "어떤 것을 입력하고, 어떤 것을 확인할 지"까지).
+  - 질문은 하나씩 검정으로 읽힌 뒤 회색으로 물러난다. 이어서 답이 큰 제목으로 올라온다.
+  - 제목: "찾는 길은 짧게, 고르는 시간은 온전히." / "Less time finding, more time choosing."
+  - 아래에 Cover와 같은 프로젝트명과 기간이 있다.
+- **연관성**: Preview 각 Part의 인용 문구를 그대로 회수해 서사를 닫는다. 제목 스케일은 Cover 제목과 같다.
+- **장점**:
+  - 프로젝트의 목표(Overview의 "탐색 구조 단순화와 구매 과정 최적화")를 한 문장으로 다시 각인시킨다.
+  - 구현 비용이 가장 낮고, 모바일 적응이 쉽다.
+- **단점**:
+  - 시각적 완결감은 Cover와 연결되지 않는다. 흰 화면의 타이포 하나뿐이다.
+  - 문장의 힘에 많이 기댄다.
 
-**루트 직접 렌더링**
-- `/`와 `/proto/portfolio`의 section DOM 수가 같다: cover 427 · showcase 23 · overview 24 · desk 181 · ur 71 · us 157 · insight 71 · preview 1716.
-- CSS 7개도 같다.
-- 6개 viewport에서 overflowX 0.
+### B. Editorial Closing: 이제, 집으로
+- **구성**:
+  - Cover 원본 사진(소파 위 휴대폰, 리디자인한 홈 화면)이 넓은 카탈로그 지면처럼 가운데에 놓인다.
+  - 사진은 상자 두 날개가 열리듯 중앙에서 양옆으로 열린다(1200ms Sine).
+  - 제목: "이제, 집으로." / "Now, take it home."
+- **연관성**:
+  - 결제(Payment) 다음 단계는 상품이 집으로 오는 것이다. 구매 여정의 실제 다음 장면으로 마무리한다.
+  - Cover 사진을 재사용한다.
+- **장점**: IKEA다운 따뜻한 생활 감성이 있다. 가장 감정적인 엔딩이다.
+- **단점**:
+  - 사진이 시선을 많이 가져가서 프로젝트의 디자인 가치(구조, 흐름)가 덜 드러난다.
+  - Cover 사진은 3680×2760, 18 MB 원본이다. Next 이미지 최적화로 제공되지만 첫 로드 비용이 있다.
 
-**Scroll-linked, Focus, 그래프**
-- walk의 section별 drive와 stage가 로컬과 같은 순서와 수로 진행됐다.
-- checks, heads, rmall, rmint, use, 820 walk 결과를 로컬과 줄 단위로 비교했다. 차이는 JS chunk 경로(Vercel `static/immutable/`)와 시간 측정값뿐이다.
+### C. Full Circle: 여정의 끝, 처음의 자리
+- **구성**:
+  - Cover의 파란 Route Line이 Cover에서 화면을 빠져나간 높이(166/1080)로 다시 들어온다.
+  - 같은 굵기(14)와 둥근 꺾임으로 내려와 화면 중앙의 원 안 IKEA 로고에서 끝난다.
+  - 제목: "여정의 끝, 처음의 자리." / "Full circle."
+- **연관성**: Cover의 노란 면, 파란 선, 로고를 그대로 재등장시킨다. "처음으로 돌아왔다"는 인상이 가장 직접적이다.
+- **장점**: 시각적 완결성이 가장 강하다. 정보량이 가장 적고, 시선이 중앙의 원에 모인다.
+- **단점**: 무엇을 했는지(디자인 가치)는 말하지 않는다. 그래픽 엔딩에 가깝다.
 
-## 7. Preview 5개 Part · 24개 Annotation QA
+### D. Product-led Closing: 다섯 개의 화면, 하나의 구매 여정
+- **구성**:
+  - 확정된 5개 앱 화면(Main home → Payment)을 앱 순서대로 한 선반 위에 세운다.
+  - 선반 선이 먼저 펼쳐지고, 화면이 차례로 올라선다.
+  - 제목: "다섯 개의 화면, 하나의 구매 여정." / "From the first tap to checkout."
+- **연관성**: App UI Showcase와 Preview에서 본 실제 결과물을 한 장으로 정리한다.
+- **장점**: 결과물이 가장 분명하다. 채용 담당자가 한 화면으로 전체 범위를 확인할 수 있다.
+- **단점**:
+  - Showcase나 Preview와 내용이 겹친다("데이터 반복 금지" 기준에 가장 가깝다).
+  - 종료의 인상보다 요약의 인상이 강하다.
+  - 화면 PNG 5장(각 약 2 MB 원본)의 로드 비용이 있다.
 
-| 항목 | 결과 |
-|---|---|
-| Annotation | 01–24 모두 도달(walk 3 viewport). Reduced Motion과 820에서도 notes 24 |
-| Live Device 폰트 | 앱 텍스트가 모두 Pretendard (nonPretendard 0) |
-| BNB | icon-only (visibleLabels 0), 활성 rgb(0,136,255). Payment는 BNB 없음 (`bnb:false`, 820 `noBNB`) |
-| Guide · 직접 조작 | PLP 13 / PDP 16 / Payment 21 Guide 해제 후 3.3–4.0 s에 복원. PDP 18·19 직접 조작 후 1134로 복귀 |
-| Part 헤드 | 5 Part × 4 viewport overflow false, 정렬 desktop right / 820 center (로컬과 같음) |
-| 배송 방법 (실제 click·key 입력) | 메뉴 열림, ArrowDown 순환, Enter로 「희망일 배송」 「일반 배송」 선택, 메뉴 닫힘. 데모 선택지 표기 「시연용 선택지 · 실제 배송 옵션과 무관해요」 |
-| 수량 (실제 click) | 1 → 2 → 3 → 2. 총 금액 ₩139,900 → 279,800 → 419,700 → 279,800, 총 주문금액 ₩193,810 → 333,710 → 473,610 → 333,710. 수량 1에서 − 비활성. **클릭 중 새 네트워크 요청 0** |
-| 결제 외부 요청 | Payment 코드에 fetch, XHR, form action 없음. 시연용 구조 유지 |
-| Reduced Motion | rmall same 32/32, 애니메이션 0. Payment RM (3 viewport) demo 없음, pushed 정상 |
-| ≤900 정적 | 820: parts flat, stageHooks 0, 애니메이션 0, overflow 없음. int walk 80 step 오류 0 |
-| Offscreen Pause | Payment idle 시 running 0, offscreen 0. Cover 상단에서는 Cover 애니메이션 5개만 실행 (로컬과 같음) |
+### E. Conceptual Closing: 조립 설명서의 마지막 장
+- **구성**:
+  - IKEA 조립 설명서의 마지막 페이지 형식이다.
+  - 검정 선으로 그린 완성된 휴대폰(선이 그려지며 완성), 단계 번호 5, 부품 목록 5칸(각 ×1, 파란 체크)이 있다.
+  - 제목: "조립 완료." / "All five parts in place."
+- **연관성**:
+  - Cover는 휴대폰을 부품에서 조립했다(Flatpack). 그 조립이 끝났다는 서명이다.
+  - Cover 태그 "조립 완료. 이제 직접 조작해 보세요."와 짝을 이룬다.
+- **장점**: 가장 독창적이다. IKEA 브랜드 언어(설명서)를 재해석했고, 위트가 있다.
+- **단점**:
+  - 노란색과 파란 선이 없어 Cover와의 색 연결이 약하다.
+  - 설명서 메타포를 바로 읽지 못하는 사용자도 있을 수 있다(추정).
 
-## 8. 실제 배포 환경 성능 (Production `/`, 1920×1080, cold 2회)
+### C+A Hybrid: 길 위의 다섯 정류장, 하나의 답
+- **구성**:
+  - C의 노란 면과 파란 Route Line 위에 Preview 5개 Part가 정류장(Main home, Category, PLP, PDP, Payment)으로 놓인다.
+  - 선은 화면 중앙의 마지막 정류장(Payment, 큰 링)에서 끝난다.
+  - 그 위 중앙에 A의 제목 "찾는 길은 짧게, 고르는 시간은 온전히."가 Cover 제목 스케일로 놓인다.
+  - 연출 순서: 제목 등장 → 선이 1200ms Sine으로 그려짐 → 선이 지나가는 순간 각 정류장이 나타남 → 마지막 링에 도착.
+- **연관성**:
+  - Cover(노란 면, 파란 선) + Preview(5개 Part의 순서) + Overview(목표)를 한 화면에서 닫는다.
+  - 900px 이하에서는 선이 화면 폭의 90%까지 이어져 정류장 이름이 겹치지 않는다.
+- **장점**:
+  - 서사(무엇을 했는지)와 시각적 완결(어디서 끝났는지)을 모두 갖는다.
+  - 정류장은 실제 순서이므로 시퀀스 표현이 정보로서 정당하다.
+- **단점**: 요소가 C보다 많다(정류장 5개). 정류장 이름이 Preview Part 이름의 반복이다.
 
-| 지표 | r1 | r2 |
-|---|---|---|
-| TTFB | 54 ms | 49 ms |
-| FCP | 1,100 ms | 960 ms |
-| LCP (요소) | 1,100 ms (IMG) | 960 ms (IMG) |
-| CLS 로드 · walk | 0 · 0.0321 | 0 · 0.0312 |
-| Frame p50 / p95 / p99 | 3.3 / 6.7 / 10.0 ms | 3.3 / 6.6 / 6.8 ms |
-| 50 ms 초과 · 100 ms 초과 프레임 | 14 · 8 | 13 · 5 |
-| LoAF blocking | 0 ms | 0 ms |
-| JS heap start → end → back | 7.1 → 20.2 → 16.3 MB | 6.9 → 15.4 → 13.8 MB |
-| 요청 | 99 (font 22 / 3,493 KB, img 36 / 1,066 KB, js 10 / 217 KB, css 7 / 56 KB, other 24 / 161 KB) | 같음 |
-| 실패 요청 · 깨진 이미지 · 콘솔 오류 | 0 · 0 · 0 | 0 · 0 · 0 |
+## 4. 추천: C+A Hybrid
 
-**Overview** (`ovwarm.sh`, 새 프로필 2회)
-- 최초 진입: long frame [274, 90] ms, [277, 97] ms.
-- 재진입: 50 ms 넘는 프레임 0, 0.
-- Cover 최초 구간에도 53–127 ms 프레임이 4–5개 있다. 첫 그리기 비용으로 추정한다.
-- 해결을 위한 변경이나 실험은 하지 않았다(Known Limitation 유지).
+- **이유 1**: 목적 4개를 모두 충족하는 유일한 시안이다.
+  - 여정 종료: 선이 마지막 정류장에 도착한다.
+  - 핵심 가치 각인: 제목.
+  - Cover 서사 마무리: 노란 면, 파란 선, 같은 제목 스케일.
+  - 여백 중심: 정보는 제목 1개와 정류장 5개뿐이다.
+- **이유 2**: 기존 섹션 전환 연출(1200ms Sine)이 그대로 엔딩 연출이 된다. 선이 그려지는 시간이 곧 전환 시간이라 새 모션 문법이 필요 없다.
+- **이유 3**: 직전 Section이 Preview다. 방금 지나온 5개 Part가 정류장으로 요약되어, Payment에서 Closing으로 넘어갈 때 "지금 여기까지 왔다"는 맥락이 자연스럽다. `?flow=1`로 확인할 수 있다.
+- **대안**: 그래픽만으로 더 조용하게 끝내려면 C, 브랜드 위트를 우선하면 E. D는 Showcase와 내용이 겹치므로 추천하지 않는다.
 
-## 9. 이전 로컬 Production QA와 비교
+## 5. 향후 적용 가능한 인터랙션 방향 (확정 전 제안)
 
-| 지표 | 로컬 `next start` | 배포 (Vercel) |
-|---|---|---|
-| FCP / LCP | 832–948 ms | 960–1,100 ms |
-| CLS walk | 0.030–0.034 | 0.031–0.032 |
-| p95 | 3.5–6.6 ms | 6.6–6.7 ms |
-| > 50 ms 프레임 | 11–13 | 13–14 |
-| Overview 최초 진입 | 233–247 ms | 274–277 ms |
-| Overview 재진입 | 0 | 0 |
-| CSS 전송 | 132 KB | 56 KB (CDN 압축) |
-| 요청 수 | 99 | 99 |
+- **진입**:
+  - Payment 마지막 Stage(24 · IKEA Family)에서 새 아래 방향 입력 1회로 Closing 상단까지 1200ms Sine Auto Complete 한다.
+  - 기존 `useAutoPreview` 구조를 복사해 `others()` 목록에 Payment Stage drive를 넣으면 된다.
+  - 섹션 전환 공통 규칙(단일 입력, inertia 차단, 위 방향 입력 시 취소)을 그대로 따른다.
+- **도착 연출**: 전환이 끝나는 시점(autoDone)에 선 그리기(1200ms Sine)를 시작한다. 전환 중에 그리기를 겹치면 시선이 분산된다.
+- **종료**:
+  - 연출은 한 번만 재생하고 멈춘다. 반복 애니메이션은 없다.
+  - Closing은 페이지의 마지막이므로 아래 방향 입력은 아무것도 하지 않는다.
+  - 위 방향 입력은 Payment로 돌아가는 역방향 drive가 된다(기존 Part 간 규칙과 같다).
+- **Reduced Motion, 900px 이하**:
+  - Auto Complete를 끄고 최종 프레임만 보여 준다(현재 프로토타입에 이미 구현).
+  - 900px 이하는 정류장 선을 화면 폭 전체로 펼친다.
+- **현재 프로토타입의 범위**: 화면에 60% 이상 보이면 등장 연출을 한 번 재생하는 것까지만 구현했다. Auto Complete 연결은 디자인 확정 후 구현한다.
 
-- 측정 환경 차이:
-  - 로컬은 같은 PC의 서버(TTFB 9 ms)이고, 배포는 인터넷과 Vercel CDN(TTFB ~50 ms)이다.
-  - CDN 캐시 상태가 다르다(HIT 확인).
-  - 측정 중 PC CPU 부하가 바뀌었다.
-  - GPU는 같은 PC의 같은 GPU(D3D11)다.
-- FCP 차이(+100–250 ms)는 네트워크 왕복과 폰트·이미지 전송 시간 때문으로 추정한다.
-- Overview 최초 진입 차이(+30–40 ms)는 같은 shader 컴파일이고, PC 부하 차이로 추정한다. 재진입은 양쪽 모두 0이다.
-- 이 수치는 측정 PC 1대의 개별 결과다. 실제 사용자 전체의 성능으로 일반화하지 않는다.
+## QA 결과 (저부하 정책 준수: `bash .qa/run.sh`, 브라우저 1개, 순차 실행, 실행 후 test chrome 0)
 
-## 10. QA 리소스 관리 결과
-- `.qa/run.sh`로 9회를 하나씩 순서대로 실행했다. 병렬 실행은 없었다.
-  - icons 1, final-qa2 1, shipkey 1, qty 1, perf 2, ovwarm 2.
-- 테스트 브라우저는 동시에 최대 1개였다. 매 실행 전후 `status.sh`가 instances 0, lock none이었다.
-- 사용자 Chrome과 dev 서버(:3000)는 건드리지 않았다.
-- 새 스크립트:
-  - `.qa/portfolio/qty.sh`: 수량을 실제 click으로 바꾸고 네트워크 요청을 확인한다.
-  - `.qa/portfolio/walksum.cjs`: walk 로그를 요약한다.
-- 로그(txt)는 .gitignore로 커밋하지 않았다.
+- 스크립트: `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`. 스크린샷 PNG는 `.qa/closing/`에 있다(gitignore).
+- **1920×1080, 1440×900**: 6개 시안 모두 등장 후 `data-in=true`, 가로 넘침 0, 콘솔 오류 0.
+- **390×844**:
+  - 6개 시안 모두 정적 프레임(`data-still=true`), 가로 넘침 0.
+  - D는 화면 5개가 폭에 맞춰 들어가고 이름을 줄여 표시한다(PLP, PDP 등).
+- **Reduced Motion(1920)**: C와 H 모두 `data-still=true`, 최종 프레임 표시.
+- **Flow (`?v=h&flow=1`)**:
+  - 확정된 Payment Part가 높이 4,968px로 렌더링되고, Closing이 바로 뒤(top 4,968)에 붙는다.
+  - Closing이 30%만 보일 때는 숨김 상태(`data-in=false`)다. 도착하면 재생된다(`true`).
+- **작업 중 발견하고 해결한 문제**:
+  - 선이 중간에서 끊김: `preserveAspectRatio="none"`과 `vector-effect: non-scaling-stroke`, `pathLength`를 함께 써서 dash가 화면 비율만큼 줄어들었다. 무대 크기와 같은 px viewBox(ResizeObserver)로 바꿨다. Cover 원본 Route Line 코드는 건드리지 않았다.
+  - D 선반 선이 화면을 가로지름: `.cl ul { padding: 0 }`이 선반의 padding-bottom을 덮어썼다(선택자 우선순위). `.cl .cl-d__shelf`로 고쳤다.
+  - 모바일 비교 바가 화면을 가림: 한 줄 가로 스크롤로 바꿨다.
+- `tsc --noEmit`와 `eslint app/proto/closing` 모두 통과.
 
-## 11. 잔여 Known Limitation
-- Overview(와 Cover) 최초 진입 시 GPU shader 컴파일 때문에 274–277 ms 프레임 지연이 1회 생긴다. 새 프로필에서만 발생하고 재진입은 0이다.
-- BNB 아이콘 SVG 4개가 `<img>`와 CSS mask에서 이중으로 요청된다. 두 번째 요청은 300 B 재검증이다.
-- User Research와 User Survey의 비활성 30% 투명도는 WCAG AA를 통과하지 못한다(사용자 승인 사항).
-- `/robots.txt`, `sitemap.xml`이 없다(선택 사항).
+## 변경 파일
 
-## 12. 사용자가 직접 확인해야 할 항목
-1. 일반 브라우저 탭에서 favicon이 보이는지 확인한다(headless에는 탭 UI가 없다).
-2. SNS 공유 미리보기를 확인한다(카카오톡, Slack, X 등). OG 태그와 이미지 응답은 검증했지만 각 플랫폼 캐시와 렌더링은 직접 봐야 한다.
-3. Vercel Dashboard에서 Production deployment가 최신 `main` 커밋(하단 「커밋 기록」의 마지막 해시)인지 확인한다.
-4. 커밋 author email(개인 Gmail)의 공개 노출이 괜찮은지 판단한다.
-5. 실제 기기(모바일, 다른 GPU)에서 체감을 확인한다.
-
-## 커밋 기록
-- `713315e` chore: /proto metadata 통일, Geist 참조 제거
-- `f0827c1` feat: Production metadata (metadataBase, canonical, og:url)
-- `334739e` docs: 배포 기록 (README URL·성능, SPEC P18, latest-result), qty QA 스크립트
-- 이 해시를 기록한 마지막 docs 커밋은 `git log -1`로 확인한다. Production은 Push 시 자동 배포된다.
-
-## 13. 배포 후 수정: PDP 장바구니 버튼 배경 (커밋 `8c6acbd`)
-
-**대상**: Preview → PDP Live Device. Annotation 15의 순서 칩 1(제품 주요정보) 영역에 있는 구매하기 버튼 왼쪽 Cart 아이콘 버튼.
-
-**원인**: 원본 Figma(PDP To-Be 28:717, `Tab Bar Buttons` 54:890)와 비교해 두 가지를 찾았다.
-1. 아이콘 PNG(`ic-cartlike.png`, 72×72)에 투명 영역이 없었다. 글리프 뒤에 불투명 #F0F0F0 사각형이 있어서, 원형 버튼 안에 회색 사각형이 보였다.
-2. 버튼 값이 원본과 달랐다.
-
-| 항목 | 이전 웹 | 원본 Figma |
-|---|---|---|
-| 배경 | 흰색 85% | #fff 65% + #ddd color-burn + #f7f7f7 darken. 흰 화면 위에서는 #f7f7f7 |
-| 효과 | backdrop blur 16 / saturate 1.6 | Glass 효과 |
-| 그림자 | 0 8 24 .14 | 0 8 40 rgba(0,0,0,.12) |
-| radius | 22 | 296 |
-
-- Guide 스타일은 원인이 아니다. Annotation 15가 활성(`data-g=o4`)이든 비활성(16, `gaps`)이든 버튼의 계산된 스타일이 같고, Guide 규칙은 이 버튼을 다루지 않는다.
-
-**수정**: `pdp.css .ikd-buy__like`, `PdpApp.tsx`
-- 배경 #f7f7f7, radius 296, shadow 0 8 40 rgba(0,0,0,.12). blur는 제거했다.
-  - GNB와 PLP capsule이 같은 Figma glass 값을 변환한 방식(`.ika-gnb__actions`, `.ikp-caps`)을 그대로 따랐다.
-- 아이콘은 Figma 원본 vector로 바꿨다(`ic-cartlike.svg`, 28 frame, 검정 2px 선, 투명 배경). 기존 PNG는 삭제했다(배포에서 404 확인).
-- 아이콘 형태와 위치는 바뀌지 않았다. 글리프 범위가 이전 12.3–31.7 × 12.7–32.3, 이후 13–31 × 12–32로, 차이가 1 px 이내다.
-- 구매하기 버튼, 순서 칩 1–4, 연결선, Guide, Stage 전환과 timing은 변경하지 않았다. 공통 스타일과 다른 Part도 건드리지 않았다.
-- Figma의 Glass 굴절 효과는 CSS로 재현하지 않았다. 기존 GNB와 PLP 버튼도 같은 방식이다.
-
-**검증**
-- tsc, ESLint, Production Build 통과.
-- 같은 화면을 3개 환경에서 비교했다: 수정 전(배포 버전), 수정 후(로컬 prod), 재배포 후(Production).
-  - 상태: 1920×1080, Annotation 15 Guide 활성(o4)과 16(Guide 비활성).
-  - 스크린샷: `.qa/portfolio/crop-{before,after,deploy}-a15/a16.png` (커밋 제외)
-- 회색 사각형이 사라졌다. Figma 원본 bar 스크린샷과 비교해 형태가 일치한다.
-- Production 재배포 확인:
-  - Push 후 약 40초에 새 SVG가 200으로 응답했다.
-  - 계산된 스타일: bg rgb(247,247,247), shadow 0 8 40 .12, radius 296px, img 28 at (8,8).
-  - 콘솔 오류 0.
-- 이번 변경 범위가 버튼 하나여서 전체 QA는 다시 실행하지 않았다.
-- QA 리소스:
-  - run.sh로 순차 3회 실행했고, 종료 후 테스트 브라우저 0이었다.
-  - 직접 띄운 로컬 서버(:3100)는 종료했다. 실수로 `&`로 띄운 1개는 PID로 종료했다.
-- 범위 밖: Design Refinement 파일의 Preview 동기화 페이지(95:646)에는 이전 웹 값과 회색 이미지가 남아 있다. Figma는 수정하지 않았다.
-
-## 14. Figma 동기화: PDP Cart 버튼 (사용자 확정, 2026-12-21)
-
-**대상**: Design Refinement `1cyTMbTVQECCp5zbINgGSu`, 최종 동기화 페이지 95:646, Part · Product Detail Page.
-
-**변경 node**
-
-| 상태 | Button | 제거한 PNG frame | 새 Icon frame / Vector |
-|---|---|---|---|
-| 15 · 순서 칩 1 — 제품 주요정보 (100:770) | 102:2800 | 102:2801 | 130:774 / 130:775 |
-| 15 · 순서 칩 3 — 상품평 (100:774) | 102:3330 | 102:3331 | 130:776 / 130:777 |
-| 15 · 순서 칩 4 — 관련상품 (100:778) | 102:3863 | 102:3864 | 130:778 / 130:779 |
-
-**적용 값**: 확정된 웹 구현과 같다.
-
-| 항목 | 이전 | 이후 |
-|---|---|---|
-| Button | 44×44, radius 22 | 44×44, radius 296 |
-| 배경 | 흰색 85% | #F7F7F7 |
-| 효과 | background blur 32 + shadow 0 8 24 14% | Drop Shadow X 0 / Y 8 / Blur 40 / Spread 0 / 검정 12% |
-| Icon | 24px PNG(불투명 사각형 배경 포함) | 원본 To-Be 54:893의 vector(편집 가능). 28×28 frame을 (8,8)에 중앙 정렬(GRID CENTER). 검정 2px stroke, round cap/join, 배경 없음 |
-
-- 이전 blur 32는 원본 효과가 아니라 예전 웹 값을 동기화한 것이어서 제거했다.
-- Glass 굴절 효과는 웹에도 없어서 추가하지 않았다.
-- 원본 To-Be 파일은 수정하지 않았다.
-
-**검증**
-- 3개 버튼 모두 44×44, 위치 (0,0), Icon (8,8) 28×28, Vector 17×18 at (6,5). 원본 54:893 및 웹과 같다.
-- 바(356×44 at 18,719)와 구매하기 CTA(56,0, 300×44)는 변경되지 않았다.
-- 수정 전후 바 스크린샷을 비교했다. 회색 사각형이 사라졌고, 수정 후 모습이 Production 웹(`crop-deploy-a15.png`)과 같다.
-- 작업 중 오류 1건: 아이콘을 넣을 때 GRID에 행이 하나 추가되어 버튼이 44×88이 됐다. 아이콘을 0행으로 옮기고, 1행(44)으로 되돌린 뒤 크기를 다시 맞춰 해결했다. 최종 값은 위 검증 결과와 같다.
-- 범위 밖이라 변경하지 않음: Payment Part 안에 opacity 0으로 숨어 있는 PDP 레이어의 버튼 102:4169. 아이콘이 없고 화면에 보이지 않는다.
-- 웹 코드 변경, 웹 QA, 재배포는 하지 않았다. 이 문서 커밋은 로컬에만 있고 Push하지 않았다(Push하면 Vercel이 자동으로 재배포한다).
+- 신규:
+  - `app/proto/closing/page.tsx`
+  - `app/proto/closing/ClosingClient.tsx`
+  - `app/proto/closing/closing.css`
+  - `.qa/closing/shots.sh`, `dmeasure.sh`, `flowcheck.sh`
+- 기존 Section, 확정 컴포넌트, `/` 경로는 수정하지 않았다(확정 Payment Part는 import해서 재사용만 했다).
+- 커밋: 로컬 브랜치 `explore/closing`에만 있다. main에 합치지 않았고 Push하지 않았다.

@@ -1,0 +1,188 @@
+/* Section 09 · Closing — design exploration (2026-12-21). Tokens come from .hy (hybrid.css): --ink, --muted, --paper,
+   --grey, --blue, --yellow, --ease-out. Type = the portfolio face (Noto Sans KR, as the Cover title).
+   Motion contract: base styles are the FINAL frame; [data-in="false"] hides, [data-in="true"] plays each element's
+   reveal once (fill both). Reduced Motion / ≤ 900px: [data-still="true"], no animation, final frame. */
+.cl-root { --sine: cubic-bezier(0.37, 0, 0.63, 1); --dur: 1200ms; }
+
+.cl {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  min-height: 620px;
+  padding: 0 var(--gut);
+  overflow: hidden;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+.cl + .cl { border-top: 1px solid #e5e5e5; }
+.cl h2, .cl p, .cl ol, .cl ul, .cl figure { margin: 0; }
+.cl ol, .cl ul { list-style: none; padding: 0; }
+
+/* type: the Cover title scale (80px Black, −0.0715em) and the Cover label (17px Bold, blue), sentence case */
+.cl__kr { font-size: clamp(36px, 4.77vw, 80px); font-weight: 900; line-height: 1.1125; letter-spacing: -0.0715em; word-break: keep-all; }
+.cl__kr--m { font-size: clamp(30px, 3.4vw, 56px); letter-spacing: -0.06em; }
+.cl__en { font-size: 17px; font-weight: 700; color: var(--blue); }
+.cl__foot { font-size: 15px; font-weight: 500; color: var(--muted); }
+.cl__foot span { margin-left: 12px; }
+
+/* shared reveals */
+@keyframes cl-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes cl-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.86); } }
+.cl[data-in="false"] :is(.cl-rise, .cl-pop) { opacity: 0; }
+.cl[data-in="true"] .cl-rise { animation: cl-rise 800ms var(--ease-out) var(--d, 0ms) both; }
+.cl[data-in="true"] .cl-pop { animation: cl-pop 700ms var(--ease-out) var(--d, 0ms) both; }
+
+/* the Cover's route line (same stroke as .hy-route-line), drawn over one 1200ms Sine */
+.cl-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cl-route path { fill: none; stroke: var(--blue); stroke-width: 14; stroke-dasharray: 1 1; opacity: 0.9; }
+.cl[data-in="false"] .cl-route path { stroke-dashoffset: 1; }
+@keyframes cl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.cl[data-in="true"] .cl-route path { animation: cl-draw var(--dur) var(--sine) var(--draw-d, 0ms) both; }
+
+/* ── A · Narrative ─────────────────────────────── */
+.cl-a { display: grid; justify-items: center; gap: clamp(20px, 3.2svh, 36px); }
+.cl-a__q { display: grid; gap: 6px; margin-bottom: clamp(8px, 2svh, 24px); font-size: clamp(15px, 1.05vw, 19px); font-weight: 500; line-height: 1.5; color: #b8b8b8; }
+/* each question is read at full ink, then steps back to grey as the answer arrives */
+@keyframes cl-q { 0% { opacity: 0; transform: translateY(8px); color: var(--ink); } 18% { opacity: 1; transform: none; color: var(--ink); } 62% { color: var(--ink); } 100% { color: #b8b8b8; } }
+.cl--a[data-in="false"] .cl-a__q li { opacity: 0; }
+.cl--a[data-in="true"] .cl-a__q li { animation: cl-q 1900ms var(--sine) var(--d) both; }
+.cl-a .cl__foot { margin-top: clamp(24px, 6svh, 72px); }
+
+/* ── B · Editorial ─────────────────────────────── */
+.cl-b { display: grid; justify-items: center; gap: clamp(24px, 4svh, 44px); width: 100%; }
+.cl-b__fig { position: relative; width: min(64vw, 1100px); aspect-ratio: 2 / 1; max-height: 52svh; overflow: hidden; background: var(--grey); }
+.cl-b__fig img { object-fit: cover; object-position: 50% 46%; }
+/* opens from the centre seam, like the two flaps of a flat-pack box */
+@keyframes cl-flap { from { clip-path: inset(0 50% 0 50%); } }
+@keyframes cl-settle { from { transform: scale(1.08); } }
+.cl--b[data-in="false"] .cl-b__fig { clip-path: inset(0 50% 0 50%); }
+.cl--b[data-in="true"] .cl-b__fig { animation: cl-flap var(--dur) var(--sine) both; }
+.cl--b[data-in="true"] .cl-b__fig img { animation: cl-settle 1800ms var(--ease-out) both; }
+.cl-b__copy { display: grid; gap: 14px; }
+.cl-b__credit { position: absolute; right: var(--gut); bottom: clamp(20px, 4svh, 40px); font-size: 14px; font-weight: 500; color: var(--muted); }
+
+/* ── C · Full Circle ───────────────────────────── */
+.cl--c { background: var(--yellow); }
+.cl-c__end {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(200px, 16vw, 288px);
+  aspect-ratio: 1;
+  border: 14px solid var(--blue);
+  border-radius: 50%;
+  background: var(--yellow);
+  transform: translate(-50%, -50%);
+}
+.cl-c__end img { width: 64%; height: auto; }
+.cl-c__copy { position: absolute; left: 0; right: 0; top: calc(50% + clamp(100px, 8vw, 144px) + clamp(32px, 5svh, 56px)); display: grid; gap: 12px; justify-items: center; }
+
+/* ── D · Product-led ───────────────────────────── */
+.cl--d { background: var(--grey); }
+.cl-d { display: grid; justify-items: center; gap: clamp(28px, 4.6svh, 52px); }
+.cl .cl-d__shelf { position: relative; display: flex; align-items: end; gap: clamp(14px, 1.6vw, 32px); padding-bottom: 40px; }
+/* the shelf: one ink line the five screens stand on */
+.cl-d__shelf::after { content: ""; position: absolute; left: -4vw; right: -4vw; bottom: 38px; height: 2px; background: var(--ink); transform-origin: 50% 50%; }
+@keyframes cl-shelf { from { transform: scaleX(0); } }
+.cl--d[data-in="false"] .cl-d__shelf::after { transform: scaleX(0); }
+.cl--d[data-in="true"] .cl-d__shelf::after { animation: cl-shelf 700ms var(--ease-out) 200ms both; }
+.cl-d__item { position: relative; display: grid; justify-items: center; }
+.cl-d__dev {
+  position: relative;
+  display: block;
+  height: clamp(220px, 38svh, 430px);
+  aspect-ratio: 1419 / 2796;
+  /* the screen PNGs carry their own device bezel: no card around them */
+}
+.cl-d__dev img { object-fit: contain; object-position: bottom; filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.1)); }
+.cl-d__name { position: absolute; top: calc(100% + 16px); white-space: nowrap; font-size: 14px; font-weight: 700; }
+@keyframes cl-stand { from { opacity: 0; transform: translateY(48px); } }
+.cl--d[data-in="false"] .cl-d__item { opacity: 0; }
+.cl--d[data-in="true"] .cl-d__item { animation: cl-stand 900ms var(--ease-out) var(--d) both; }
+
+/* ── E · Conceptual (assembly manual, last page) ── */
+.cl-e { display: grid; grid-template-columns: auto auto; align-items: center; gap: clamp(48px, 7vw, 140px); text-align: left; }
+.cl-e__fig { position: relative; }
+.cl-e__phone { display: block; height: clamp(300px, 56svh, 560px); width: auto; overflow: visible; }
+.cl-e__phone :is(rect, path, circle) { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+.cl--e[data-in="false"] .cl-e__phone :is(rect, path, circle) { stroke-dashoffset: 1; }
+.cl--e[data-in="true"] .cl-e__phone :is(rect, path, circle) { animation: cl-draw var(--dur) var(--sine) both; }
+/* the manual's step badge: an outlined circle with the step number, the last of five */
+.cl-e__step { position: absolute; left: -72px; top: -8px; display: grid; place-items: center; width: 52px; height: 52px; border: 3px solid var(--ink); border-radius: 50%; font-size: 26px; font-weight: 900; }
+.cl-e__copy { display: grid; gap: 14px; }
+.cl-e__parts { display: grid; gap: 8px; margin-top: clamp(20px, 3.4svh, 36px); font-size: 16px; font-weight: 700; }
+.cl-e__parts li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 12px; min-width: 260px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 4px; }
+.cl-e__parts li span { font-weight: 500; color: var(--muted); }
+.cl-e__parts svg { width: 22px; height: 22px; }
+.cl-e__parts svg path { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+.cl--e[data-in="false"] .cl-e__parts svg path { stroke-dashoffset: 1; }
+.cl--e[data-in="true"] .cl-e__parts svg path { animation: cl-draw 360ms var(--ease-out) var(--d) both; }
+
+/* ── C + A · Hybrid ────────────────────────────── */
+.cl--h { background: var(--yellow); }
+.cl-route--h path { --draw-d: 300ms; }
+.cl-h__copy { position: relative; z-index: 1; display: grid; gap: clamp(16px, 2.6svh, 28px); justify-items: center; margin-top: -14svh; }
+.cl-h__stops { position: absolute; inset: 0; pointer-events: none; }
+.cl-h__stops li { position: absolute; top: calc(820 / 1080 * 100%); display: grid; justify-items: center; transform: translate(-50%, -50%); }
+.cl-h__dot { width: 22px; height: 22px; border: 5px solid var(--blue); border-radius: 50%; background: var(--yellow); }
+.cl-h__end .cl-h__dot { width: 44px; height: 44px; border-width: 7px; background: radial-gradient(circle, var(--ink) 0 7px, var(--yellow) 8px); }
+.cl-h__name { position: absolute; top: calc(100% + 12px); white-space: nowrap; font-size: 14px; font-weight: 700; }
+.cl-h__end .cl-h__name { font-size: 16px; }
+@keyframes cl-stop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
+.cl--h[data-in="false"] .cl-h__stops li { opacity: 0; }
+.cl--h[data-in="true"] .cl-h__stops li { animation: cl-stop 420ms var(--ease-out) var(--d) both; }
+
+/* ── review bar (comparison UI only) ───────────── */
+.cl-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1);
+  transform: translateX(-50%);
+  font-family: var(--font-app), system-ui, sans-serif;
+}
+.cl-bar button { padding: 8px 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cl-bar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.cl-bar button:disabled { opacity: 0.35; cursor: default; }
+.cl-bar button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.cl-bar__sep { width: 1px; margin: 6px 4px; background: #ddd; }
+
+/* ── still: Reduced Motion / ≤ 900px ───────────── */
+.cl[data-still="true"] *, .cl[data-still="true"] *::after { animation: none !important; }
+@media (max-width: 900px) {
+  .cl { height: auto; min-height: 100svh; padding: 72px 20px 120px; }
+  .cl-b__fig { width: 100%; aspect-ratio: 4 / 3; }
+  .cl-b__credit { position: static; }
+  .cl .cl-d__shelf { gap: 8px; }
+  .cl-d__dev { height: clamp(120px, 26svh, 220px); }
+  .cl-d__name { font-size: 11px; }
+  .cl-e { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 40px; }
+  .cl-e__phone { height: 280px; }
+  .cl-e__step { left: -64px; }
+  .cl-e__parts li { min-width: 240px; text-align: left; }
+  .cl-h__name { font-size: 11px; }
+  .cl-h__end .cl-h__name { font-size: 12px; }
+  .cl-h__copy { margin-top: -18svh; }
+}
+.cl-narrow { display: none; }
+@media (max-width: 900px) {
+  .cl-wide { display: none; }
+  .cl-narrow { display: inline; }
+  /* five screens fit the width: (viewport − 2 × 20px padding − 4 gaps) / 5 */
+  .cl-d__dev { width: calc((100vw - 40px - 32px) / 5); height: auto; }
+  .cl-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; border-radius: 16px; scrollbar-width: none; }
+  .cl-bar button { flex: none; }
+}
