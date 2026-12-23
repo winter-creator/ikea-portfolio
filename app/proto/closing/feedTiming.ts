@@ -1,4 +1,5 @@
-/* Closing R5-D+ print timing comparison (2026-12-22; NOT confirmed — the user picks one).
+/* Closing R5-D+ print timing (comparison 2026-12-22; B Balanced 2800ms CONFIRMED by the user 2026-12-23 = FINAL,
+   used by the portfolio section; A / C / base stay for the comparison page only).
    The feed keeps the confirmed stop-go motion of one paper transform (r5.css r5-feed, stops --k1…--k4 measured at
    runtime). Each timing is written in absolute ms per segment instead of scaling the 4000ms baseline: a thermal
    printer feeds at a near-constant speed and what changes between a fast and a slow slip is mostly the pauses. So the
@@ -23,13 +24,17 @@ export const TIMINGS: { id: Timing; label: string; total: number; seg: Seg | nul
   { id: "base", label: "4000 기준", total: 4200, seg: null },
 ];
 export const DEFAULT_TIMING: Timing = "b";
+/** the confirmed timing (user decision 2026-12-23) */
+export const FINAL_TIMING: Timing = "b";
 
 const ORDER = ["F1", "H1", "F2", "H2", "F3", "H3", "F4", "H4", "F5", "S"] as const;
 const POS = ["var(--k1)", "var(--k1)", "var(--k2)", "var(--k2)", "var(--k3)", "var(--k3)", "var(--k4)", "var(--k4)", "0.4%", "0"];
 const animMs = (s: Seg) => ORDER.reduce((n, k) => n + s[k], 0);
 
-/** keyframes + rules for every timing except the baseline (which stays in r5.css) */
-export const FEED_CSS = TIMINGS.filter((t) => t.seg)
+/** keyframes + rule of the given timings (default: every timing except the baseline, which stays in r5.css).
+    The final section (ClosingSection.tsx) uses feedCss(["b"]) only. */
+export const feedCss = (ids: Timing[] = TIMINGS.filter((t) => t.seg).map((t) => t.id)) =>
+  TIMINGS.filter((t) => t.seg && ids.includes(t.id))
   .map(({ id, seg }) => {
     const s = seg!;
     const D = animMs(s);
@@ -44,6 +49,7 @@ export const FEED_CSS = TIMINGS.filter((t) => t.seg)
     );
   })
   .join("\n");
+export const FEED_CSS = feedCss();
 
 /** review-state times (animation currentTime, delay included): middle of the values hold / of the thanks hold */
 export function phaseOf(t: Timing): { value: number; thanks: number } | null {

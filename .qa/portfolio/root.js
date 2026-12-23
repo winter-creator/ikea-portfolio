@@ -4,7 +4,7 @@ window.__res=null;(async()=>{try{const sl=m=>new Promise(r=>setTimeout(r,m));con
 const m=n=>{const e=document.querySelector(`meta[name="${n}"],meta[property="${n}"]`);return e?e.content:null};
 o.meta={title:document.title,lang:document.documentElement.lang,description:m('description'),ogTitle:m('og:title'),ogDesc:!!m('og:description'),ogImage:m('og:image'),ogW:m('og:image:width'),ogH:m('og:image:height'),ogAlt:m('og:image:alt'),twCard:m('twitter:card'),twImage:m('twitter:image'),robots:m('robots'),viewport:m('viewport'),theme:m('theme-color'),
  icons:[...document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')].map(l=>l.rel+' '+l.getAttribute('href').split('?')[0]+' '+(l.sizes&&l.sizes.value||''))};
-const S=[['cover','.hy-cover'],['showcase','.sc-b'],['overview','.ov'],['desk','.dsk'],['ur','[data-urs]'],['us','[data-usr]'],['insight','.isf'],['preview','.pv-final']];
+const S=[['cover','.hy-cover'],['showcase','.sc-b'],['overview','.ov'],['desk','.dsk'],['ur','[data-urs]'],['us','[data-usr]'],['insight','.isf'],['preview','.pv-final'],['closing','.cl-final .cl']];
 o.sections=S.map(([k,q])=>{const e=document.querySelector(q);return k+':'+(e?e.getElementsByTagName('*').length:'MISSING')}).join(' ');
 const wrap=document.querySelector('.proto');o.wrap=wrap?{cls:wrap.className.split(' ').filter(c=>!/^__/.test(c)).length+' classes',lang:wrap.lang,parent:wrap.parentElement.tagName}:null;
 const ff=q=>{const e=document.querySelector(q);return e?getComputedStyle(e).fontFamily.split(',')[0]+'/'+getComputedStyle(e).fontWeight+'/'+getComputedStyle(e).fontSize:'-'};

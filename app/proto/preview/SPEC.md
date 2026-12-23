@@ -355,6 +355,28 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
   - Unchanged: CTA, bars, page structure. The original To-Be file was not touched.
   - Not changed: the hidden opacity-0 PDP layer under the Payment push (102:4169) has no icon and is not visible.
 
+## P19 · Section 09 Closing FINAL + 9-section integration (user 2026-12-23)
+- Design (final, no more exploration): R5-D+ Premium Hybrid = R5-D paper (thermal stock, fibre, cross-bow, curl, torn
+  edge, perforation, editorial grid, Noto Sans KR) + R3-5 plain print slot (ink bar 664×14 at 1920, slit, cast shadow),
+  white background, printed top → bottom: logo, value 2, value 1, then "Thank you for your time." No project name, no
+  period, no amount (removed earlier, not re-added).
+- Timing: B Balanced 2800ms (feedTiming.ts TIMINGS b, unchanged): delay 120, F1 300 / H1 100, F2 180 / H2 100,
+  F3 180 / H3 740, F4 400 / H4 220, F5 300 / S 160; easing per segment cubic-bezier(0.35, 0, 0.35, 1); one paper
+  transform, stops --k1…--k4 measured from the layout.
+- Payment 24 → Closing: useAutoClosing (section rule): one new downward gesture at annotation 24 rest, 1200ms Sine,
+  distance-scaled (min 240ms); the Payment stage drive is an earlier drive (its inertia is held); upward input cancels;
+  reverse = native scroll, the Payment hook stops at 24. The print starts at arrival (`cl:land` or ≥ 98% in view
+  with no drive running), finishes without input, holds the final frame, never replays; off screen it pauses.
+- Reduced Motion / ≤ 900px: final frame, no drive, no animation.
+- Code: app/proto/closing/ClosingSection.tsx (final section, no review UI, `?at=cl` jump), closing-final.css (the
+  only Closing CSS on "/" and /proto/portfolio), useArrive.ts (shared), useAutoClosing.ts, R5.tsx, feedTiming.ts
+  (feedCss(["b"])). /proto/closing keeps R1–R5 + timings + review UI; it loads closing-final.css first, then its own CSS.
+- Fix found in integration QA: below ~633px of viewport height the 620px section floor kept the section taller than
+  the screen, so the ≥ 98% arrival never came and the page ended 20px under it. R5 drops the floor on wide screens
+  (it already scales with --u).
+- Portfolio order: Cover → App UI Showcase → Overview → Desk Research → User Research → User Survey → Insight → Preview
+  → Closing, on "/" and /proto/portfolio.
+
 ## Open
 - Mixed effects.
 - Stage 01 intro paragraphs, typography and hierarchy: the user adjusts them in Figma later (not redesigned here).

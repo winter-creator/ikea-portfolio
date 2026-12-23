@@ -16,7 +16,7 @@ IKEA 모바일 앱의 **상품 탐색과 구매 경험**을 개선한 UX/UI Rede
 
 ## 2. Portfolio Structure
 
-한 페이지에서 아래 8개 Section이 실제 화면 순서대로 이어집니다.
+한 페이지에서 아래 9개 Section이 실제 화면 순서대로 이어집니다.
 
 | # | Section | 역할 |
 |---|---|---|
@@ -28,6 +28,7 @@ IKEA 모바일 앱의 **상품 탐색과 구매 경험**을 개선한 UX/UI Rede
 | 6 | **User Survey** | 설문 결과 Dashboard 2단계(상품 탐색 → 구매 과정). 단계 도착 시 그래프 애니메이션이 재생됩니다. |
 | 7 | **Insight** | 3가지 솔루션과 사용자 인용(Persona Message)을 단계별로 제시합니다(Sequenced Scroll). |
 | 8 | **Preview** | 개선된 앱을 Live Device로 직접 보여 주는 섹션. 5개 Part, Annotation 24개. |
+| 9 | **Closing** | 포트폴리오의 마지막 장면. Payment 다음에 영수증이 위에서 아래로 출력되며 핵심 가치 두 줄과 감사 문구(Thank you for your time.)를 남깁니다. |
 
 Preview 5 Parts:
 
@@ -63,6 +64,7 @@ Preview 5 Parts:
 - **Sequenced Insight Presentation**: Insight의 각 Stage에서 인용 퇴장, 3D 아이콘 이동, 텍스트, 인용 등장이 순서대로 진행됩니다.
 - **Interactive Live Device**: Preview의 앱 화면은 이미지가 아닙니다. 탭, 스크롤, 휠, 수량 변경, 메뉴를 실제로 조작할 수 있습니다.
 - **Preview Annotation 24개**: Sticky Rail의 설명과 기기 내부 대상을 Callout 선으로 연결하고, 각 Annotation마다 Live Demo를 재생합니다.
+- **Receipt Closing**: Payment Annotation 24에서 스크롤 한 번이면 Closing으로 이동합니다(1200ms Sine). 도착한 뒤 영수증이 2800ms 동안 멈췄다 나아가며 출력됩니다(출력 시작 Delay 120ms). 순서는 핵심 가치, 감사 문구입니다. 출력이 끝나면 최종 화면에 멈추고, 다시 들어와도 반복 재생하지 않습니다. 출력 중 화면을 벗어나면 일시정지하고 돌아오면 이어서 재생합니다.
 - **사용자 직접 조작 · Demo 복원**: 사용자가 기기를 직접 조작하면 Demo와 Guide를 멈춥니다. 마지막 입력 후 3초가 지나면 Demo가 현재 단계 위치에서 다시 시작됩니다.
 
 ## 5. Performance & Accessibility
@@ -70,7 +72,7 @@ Preview 5 Parts:
 - **WOFF2 Font Optimization**: Pretendard 4종(400/500/600/700)을 OTF에서 WOFF2로 변환했습니다(6.32 MB → 3.23 MB, −49%). Subset 없이 전체 글리프(한글 11,172자 포함)를 유지했습니다.
 - **Offscreen Animation Pause**: 화면 밖에 있는 반복 CSS 애니메이션은 IntersectionObserver로 멈춥니다.
 - **Reduced Motion**: `prefers-reduced-motion`에서는 자동 이동, Demo, 움직임을 끄고 정적 상태로 보여 줍니다.
-- **900px 이하 Static Preview**: Preview의 모든 Part를 한 열의 정적 레이아웃으로 보여 줍니다. Stage 이동, 자동 Demo, 선 애니메이션이 없습니다. 앱은 계속 직접 조작할 수 있습니다.
+- **900px 이하 Static Preview**: Preview의 모든 Part를 한 열의 정적 레이아웃으로 보여 줍니다. Stage 이동, 자동 Demo, 선 애니메이션이 없습니다. 앱은 계속 직접 조작할 수 있습니다. Closing은 Reduced Motion과 900px 이하에서 출력 애니메이션 없이 최종 정지 화면으로 보입니다.
 - **Production QA · 성능 측정**:
   - 측정 조건:
     - 대상: Production URL(https://ikea-portfolio.vercel.app, Vercel CDN)
@@ -114,7 +116,7 @@ npm run lint
 ```
 
 **로컬 접속 경로**:
-- `/`: 포트폴리오(8개 Section) 공개 경로
+- `/`: 포트폴리오(9개 Section) 공개 경로
 - `/proto/portfolio`: 같은 포트폴리오의 개발·회귀 확인용 경로(`noindex`)
 - `/proto/*`: 섹션별 개발 및 비교 경로(`noindex`)
 
@@ -128,12 +130,13 @@ app/
 ├─ icon.svg · favicon.ico · apple-icon.png · opengraph-image.png
 └─ proto/
    ├─ layout.tsx           # 포트폴리오 Layout (Noto Sans KR, Pretendard, 공통 CSS)
-   ├─ portfolio/           # 8개 Section 조합 페이지, OffscreenPause
+   ├─ portfolio/           # 9개 Section 조합 페이지, OffscreenPause
    ├─ _app/                # Live Device 앱 공통 컴포넌트·데이터, Pretendard 폰트와 NOTICE
    ├─ hybrid/              # Cover
    ├─ showcase/            # Showcase → Insight 연결(ShowcaseClient), Overview, Desk Research
    ├─ user-research/ · user-survey/ · insight/
    ├─ preview/             # Preview 5 Parts (category · plp · pdp · pay · refinement), SPEC.md
+   ├─ closing/             # Closing: ClosingSection(최종) + closing-final.css, /proto/closing 시안 비교 경로
    └─ overview/ · desk-research/ · live/   # 섹션별 비교·회귀 확인 경로
 public/                    # 섹션별 이미지 Assets (figma, overview, insight, preview …)
 .qa/                       # 브라우저 QA 스크립트 (run.sh로만 실행, 저부하 정책은 .qa/README.md 참고)

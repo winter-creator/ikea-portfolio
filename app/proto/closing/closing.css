@@ -4,21 +4,8 @@
    reveal once (fill both). Reduced Motion / ≤ 900px: [data-still="true"], no animation, final frame. */
 .cl-root { --sine: cubic-bezier(0.37, 0, 0.63, 1); --dur: 1200ms; }
 
-.cl {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 100svh;
-  min-height: 620px;
-  padding: 0 var(--gut);
-  overflow: hidden;
-  text-align: center;
-  background: var(--paper);
-  color: var(--ink);
-}
 .cl + .cl { border-top: 1px solid #e5e5e5; }
-.cl h2, .cl p, .cl ol, .cl ul, .cl figure { margin: 0; }
-.cl ol, .cl ul { list-style: none; padding: 0; }
+/* base .cl / still rules: closing-final.css */
 
 /* type: the Cover title scale (80px Black, −0.0715em) and the Cover label (17px Bold, blue), sentence case */
 .cl__kr { font-size: clamp(36px, 4.77vw, 80px); font-weight: 900; line-height: 1.1125; letter-spacing: -0.0715em; word-break: keep-all; }
@@ -164,10 +151,7 @@
 .cl-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; max-width: calc(100vw - 132px); scrollbar-width: none; }
 .cl-bar > * { flex: none; }
 
-/* ── still: Reduced Motion / ≤ 900px ───────────── */
-.cl[data-still="true"] *, .cl[data-still="true"] *::after { animation: none !important; }
 @media (max-width: 900px) {
-  .cl { height: auto; min-height: 100svh; padding: 72px 20px 120px; }
   .cl-b__fig { width: 100%; aspect-ratio: 4 / 3; }
   .cl-b__credit { position: static; }
   .cl .cl-d__shelf { gap: 8px; }

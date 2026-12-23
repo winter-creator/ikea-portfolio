@@ -2,7 +2,8 @@
 
 import { useEffect, type RefObject } from "react";
 
-/* ── Payment (annotation 24) → Closing Auto Complete (comparison page /proto/closing?flow=1, 2026-12-22; NOT confirmed).
+/* ── Payment (annotation 24) → Closing Auto Complete (built 2026-12-22 on /proto/closing?flow=1; CONFIRMED 2026-12-23,
+   used by the portfolio section ClosingSection.tsx and by the comparison page).
    Ninth step of the common section rule (1200ms Sine). Copy of preview/useAutoPreview.ts (FINAL, left untouched) with
    the range moved:
    - Range: Payment's last stage at rest (the last stop of its stage drive, rail top + (n − 1)·L + 2 — the same rule as

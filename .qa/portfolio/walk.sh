@@ -1,4 +1,4 @@
-# walk.sh W H — 8-section portfolio walk (top → end → top), then console errors
+# walk.sh W H — 9-section portfolio walk (top → end → top), then console errors
 cd "$(dirname "$0")/../preview/pay" && . ./lib.sh; cd ../../portfolio
 W=${1:-1920}; H=${2:-1080}
 ab set media light no-preference >/dev/null; ab set viewport $W $H >/dev/null; ab open "http://localhost:3000/proto/portfolio" >/dev/null; ab wait 6000 >/dev/null

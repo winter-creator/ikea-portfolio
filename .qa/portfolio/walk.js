@@ -1,9 +1,9 @@
-// walk.js — 8-section portfolio (/proto/portfolio): one 12-event wheel gesture per step, top → end → top.
+// walk.js — 9-section portfolio (Closing added 2026-12-23) (/proto/portfolio): one 12-event wheel gesture per step, top → end → top.
 // Per step: section in view (by the viewport centre), Preview part + live note, dy, movement duration, active drive
 // states (data-auto-state=running seen during the step), lines inside device (Preview), others' running animations.
 window.__res=null;(async()=>{try{
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SECS=[['cover','.sc .hy-cover'],['showcase','.sc .sc-b'],['overview','.sc .ov'],['desk','.dsk'],['ur','[data-urs]'],['us','[data-usr]'],['insight','.isf'],['pv-main','.pv-final > section:nth-of-type(1)'],['pv-cat','.pvc'],['pv-plp','.pvl'],['pv-pdp','.pvd'],['pv-pay','.pvq']];
+const SECS=[['cover','.sc .hy-cover'],['showcase','.sc .sc-b'],['overview','.sc .ov'],['desk','.dsk'],['ur','[data-urs]'],['us','[data-usr]'],['insight','.isf'],['pv-main','.pv-final > section:nth-of-type(1)'],['pv-cat','.pvc'],['pv-plp','.pvl'],['pv-pdp','.pvd'],['pv-pay','.pvq'],['closing','.cl-final .cl']];
 const els=SECS.map(([n,q])=>[n,document.querySelector(q)]);
 const missing=els.filter(e=>!e[1]).map(e=>e[0]);
 const at=()=>{const y=innerHeight/2;const hit=els.filter(([,e])=>e).filter(([,e])=>{const r=e.getBoundingClientRect();return r.top<=y&&r.bottom>=y}).map(([n])=>n);return hit[hit.length-1]||'-'};

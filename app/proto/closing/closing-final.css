@@ -1,0 +1,110 @@
+/* Section 09 · Closing — FINAL (user decision 2026-12-23): R5-D+ Premium Hybrid with R3-5 plain print slot, white,
+   printed top → bottom (values, then the thanks), timing B Balanced 2800ms (feedTiming.ts, delay 120ms).
+   The only Closing stylesheet the portfolio (/ and /proto/portfolio) loads. The comparison page (/proto/closing) loads
+   it first, then closing.css / r3 / r4 / r5.css for the other variants (r5.css: R5-A / B / C / D, 4000ms baseline).
+   Tokens come from .hy (hybrid.css). Motion contract: base styles are the FINAL frame; [data-in="false"] = paper still in
+   the slot; [data-in="true"] feeds once (stop-go, never replayed); [data-vis="false"] pauses it off screen;
+   [data-still="true"] (Reduced Motion / ≤ 900px) = final frame, no animation. Everything inside .r5 is sized in --u
+   (1px at 1080 tall, smaller on lower / narrow screens). */
+
+.cl {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  min-height: 620px;
+  padding: 0 var(--gut);
+  overflow: hidden;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+.cl h2, .cl p, .cl ol, .cl ul, .cl figure { margin: 0; }
+.cl ol, .cl ul { list-style: none; padding: 0; }
+.cl[data-still="true"] *, .cl[data-still="true"] *::after { animation: none !important; }
+@media (max-width: 900px) {
+  .cl { height: auto; min-height: 100svh; padding: 72px 20px 120px; }
+}
+
+.cl[class*="cl--r5"] { place-items: stretch; background: var(--paper); }
+/* R5 scales with the viewport (--u), so it needs no 620px floor: below ~633px of height the floor made the section taller
+   than the screen, the ≥ 98% arrival never came (no print) and the page ended 20px under it (QA 1280×600, 2026-12-23) */
+@media (min-width: 901px) { .cl[class*="cl--r5"] { min-height: 0; } }
+.r5 {
+  --u: min(1px, calc(100svh / 1080), calc(100vw / 680));
+  --slot: calc(196 * var(--u));        /* device bottom = slot line */
+  --pw: calc(600 * var(--u));          /* paper width */
+  --px: calc(56 * var(--u));           /* paper side margin */
+  --ink: #111;
+  position: absolute; inset: 0; transform-origin: 0 0;
+}
+.r5 ul { margin: 0; padding: 0; list-style: none; }
+.r5__device { position: absolute; left: 50%; top: 0; z-index: 2; width: min(calc(var(--pw) + 140 * var(--u)), calc(100vw - 16px)); height: var(--slot); translate: -50% 0; }
+.r5__throat { position: absolute; left: calc(58 * var(--u)); right: calc(58 * var(--u)); bottom: 0; height: calc(9 * var(--u)); }
+.r5__feed { position: absolute; left: 50%; top: var(--slot); bottom: 0; width: var(--pw); translate: -50% 0; clip-path: inset(0 -60vw -60vw -60vw); }
+.r5__scene { perspective: calc(1500 * var(--u)); perspective-origin: 50% 0; }
+.r5__paper { position: relative; transform-style: preserve-3d; }
+.r5__sheet { position: relative; display: grid; text-align: left; padding: calc(96 * var(--u)) var(--px) calc(40 * var(--u)); }
+/* the device lip shades the paper just under the slot */
+.r5__sheet::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(26 * var(--u)); background: linear-gradient(rgb(0 0 0 / 0.075), rgb(0 0 0 / 0)); pointer-events: none; }
+.r5__perf { position: absolute; left: 0; right: 0; top: calc(38 * var(--u)); height: 1px; background: linear-gradient(90deg, rgb(17 17 17 / 0.28) 50%, transparent 0) 0 0 / calc(8 * var(--u)) 1px repeat-x; }
+.r5__thanks { margin: 0; font-size: calc(66 * var(--u)); line-height: 1; white-space: nowrap; font-weight: 900; letter-spacing: -0.052em; color: var(--ink); }
+.r5__thanks span { display: block; }
+.r5__values { margin-top: calc(44 * var(--u)) !important; border-top: 1px solid #e4e4e4; font-size: calc(23 * var(--u)); line-height: 1.35; font-weight: 600; letter-spacing: -0.035em; color: #2a2a2a; }
+.r5__values li { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(15 * var(--u)) 0; border-bottom: 1px solid #e4e4e4; }
+.r5__values i { display: none; }
+.r5__check { flex: none; width: calc(22 * var(--u)); height: calc(22 * var(--u)); fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r5__foot { margin-top: calc(40 * var(--u)); }
+.r5__logo { display: block; width: calc(80 * var(--u)); height: auto; }
+.r5__tail { position: relative; display: block; transform-origin: 50% 0; transform-style: preserve-3d; }
+.r5__tear { display: none; }
+
+/* paper feed: one transform, stop-go; the stops (--k1…--k4) are measured from the real layout (R5.tsx). Keyframes +
+   rule of the final timing come from feedTiming.ts (feedCss(["b"])); off screen the feed waits (never plays unseen). */
+.cl[data-in="false"] .r5__paper { transform: translateY(-101%); }
+.cl[data-vis="false"] .r5__paper { animation-play-state: paused !important; } /* beats the timing rules' animation shorthand */
+
+/* ───── physical paper (shared by R5-D and D+; R5-B on the comparison page uses the same stock) ───── */
+.r5--b, .r5--d {
+  /* paper fibre: fractal noise lit by a distant light, remapped so the flat surface stays white (only relief shades) */
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.2'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.2'/%3E%3CfeFuncG type='linear' slope='1.2'/%3E%3CfeFuncB type='linear' slope='1.2'/%3E%3C/feComponentTransfer%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.3' intercept='.7'/%3E%3CfeFuncG type='linear' slope='.3' intercept='.7'/%3E%3CfeFuncB type='linear' slope='.3' intercept='.7'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --stock: #fbfbfa;
+}
+.r5--b .r5__feed, .r5--d .r5__feed { filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.22)) drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.05)) drop-shadow(0 calc(30 * var(--u)) calc(32 * var(--u)) rgb(0 0 0 / 0.09)); }
+.r5--b .r5__sheet, .r5--d .r5__sheet {
+  /* cross-bow: the long edges turn away and darken; a soft sheen down the middle */
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.045), rgb(0 0 0 / 0) 9%, rgb(255 255 255 / 0.5) 50%, rgb(0 0 0 / 0) 91%, rgb(0 0 0 / 0.055)), var(--fibre) 0 0 / calc(220 * var(--u)), var(--stock);
+  background-blend-mode: normal, multiply, normal;
+}
+/* thermal print: near-black with a slight spread */
+.r5--b :is(.r5__thanks, .r5__values), .r5--d :is(.r5__thanks, .r5__values) { text-shadow: 0 0 0.6px rgb(0 0 0 / 0.35); }
+/* the curl: the last 70px of paper bends toward the viewer in two steps, darkening as it turns from the light */
+.r5--b .r5__tail, .r5--d .r5__tail { height: calc(48 * var(--u)); transform: rotateX(16deg);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.045), rgb(0 0 0 / 0) 9%, rgb(0 0 0 / 0) 91%, rgb(0 0 0 / 0.055)), linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.04)), var(--fibre) 0 0 / calc(220 * var(--u)), var(--stock);
+  background-blend-mode: normal, normal, multiply, normal; }
+.r5--b .r5__tear, .r5--d .r5__tear { display: block; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(30 * var(--u)); transform-origin: 50% 0; transform: rotateX(28deg);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.045), rgb(0 0 0 / 0) 9%, rgb(0 0 0 / 0) 91%, rgb(0 0 0 / 0.055)), linear-gradient(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.09)), var(--fibre) 0 0 / calc(220 * var(--u)), var(--stock);
+  background-blend-mode: normal, normal, multiply, normal;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14 * var(--u)) no-repeat, var(--tear) bottom / 100% calc(14 * var(--u)) no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14 * var(--u)) no-repeat, var(--tear) bottom / 100% calc(14 * var(--u)) no-repeat; }
+
+/* ───── D · Premium Hybrid: A's editorial grid on B's physical paper and printer ───── */
+.r5--d { --ink: #1b1b1b; }
+.r5--d .r5__values { border-top-color: rgb(27 27 27 / 0.14); color: #262626; }
+.r5--d .r5__values li { border-bottom-color: rgb(27 27 27 / 0.14); }
+.r5--d .r5__logo { mix-blend-mode: multiply; }
+
+/* ───── D+ · R5-D with R3-5's outlet (2026-12-22): no printer body — a plain ink slot the width of the roll plus
+         a margin, floating in the white. The paper starts at the slot's centre line, so it is born inside the bar;
+         the bar's soft cast shadow and the lip shade on the paper are the only depth cues. Paper, curl, tear, grid,
+         type and brand are R5-D's (the element also carries r5--d). The composition is centred on the stage. ───── */
+.r5--dp { --slot: calc(50svh - 318 * var(--u)); --sw: calc(var(--pw) + 64 * var(--u)); --sh: calc(14 * var(--u)); }
+.r5--dp .r5__device {
+  top: calc(var(--slot) - var(--sh) / 2); width: min(var(--sw), calc(100vw - 16px)); height: var(--sh);
+  border-radius: calc(var(--sh) / 2);
+  background: linear-gradient(#3a3a3a, #141414 45%, #050505);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 calc(6 * var(--u)) calc(10 * var(--u)) calc(-3 * var(--u)) rgb(0 0 0 / 0.28), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.12);
+}
+/* the opening itself: a darker slit along the lower half, where the paper goes in */
+.r5--dp .r5__throat { left: calc(32 * var(--u)); right: calc(32 * var(--u)); bottom: calc(3 * var(--u)); height: calc(3 * var(--u)); border-radius: calc(2 * var(--u)); background: #000; box-shadow: none; }
+.r5--dp .r5__sheet::before { height: calc(22 * var(--u)); background: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.03) 40%, rgb(0 0 0 / 0)); }
