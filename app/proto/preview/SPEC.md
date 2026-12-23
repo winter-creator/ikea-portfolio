@@ -376,6 +376,15 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
   (it already scales with --u).
 - Portfolio order: Cover → App UI Showcase → Overview → Desk Research → User Research → User Survey → Insight → Preview
   → Closing, on "/" and /proto/portfolio.
+- Figma (Design Refinement 1cyTMbTVQECCp5zbINgGSu, page 95:646): new top-level frame 132:774 "09 Closing · Final sync
+  2026-12-23" under the 06 wrapper (100:659, untouched). Components: Print Slot 132:779, Receipt 133:774. Representative
+  final still 133:828 (1920×1080); states 133:862 (1 출력 전), 133:896 (2 핵심 가치), 133:930 (3 감사 문구), 133:964
+  (4 최종 정지); spec cards 133:998. Differences: value text 600 → Bold (no SemiBold in Figma's Noto Sans KR); fibre =
+  Noise 4.5%; curl / torn edge = their 1920×1080 projection as vectors; headline renders about 1.7% narrower.
+- QA (local production :3100, one browser): 9-section walk 1920 / 1440×900 / 1536×730 (69 drives, 1160–1222ms),
+  Closing at 1920 / 1440 / 1536×730 / 1280×600 / 820 / 390 / Reduced Motion; print B measured 136–144 start,
+  2723–2737 settle from arrival. Cold first entry: one 227ms frame at the print start (warm 0), recorded like the
+  Overview first-entry limitation, not optimized.
 
 ## Open
 - Mixed effects.
