@@ -386,6 +386,13 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
   2723–2737 settle from arrival. Cold first entry: one 227ms frame at the print start (warm 0), recorded like the
   Overview first-entry limitation, not optimized.
 
+## P20 · Closing confirmed + production redeploy (user 2026-12-23)
+- Closing R5-D+ / B 2800ms / Payment → Closing 1200ms Sine confirmed as final; sections 01–08 unchanged.
+- Known Limitation: a fresh browser profile shows one long frame when the receipt starts printing on the first
+  entry (local production 227ms; re-entry and a warm browser 0 frames over 50ms). Rendering kept as is, no optimization.
+- Figma: Integration overview 101:844 → "9 sections" with a Closing card (135:914 → 132:774); nothing else changed.
+- explore/closing fast-forward merged into main and pushed to the existing repository; Vercel deploys main.
+
 ## Open
 - Mixed effects.
 - Stage 01 intro paragraphs, typography and hierarchy: the user adjusts them in Figma later (not redesigned here).
