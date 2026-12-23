@@ -392,6 +392,11 @@ Recorded 2026-12-18 at the user's request, so these fixes are not repeated part 
   entry (local production 227ms; re-entry and a warm browser 0 frames over 50ms). Rendering kept as is, no optimization.
 - Figma: Integration overview 101:844 → "9 sections" with a Closing card (135:914 → 132:774); nothing else changed.
 - explore/closing fast-forward merged into main and pushed to the existing repository; Vercel deploys main.
+- Production QA (https://ikea-portfolio.vercel.app, 2026-12-23, one browser, sequential): final-qa2 (6 viewports,
+  69 drives per wide viewport incl. Payment → Closing, Guide restore, Pretendard, BNB, Reduced Motion, 820 / 390 static,
+  metadata / OG / favicon), closing.sh (drive 1202–1203ms, print start 137–141 / settle 2723–2736, reverse to 24,
+  no replay, off-screen pause, cancel, keys, 1280×600), perf ×2 (FCP 960 / 960, LCP 960 / 1072, CLS walk 0.035 / 0.034,
+  p95 6.7), clperf (cold first entry 233ms once, warm 0): all pass, errors / failed / broken / overflow 0.
 
 ## Open
 - Mixed effects.
